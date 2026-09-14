@@ -34,6 +34,14 @@ def replace_table(con: duckdb.DuckDBPyConnection, name: str, data: pa.Table,
     return con.execute(f"SELECT count(*) FROM {name}").fetchone()[0]
 
 
+def replace_table_from_query(con: duckdb.DuckDBPyConnection, name: str, query: str,
+                             order_by: tuple[str, ...] = ()) -> int:
+    """Create or fully replace `schema.table` from a SELECT over lakehouse tables."""
+    order = f" ORDER BY {', '.join(order_by)}" if order_by else ""
+    con.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM ({query}){order}")
+    return con.execute(f"SELECT count(*) FROM {name}").fetchone()[0]
+
+
 def record_build_log(con: duckdb.DuckDBPyConnection, entries: list[BuildEntry]) -> None:
     """Upsert entries: the latest build of a table replaces its previous log row."""
     con.execute(f"""

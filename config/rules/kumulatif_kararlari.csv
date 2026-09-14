@@ -1,0 +1,79 @@
+grup,series_id,kaynak,tablo,gosterge_adi,karar,neden,test_yakalamadi
+A,bddk_monthly:t02:r001,BDDK Aylık Bülten,Kar Zarar,Kredilerden Alınan Faizler (Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r002,BDDK Aylık Bülten,Kar Zarar,a) Tüketici Kredilerinden Alınan Faizler (Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r003,BDDK Aylık Bülten,Kar Zarar,b) Kredi Kartlarından Alınan Faizler (Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r004,BDDK Aylık Bülten,Kar Zarar,c) Taksitli Ticari Kredilerden Alınan Faizler (Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r005,BDDK Aylık Bülten,Kar Zarar,d) Diğer Kredilerden Alınan Faizler (Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r006,BDDK Aylık Bülten,Kar Zarar,Takipteki Alacaklardan Alınan Faizler (Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r007,BDDK Aylık Bülten,Kar Zarar,Bankalardan Alınan Faizler (Gelirler),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r008,BDDK Aylık Bülten,Kar Zarar,Para Piy. İşl. Alınan Faizler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r009,BDDK Aylık Bülten,Kar Zarar,Gerçeğe Uygun Değer Farkı K/Z Yan. Menk. Değ. Alınan Faizler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r010,BDDK Aylık Bülten,Kar Zarar,GUD Farkı Diğer Kapsamlı Gelire Yansıtılan Menkul Değerlerden Alınan Faizler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r011,BDDK Aylık Bülten,Kar Zarar,İtfa Edilmiş Maliyeti Üzerinden Değerlenen Menkul Değerlerden Alınan Faizler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r012,BDDK Aylık Bülten,Kar Zarar,Ters Repo İşlemlerinden Alınan Faizler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r013,BDDK Aylık Bülten,Kar Zarar,Finansal Kiralama Gelirleri,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r014,BDDK Aylık Bülten,Kar Zarar,Diğer Faiz ve Faiz Benzeri Gelirler (Diğer Gelirler),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r015,BDDK Aylık Bülten,Kar Zarar,Toplam Faiz (Kar Payı) Gelirleri (1+...+14)-(2+3+4+5),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r016,BDDK Aylık Bülten,Kar Zarar,Mevduata Verilen Faizler (Katılım Fonlarına Ödenen Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r017,BDDK Aylık Bülten,Kar Zarar,Bankalara Verilen Faizler (Giderler),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r018,BDDK Aylık Bülten,Kar Zarar,Para Piy.İşl.Verilen Faizler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r019,BDDK Aylık Bülten,Kar Zarar,İhraç Edilen Menkul Kıymetlere Verilen Faizler (Ödenen Kar Payları),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r020,BDDK Aylık Bülten,Kar Zarar,Repo İşlemlerine Verilen Faizler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r021,BDDK Aylık Bülten,Kar Zarar,Finansal Kiralama Giderleri,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r022,BDDK Aylık Bülten,Kar Zarar,Diğer Faiz ve Faiz Benzeri Giderler (Diğer Giderler),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r023,BDDK Aylık Bülten,Kar Zarar,Toplam Faiz (Kar Payı) Giderleri (16+...+22),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r024,BDDK Aylık Bülten,Kar Zarar,NET FAİZ (KAR PAYI) GELİRİ (GİDERİ) (15-23),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r025,BDDK Aylık Bülten,Kar Zarar,Takipteki Alacaklar Özel Provizyonu,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r026,BDDK Aylık Bülten,Kar Zarar,PROV.SONRASI NET FAİZ  (KAR PAYI) GELİRİ (GİDERİ)  (24-25),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r027,BDDK Aylık Bülten,Kar Zarar,Kredilerden Alınan Ücret ve Komisyonlar,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r028,BDDK Aylık Bülten,Kar Zarar,a) Nakdi Kredilerden Alınan Ücret ve Komisyonlar,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r029,BDDK Aylık Bülten,Kar Zarar,b) Gayrinakdi Kredilerden Alınan Ücret ve Komisyonlar,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r030,BDDK Aylık Bülten,Kar Zarar,Alınan Kar Payları,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r031,BDDK Aylık Bülten,Kar Zarar,Bankacılık Hizmetleri Gelirleri,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r032,BDDK Aylık Bülten,Kar Zarar,Aktiflerimizin Satışından Elde Edilen Gelirler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r033,BDDK Aylık Bülten,Kar Zarar,Diğer Faiz Dışı (Kar Payı Dışındaki) Gelirler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r034,BDDK Aylık Bülten,Kar Zarar,Toplam Faiz Dışı (Kar Payı Dışındaki) Gelirler (27+30+31+32+33),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r035,BDDK Aylık Bülten,Kar Zarar,Personel Giderleri,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r036,BDDK Aylık Bülten,Kar Zarar,Genel Karşılık Provizyonu,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r037,BDDK Aylık Bülten,Kar Zarar,Kıdem Tazminatı Provizyonu,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r038,BDDK Aylık Bülten,Kar Zarar,Menkul Değerler Değer Azalma Provizyonu,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,true
+A,bddk_monthly:t02:r039,BDDK Aylık Bülten,Kar Zarar,"İştirakler, Bağlı ve Birl. Kont. Ed. Ort. Değ. Azalma Proviz.",donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,true
+A,bddk_monthly:t02:r040,BDDK Aylık Bülten,Kar Zarar,Diğer Provizyonlar,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r041,BDDK Aylık Bülten,Kar Zarar,Verilen Ücret ve Komisyonlar,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r042,BDDK Aylık Bülten,Kar Zarar,Amortisman Giderleri,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r043,BDDK Aylık Bülten,Kar Zarar,"Vergi, Resim, Harç ve Fonlar",donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r044,BDDK Aylık Bülten,Kar Zarar,Diğer Faiz Dışı  (Kar Payı Dışındaki) Giderler,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r045,BDDK Aylık Bülten,Kar Zarar,Toplam Faiz Dışı (Kar Payı Dışındaki) Giderler  (35+…+44),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r046,BDDK Aylık Bülten,Kar Zarar,Sermaye Piyasası İşlemleri Karları (Zararları) (Net),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,true
+A,bddk_monthly:t02:r047,BDDK Aylık Bülten,Kar Zarar,Kambiyo Karları (Zararları) (Net),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,true
+A,bddk_monthly:t02:r048,BDDK Aylık Bülten,Kar Zarar,Olağanüstü Gelirler (Giderler) (Net),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,true
+A,bddk_monthly:t02:r049,BDDK Aylık Bülten,Kar Zarar,Net Parasal Pozisyon Karı (Zararı),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,true
+A,bddk_monthly:t02:r050,BDDK Aylık Bülten,Kar Zarar,Toplam Diğer Faiz Dışı (Kar Payı Dışındaki) Gelirler (Giderler) (46+47+48+49),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,true
+A,bddk_monthly:t02:r051,BDDK Aylık Bülten,Kar Zarar,VERGİ ÖNCESİ KAR (ZARAR) [(26+34+50)-45],donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r052,BDDK Aylık Bülten,Kar Zarar,Vergi Provizyonu,donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+A,bddk_monthly:t02:r053,BDDK Aylık Bülten,Kar Zarar,DÖNEM NET KARI (ZARARI) (51-52),donem_degerine_cevir,Kar-zarar tablosu yılbaşından beri birikimli yazılıyor,false
+B,bddk_monthly:t01:r053,BDDK Aylık Bülten,Bilanço,Dönem Karı (Zararı),donem_degerine_cevir,Bilançodaki dönem kârı yılbaşından beri birikimli,false
+C,bddk_monthly:t15:r007,BDDK Aylık Bülten,Rasyolar,Vergi Öncesi Kar (Zarar) / Ortalama Toplam Aktifler (%),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r008,BDDK Aylık Bülten,Rasyolar,Dönem Net Kârı (Zararı) / Ortalama Toplam Aktifler (%),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r009,BDDK Aylık Bülten,Rasyolar,Dönem Net Kârı (Zararı) / Ortalama Özkaynaklar (%),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r010,BDDK Aylık Bülten,Rasyolar,Toplam Faiz Gelirleri / Faiz Getirili Aktifler Ortalaması (%),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r011,BDDK Aylık Bülten,Rasyolar,Toplam Faiz Giderleri / Faiz Maliyetli Pasifler Ortalaması (%),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r012,BDDK Aylık Bülten,Rasyolar,Net Faiz Geliri (Gideri) / Ortalama Toplam Aktifler (%),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r013,BDDK Aylık Bülten,Rasyolar,"Ücret, Komisyon ve Bankacılık Hizmetleri Gelirleri / Ortalama Toplam Aktifler (%)",oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r015,BDDK Aylık Bülten,Rasyolar,İşletme Giderleri / Ortalama Toplam Aktifler (%),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+C,bddk_monthly:t15:r020,BDDK Aylık Bülten,Rasyolar,Vergi Öncesi Kar (Zarar) / Ortalama Toplam Personel Sayısı (Bin TL),oldugu_gibi_birak,Yılbaşından beri birikimli ORAN; oranlardan çıkarma yapılmaz,false
+D,evds:TP.FINSVERI1.K67,TCMB EVDS,Banka Dışı Finansal Kuruluşlar Sektörel Bilançosu,16.3.Kar / Zarar,donem_degerine_cevir,Kâr-zarar serisi yılbaşından beri birikimli,false
+D,evds:TP.FINSVERI2.K53,TCMB EVDS,Sigorta Şirketleri ve Emeklilik Fonları Sektörel Bilançosu,15.3.Kar / Zarar,donem_degerine_cevir,Kâr-zarar serisi yılbaşından beri birikimli,false
+D,evds:TP.FINSVERI3.K56,TCMB EVDS,Finansal Aracılar Sektörel Bilançosu,14.3.Kar / Zarar,donem_degerine_cevir,Kâr-zarar serisi yılbaşından beri birikimli,false
+D,evds:TP.PB.BLY35,TCMB EVDS,Katılım Bankaları Bilançosu,43.4.Kar (Zarar),donem_degerine_cevir,Kâr-zarar serisi yılbaşından beri birikimli,false
+D,evds:TP.PB.S40,TCMB EVDS,Mevduat Bankaları Bilançosu,49.5.Kar ve Zarar,donem_degerine_cevir,Kâr-zarar serisi yılbaşından beri birikimli,false
+D,evds:TP.PB.V40,TCMB EVDS,Kalkınma ve Yatırım Bankaları Bilançosu,48.5.Kar (Zarar),donem_degerine_cevir,Kâr-zarar serisi yılbaşından beri birikimli,false
+D,evds:TP.TOP.V41,TCMB EVDS,Bankacılık Sektörü Bilançosu,49.5.Kar (Zarar),donem_degerine_cevir,Kâr-zarar serisi yılbaşından beri birikimli,false
+E,evds:TP.FINHESTNKS61013.ZP42,TCMB EVDS,S.13 Genel Yönetim (Konsolide Akım),"F.6.Sigorta ve Emeklilik Sözleşmeleri, Genel Yönetim (Konsolide Akım)",dokunma,Yanlış alarm: seri zaten dönemlik akım (adında Akım yazıyor),false
+E,evds:TP.FINHESTNKS6101313.ZP42,TCMB EVDS,S.1313 Yerel Yönetimler (Konsolide Akım),"F.6.Sigorta ve Emeklilik Sözleşmeleri, Yerel Yönetimler (Konsolide Akım)",dokunma,Yanlış alarm: seri zaten dönemlik akım (adında Akım yazıyor),false
+E,evds:TP.FINHESTNKS6101314.ZP22,TCMB EVDS,S.1314 Sosyal Güvenlik Kuruluşları (Konsolide Akım),"VF.8.Diğer Alacaklar, Sosyal Güvenlik Kuruluşları (Konsolide Akım)",dokunma,Yanlış alarm: seri zaten dönemlik akım (adında Akım yazıyor),false
+E,evds:TP.FINHESTNKS62013.ZP42,TCMB EVDS,"S.13 Genel Yönetim (Konsolide Olmayan, Akım)","F.6.Sigorta ve Emeklilik Sözleşmeleri, Genel Yönetim (Konsolide Olmayan, Akım)",dokunma,Yanlış alarm: seri zaten dönemlik akım (adında Akım yazıyor),false
+E,evds:TP.FINHESTNKS6201313.ZP42,TCMB EVDS,"S.1313 Yerel Yönetimler (Konsolide Olmayan, Akım)","F.6.Sigorta ve Emeklilik Sözleşmeleri, Yerel Yönetimler (Konsolide Olmayan, Akım)",dokunma,Yanlış alarm: seri zaten dönemlik akım (adında Akım yazıyor),false
+E,evds:TP.FINHESTNKS6201314.ZP22,TCMB EVDS,"S.1314 Sosyal Güvenlik Kuruluşları (Konsolide Olmayan, Akım)","VF.8.Diğer Alacaklar, Sosyal Güvenlik Kuruluşları (Konsolide Olmayan, Akım)",dokunma,Yanlış alarm: seri zaten dönemlik akım (adında Akım yazıyor),false
+F,evds:TP.IMFGDPN.UZB,TCMB EVDS,"IMF - GSYH, Nominal (Ulusal Para Birimi)","Özbekistan (UZB) GSYH, Nominal (Ulusal Para Birimi)",dokunma,Belirsiz ve senaryolarımızla ilgisiz; dokunulmadı,false
+F,evds:TP.KB.GID114,TCMB EVDS,Merkezi Yönetim Bütçe Harcamaları-Yeni Tanım,Gayrimenkul Büyük Onarım Giderleri,dokunma,Belirsiz ve senaryolarımızla ilgisiz; dokunulmadı,false

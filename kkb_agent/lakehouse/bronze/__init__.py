@@ -3,7 +3,7 @@
 BUILDERS lists every bronze table in build order. Each builder reads data/raw only
 and returns a BronzeTable; writing is done by kkb_agent.lakehouse.writer.
 """
-from kkb_agent.lakehouse.bronze import bddk_finturk, bddk_monthly, bddk_weekly, evds
+from kkb_agent.lakehouse.bronze import bddk_documents, bddk_finturk, bddk_monthly, bddk_weekly, evds
 
 BUILDERS = {
     "bronze.evds_datagroups": evds.build_datagroups,
@@ -13,4 +13,5 @@ BUILDERS = {
     "bronze.bddk_weekly_items": bddk_weekly.build_items,
     "bronze.bddk_weekly_cells": bddk_weekly.build_cells,
     "bronze.bddk_finturk_cells": bddk_finturk.build_cells,
+    "bronze.bddk_documents": bddk_documents.build_documents,
 }

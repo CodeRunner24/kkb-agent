@@ -7,6 +7,7 @@ openpyxl
 pandas
 plotly
 pyarrow
+pypdf
 pytest
 python-dotenv
 requests

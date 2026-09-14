@@ -308,7 +308,9 @@ KKB/
 │   ├── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
 │   └── kkb-financial-analytics-agent-overview.png
 ├── scripts/
+│   ├── 01–04_*.py                # BDDK/EVDS indirme, doğrulama, BDDK metaveri
 │   ├── 10_build_bronze.py        # data/raw → bronze tabloları
+│   ├── 11_profile_bronze.py      # meta: seri kataloğu + kalite bulguları
 │   └── check_llm_connection.py   # bağlantı kontrolü
 ├── tests/                        # otomatik testler
 ├── .env                          # Git’e girmez
