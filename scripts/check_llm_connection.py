@@ -7,12 +7,12 @@ from tqdm import tqdm
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from llm.client import chat, get_client, load_qwen_config
+from kkb_agent.llm_client import chat, get_client, load_llm_config
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    cfg = load_qwen_config()
+    cfg = load_llm_config()
     client = get_client()
 
     print("=== modeller ===")

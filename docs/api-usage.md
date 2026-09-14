@@ -64,7 +64,7 @@ pip install openai python-dotenv
 
 ---
 
-Thinking varsayılan olarak kapalıdır. Ayar: `config/qwen.json`. Client bunu her chat çağrısına ekler.
+Thinking varsayılan olarak kapalıdır. Ayar: `config/llm.json`. Client bunu her chat çağrısına ekler.
 
 ```json
 "extra_body": {
@@ -76,17 +76,17 @@ Thinking varsayılan olarak kapalıdır. Ayar: `config/qwen.json`. Client bunu h
 Kontrol:
 
 ```powershell
-python scripts/check_qwen.py
+python scripts/check_llm_connection.py
 ```
 
 ---
 
 ## 1) Chat — Qwen3.8-27B
 
-Agent’ın ana çağrısı. Thinking `config/qwen.json` ile kapalıdır.
+Agent’ın ana çağrısı. Thinking `config/llm.json` ile kapalıdır.
 
 ```python
-from llm.client import chat
+from kkb_agent.llm_client import chat
 
 response = chat(
     [{"role": "user", "content": "Merhaba. Bana tek cümleyle KKB Hackathon için çalıştığını söyle."}]
@@ -97,9 +97,9 @@ print(response.choices[0].message.content)
 Düşük seviye client:
 
 ```python
-from llm.client import get_client, load_qwen_config
+from kkb_agent.llm_client import get_client, load_llm_config
 
-cfg = load_qwen_config()
+cfg = load_llm_config()
 client = get_client()
 ```
 

@@ -179,16 +179,16 @@ Chat sitesi yok. OpenAI uyumlu API. Üçüncü taraf LLM API (OpenAI, Gemini, Cl
 
 `openai` paketi yalnızca istemci; `base_url` isteği Kloudeks’e gider.
 
-Thinking kapalı ayar: `config/qwen.json`. Client: `llm/client.py`. API key yalnızca `.env` içinde; Git’e girmez. Örnek: `.env.example`.
+Thinking kapalı ayar: `config/llm.json`. Client: `kkb_agent/llm_client.py`. API key yalnızca `.env` içinde; Git’e girmez. Örnek: `.env.example`.
 
 Bağlantı kontrolü:
 
 ```powershell
-python scripts/check_qwen.py
+python scripts/check_llm_connection.py
 ```
 
 ```python
-from llm.client import chat
+from kkb_agent.llm_client import chat
 
 response = chat(
     [{"role": "user", "content": "Merhaba. Bana tek cümleyle KKB Hackathon için çalıştığını söyle."}]
@@ -196,7 +196,7 @@ response = chat(
 print(response.choices[0].message.content)
 ```
 
-Bu çağrı `config/qwen.json` içindeki `enable_thinking: false` ile gider.
+Bu çağrı `config/llm.json` içindeki `enable_thinking: false` ile gider.
 
 Embedding → `/v1/embeddings`. LLM ve OCR → `/v1/chat/completions`.
 
@@ -279,26 +279,23 @@ Kullanıcı → Qwen → get_housing_loans() → DuckDB → sonuç → Qwen yoru
 ## Repo
 
 ```
-kkb-agent/
+KKB/
 ├── config/
-│   └── qwen.json         # thinking kapalı Qwen ayarı
-├── llm/
-│   └── client.py         # MIA client, thinking off
+│   └── llm.json                  # Qwen ve MIA ayarları
+├── docs/
+│   └── api-usage.md              # API kullanım rehberi
+├── kkb_agent/
+│   ├── __init__.py
+│   └── llm_client.py             # MIA istemcisi
+├── proje_bilgileri_docs/
+│   └── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
 ├── scripts/
-│   └── check_qwen.py     # model listesi + test çağrısı
-├── data/                 # arkadaş
-│   ├── raw/
-│   └── processed/
-├── ingestion/            # arkadaş
-├── lakehouse/            # arkadaş
-├── agents/               # sen
-├── tools/                # ortak sınır
-├── frontend/             # sen
-├── tests/                # ortak
-├── .env                  # git’e girmez
+│   └── check_llm_connection.py   # bağlantı kontrolü
+├── .env                          # Git’e girmez
 ├── .env.example
 ├── .gitignore
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 `.gitignore`: `.env`, `.venv/`, `__pycache__/`.

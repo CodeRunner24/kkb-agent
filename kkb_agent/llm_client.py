@@ -6,16 +6,16 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "qwen.json"
+CONFIG_PATH = ROOT / "config" / "llm.json"
 
 
-def load_qwen_config() -> dict:
+def load_llm_config() -> dict:
     return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def get_client() -> OpenAI:
     load_dotenv(ROOT / ".env")
-    cfg = load_qwen_config()
+    cfg = load_llm_config()
     api_key = os.getenv(cfg["api_key_env"])
     base_url = os.getenv(cfg["base_url_env"])
     if not api_key:
@@ -26,7 +26,7 @@ def get_client() -> OpenAI:
 
 
 def chat(messages: list[dict], **kwargs):
-    cfg = load_qwen_config()
+    cfg = load_llm_config()
     extra_body = dict(cfg["extra_body"])
     return get_client().chat.completions.create(
         model=cfg["chat_model"],
