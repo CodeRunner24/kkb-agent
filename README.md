@@ -284,16 +284,22 @@ Kullanıcı → Qwen → get_housing_loans() → DuckDB → sonuç → Qwen yoru
 KKB/
 ├── config/
 │   └── llm.json                  # Qwen ve MIA ayarları
+├── data/                         # indirilen ve işlenen veriler
 ├── docs/
 │   └── api-usage.md              # API kullanım rehberi
 ├── kkb_agent/
+│   ├── agents/                   # agent akışları
+│   ├── data_collection/          # kaynaklardan veri alma
+│   ├── data_processing/          # temizleme ve dönüştürme
 │   ├── __init__.py
 │   └── llm_client.py             # MIA istemcisi
+├── lakehouse/                    # DuckDB ve lakehouse çıktıları
 ├── proje_bilgileri_docs/
 │   ├── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
 │   └── kkb-financial-analytics-agent-overview.png
 ├── scripts/
 │   └── check_llm_connection.py   # bağlantı kontrolü
+├── tests/                        # otomatik testler
 ├── .env                          # Git’e girmez
 ├── .env.example
 ├── .gitignore
