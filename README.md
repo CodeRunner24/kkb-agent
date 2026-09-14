@@ -300,7 +300,7 @@ KKB/
 ├── kkb_agent/
 │   ├── agents/                   # agent akışları
 │   ├── data_collection/          # kaynaklardan veri alma
-│   ├── data_processing/          # temizleme ve dönüştürme
+│   ├── lakehouse/                # DuckLake: bağlantı, bronze/silver/gold (bkz. docs/lakehouse/tables.md)
 │   ├── __init__.py
 │   └── llm_client.py             # MIA istemcisi
 ├── lakehouse/                    # DuckDB ve lakehouse çıktıları
@@ -308,6 +308,7 @@ KKB/
 │   ├── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
 │   └── kkb-financial-analytics-agent-overview.png
 ├── scripts/
+│   ├── 10_build_bronze.py        # data/raw → bronze tabloları
 │   └── check_llm_connection.py   # bağlantı kontrolü
 ├── tests/                        # otomatik testler
 ├── .env                          # Git’e girmez

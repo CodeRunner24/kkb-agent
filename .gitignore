@@ -8,5 +8,3 @@ __pycache__/
 outputs/
 data/*
 !data/.gitkeep
-lakehouse/*
-!lakehouse/.gitkeep
