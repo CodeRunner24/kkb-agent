@@ -288,7 +288,8 @@ KKB/
 │   ├── __init__.py
 │   └── llm_client.py             # MIA istemcisi
 ├── proje_bilgileri_docs/
-│   └── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
+│   ├── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
+│   └── kkb-financial-analytics-agent-overview.png
 ├── scripts/
 │   └── check_llm_connection.py   # bağlantı kontrolü
 ├── .env                          # Git’e girmez
