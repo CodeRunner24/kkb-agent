@@ -4,6 +4,16 @@ KKB Hackathon 2026 — **Lakehouse Agent Builder and Data Analytics**
 
 ![KKB Financial Analytics Agent genel bakış](proje_bilgileri_docs/kkb-financial-analytics-agent-overview.png)
 
+## Sağlanan modeller
+
+| Model | Kullanım amacı | Endpoint |
+| --- | --- | --- |
+| `kkbhackathon2026/Qwen3.8-27B` | Ana LLM: planlama, tool seçimi ve sonuç yorumlama | `/v1/chat/completions` |
+| `kkbhackathon2026/Qwen3-Embedding-8B` | Embedding, semantik arama ve RAG | `/v1/embeddings` |
+| `kkbhackathon2026/Unlimited-OCR` | PDF, görsel ve belge içeriğini okuma | `/v1/chat/completions` |
+
+Modellere MIA/Kloudeks üzerinden erişilir. Ana Qwen modelinde thinking kapalıdır.
+
 Beklenen çıktı: soruyu anlayan, analizi planlayan, uygun araçları kullanan, sonucu doğrulayan ve karar destek çıktısına (yazı + tablo + grafik + kaynak) dönüştüren uçtan uca agentic çözüm.
 
 Kaynak gösterimi, izlenebilirlik ve doğruluk kontrolü zorunlu güven katmanıdır.
