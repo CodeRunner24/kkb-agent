@@ -2,6 +2,8 @@
 
 KKB Hackathon 2026 — **Lakehouse Agent Builder and Data Analytics**
 
+![KKB Financial Analytics Agent genel bakış](proje_bilgileri_docs/kkb-financial-analytics-agent-overview.png)
+
 Beklenen çıktı: soruyu anlayan, analizi planlayan, uygun araçları kullanan, sonucu doğrulayan ve karar destek çıktısına (yazı + tablo + grafik + kaynak) dönüştüren uçtan uca agentic çözüm.
 
 Kaynak gösterimi, izlenebilirlik ve doğruluk kontrolü zorunlu güven katmanıdır.
