@@ -19,6 +19,13 @@ MACROS = {
     # FinTürk and BDDK monthly publish (year, month); FinTürk months are quarter ends.
     "month_start": "(year, month) AS make_date(year, month, 1)",
     "quarter_start": "(year, month) AS make_date(year, ((month - 1) // 3) * 3 + 1, 1)",
+    # BDDK row labels compared across periods: case, '*' markers and extra spaces are ignored.
+    "label_norm": "(label) AS lower(trim(regexp_replace(regexp_replace(label, '[*]', '', 'g'), '\\s+', ' ', 'g')))",
+    # BDDK monthly unit from the caption, e.g. 'Krediler (milyon TL), Dönem:2025/12'.
+    # Tables 15-17 have no unit in the caption; units come from their metadata PDFs.
+    "bddk_monthly_unit": """(caption, table_no) AS coalesce(
+        nullif(regexp_extract(caption, '\\(([^)]*)\\)', 1), ''),
+        CASE table_no WHEN 15 THEN 'Yüzde (%)' WHEN 16 THEN 'Adet' WHEN 17 THEN 'Yüzde (%)' END)""",
 }
 
 

@@ -311,6 +311,7 @@ KKB/
 │   ├── 01–04_*.py                # BDDK/EVDS indirme, doğrulama, BDDK metaveri
 │   ├── 10_build_bronze.py        # data/raw → bronze tabloları
 │   ├── 11_profile_bronze.py      # meta: seri kataloğu + kalite bulguları
+│   ├── 20_build_silver.py        # silver: temizleme + hizalama + denetim
 │   └── check_llm_connection.py   # bağlantı kontrolü
 ├── tests/                        # otomatik testler
 ├── .env                          # Git’e girmez

@@ -1,7 +1,7 @@
 # Veri kuralları
 
 Bu belge, ham veriye **hangi düzeltmenin neden yapıldığını** anlatır.
-Kararlar 14 Eylül 2026'da veriye tek tek bakılarak birlikte verildi.
+Kararlar 14–15 Eylül 2026'da veriye tek tek bakılarak birlikte verildi.
 
 ## Veri nereden nereye gidiyor?
 
@@ -9,15 +9,40 @@ Kararlar 14 Eylül 2026'da veriye tek tek bakılarak birlikte verildi.
 1. İndir         BDDK + EVDS sitelerinden           → data/raw/          (dokunulmaz)
 2. Bronze        Dosyaları tabloya çevir            → bronze.*           (kaynağın aynısı)
 3. Profilleme    Sorunları otomatik bul             → meta.quality_issues
-4. İnsan kararı  Şüphelileri tek tek incele         → config/rules/*.csv (bu belge)
-5. Silver        Kuralları uygula                   → silver.*           (sonraki adım)
+4. İnsan kararı  Şüphelileri tek tek incele         → config/rules/*.csv
+5. Silver        Kuralları uygula + denetle         → silver.*
 ```
 
-Ham veri hiçbir adımda değiştirilmez. Bir kural yanlışsa silver silinip yeniden kurulur.
+Ham veri hiçbir adımda değiştirilmez. Kaynaktaki değer ve birim silver'da da `value_reported` / `unit_reported` sütunlarında durur.
+
+**Kurallar sırayla uygulanır:** dönem → tarih → birim → kümülatif → satır kimliği → değer türü → aylık takvim.
+
+| # | Kural | Karar dosyası |
+|---|---|---|
+| 1 | [Dönem ve tarih](#kural-1-dönem-ve-tarih) | kod (sabit kural) |
+| 2 | [Birim](#kural-2-birim) | kod (sabit kural) |
+| 3 | [Kümülatif değerler](#kural-3-kümülatif-birikimli-değerler) | `kumulatif_kararlari.csv` |
+| 4 | [BDDK satır kayması](#kural-4-bddk-satır-kayması) | `bddk_satir_eslemeleri.csv` |
+| 5 | [Değer türü ve aylık takvim](#kural-5-değer-türü-ve-aylık-takvim) | `deger_turleri.csv` |
+| 6 | [Kırılmalar](#kural-6-kırılmalar) | `kapsam_kirilmalari.csv` |
 
 ---
 
-## Kural 1: Kümülatif (birikimli) değerler
+## Kural 1: Dönem ve tarih
+
+- **Sorun:** EVDS bazı sorgulara istenmeyen tarihler ekledi (30-12-2020, 01/03-07-2026). Tarihler 4 farklı metin biçiminde.
+- **Ne yaptık:** 2021-01-01 – 2026-06-30 dışındaki 2.528 değer çıkarıldı. Tarihler gerçek tarihe çevrildi; her dönem **ilk günüyle** gösterilir (Mart 2025 → 2025-03-01, 2025 1. çeyrek → 2025-01-01).
+- **Haftalık:** BDDK'nın 14 haftası bayram yüzünden Cuma değil (ör. 30.04.2026 Perşembe). Her haftalık satıra `week_start` (o haftanın Pazartesi'si) eklendi. Haftalık kaynaklar **bu sütunla** birleştirilir; 286 haftanın 286'sı EVDS ile eşleşiyor.
+
+## Kural 2: Birim
+
+- **Sorun:** BDDK aylık tablo 5 ve FinTürk **bin TL**, diğer BDDK tabloları **milyon TL**.
+- **Ne yaptık:** bin TL × 0,001 → milyon TL.
+- **Bilerek dokunulmayanlar:**
+  - FinTürk "kişi başı" tutarlar **TL** kalır. (Başlık "TL", metaveri "Bin TL" diyor; değerlerle kontrol edildi: TL doğru.)
+  - EVDS birimleri seri değil **grup** düzeyinde ve karışık ("bin TL veya yüzde"). Otomatik çevirme güvenli değil; olduğu gibi kalır.
+
+## Kural 3: Kümülatif (birikimli) değerler
 
 ### Sorun
 
@@ -52,28 +77,84 @@ Tam liste (78 seri, adlarıyla): [`config/rules/kumulatif_kararlari.csv`](../../
 | **E** | EVDS › Finansal Hesaplar (`FINHESTNKS`) | 6 | `dokunma` | Yanlış alarm: adında "Akım" yazıyor, zaten dönemlik |
 | **F** | EVDS › bütçe onarım gideri, IMF Özbekistan GSYH | 2 | `dokunma` | Belirsiz ve senaryolarımızla ilgisiz |
 
-**Toplam:** 61 seri çevrilecek (A+B+D), 17 seriye dokunulmayacak (C+E+F).
-
-### `donem_degerine_cevir` ne yapar?
+**Toplam:** 61 seri çevrildi (A+B+D), 17 seriye dokunulmadı (C+E+F).
 
 ```
-yılın ilk dönemi   →  değer aynen kalır
-diğer dönemler     →  bu dönem − bir önceki dönem   (aynı yıl, aynı banka grubu/sütun)
+donem_degerine_cevir:
+  yılın ilk dönemi   →  değer aynen kalır
+  diğer dönemler     →  bu dönem − bir önceki dönem   (aynı yıl, aynı banka grubu/sütun)
 ```
 
-### Bilerek dokunulmayanlar
+**Sağlama (her kurulumda otomatik):** bir yılın dönem değerlerinin toplamı = kaynaktaki yılbaşından birikimli değer.
 
-- **Konut kredisi** gibi bakiyeler ("kumbaradaki toplam para") birikimli değildir, çevrilmez. Bu bir testle korunur.
-- Bilançonun geri kalanı, mevduat, krediler: hepsi ay sonu bakiyesi.
+**Bilerek dokunulmayanlar:** Konut kredisi, mevduat, bilançonun geri kalanı: hepsi ay sonu bakiyesi, birikimli değil. Konut kredisi testle korunur.
+
+## Kural 4: BDDK satır kayması
+
+- **Sorun:** Üç tablo yeniden düzenlenmiş. Yeni satır eklenince numaralar kaymış. Örnek: Krediler tablosunda 18. satır 2021'de **"Toplam Krediler"**, 2022'de **"Yurt Dışı Yerleşiklere Krediler"**.
+
+  | Tablo | Değişim ayları |
+  |---|---|
+  | 3 Krediler | 2022-01 |
+  | 8 Menkul Kıymetler | 2022-09 |
+  | 12 Sermaye Yeterliliği | 2021-06, 2021-11, 2022-06 (ve diğerleri) |
+
+- **Ne yaptık:** Satırlar numarayla değil **adla** eşlendi. Kimlik, tablonun **en son** düzenindeki satır numarasıdır. Örnek: "Toplam Krediler" 2021'de de 2026'da da `bddk_monthly:t03:r020`.
+- **Otomatik çözülemeyen 10 ad** → [`config/rules/bddk_satir_eslemeleri.csv`](../../config/rules/bddk_satir_eslemeleri.csv):
+
+  | Karar | Seri | Örnek |
+  |---|---:|---|
+  | `birlestir` + kırılma | 7 | "Menkul Değerler (2 den 24'e)" → "(2 den 26'ya)": aynı toplam, kapsamı genişledi |
+  | `birlestirme` (sona erdi) | 2 | "e) Ayarlama Tutarı": 2021-05'ten sonra yok |
+  | `birlestirme` (belirsiz) | 1 | "Mal Karşılığı Vesaikin Finansmanı" → "Vadeli Ticaretin…": aynı olduğuna kanıt yok |
+
+  Birleşmeyen eski kalemler ayrı seri olur, kimliğinde son görüldüğü ay yazar: `bddk_monthly:t12:r027_2021-05`.
+- **Kaynak hatası:** tablo 12'de 2021-11 – 2022-05 arasında 28. satır numarası iki farklı kaleme verilmiş. Satırın adı da anahtara eklenerek ayrıldı.
+
+## Kural 5: Değer türü ve aylık takvim
+
+Her seriye bir tür verildi; ayın değeri bu türe göre hesaplanır → [`config/rules/deger_turleri.csv`](../../config/rules/deger_turleri.csv)
+
+| Tür | Örnek | Ayın değeri |
+|---|---|---|
+| `stok` | kredi bakiyesi | ayın **son** gözlemi |
+| `akim` | aylık kâr (Kural 3 sonrası) | ayın **toplamı** |
+| `oran` / `ortalama` | faiz, rasyo, endeks | ayın **ortalaması** |
+| `adet` | şube sayısı | ayın son gözlemi |
+
+- BDDK: tablo bazında karar. Tutar tablolarındaki 2 oran satırı adıyla ayrıca belirtildi.
+- EVDS: kaynağın kendi toplama ipucu kullanıldı (`last` → stok, `sum` → akım, `avg` → ortalama).
+- **Çeyreklik ve yıllık seriler aylara bölünmez** (veri uydurulmaz); sadece `silver.observations` içinde.
+- **Boşluklar doldurulmaz.** Her ayın kaç gözlemden oluştuğu `observation_count` sütununda.
+
+## Kural 6: Kırılmalar
+
+Değerler değiştirilmez; olay `silver.series_breaks` tablosuna yazılır. Agent kırılmanın iki yanını karşılaştırırken bunu söylemelidir.
+
+| Tür | Ne zaman | Kaynak |
+|---|---|---|
+| `tanim_degisikligi` | Kural 4'te kırılmayla birleştirilen kalemin adı değişti (8 olay) | `bddk_satir_eslemeleri.csv` |
+| `kapsam_degisikligi` | Türk Ticaret Bankası 2022-04'te tablolardan çıktı, 2023-10'da geri girdi; Adabank 2023-11'de geri girdi (4 olay) | BDDK metaveri cümleleri → [`kapsam_kirilmalari.csv`](../../config/rules/kapsam_kirilmalari.csv) |
+
+Satır düzeyinde işaret (SDMX): `obs_status` = `A` normal, `B` tanım kırılması, `M` hesaplanamadı.
 
 ---
 
-## Yeni bir şüpheli çıkarsa
+## Güvence: yaz → denetle → yayınla
 
-`python -m pytest` şu mesajla başarısız olur: *"every candidate has a decision"*. Bu durumda:
+Silver tek işlemde yazılır; 12 denetimden biri bile başarısız olursa **hiçbir tablo değişmez** (denendi: snapshot numarası değişmedi). Denetimlerden bazıları:
 
-1. `outputs/profiling/cumulative_candidates.csv` dosyasında yeni satıra bakın.
-2. Seriyi inceleyin, CSV'ye `grup`, `karar` ve `neden` yazın.
-3. Bu belgedeki tabloyu güncelleyin.
+- Satır sayısı = bronze − dönem dışı değerler
+- Kümülatif sağlaması (Kural 3)
+- Konut kredisi Aralık 2025 = 678.970 milyon TL; konut faizi Aralık 2025 ortalaması = %37,29
 
-Kod değişmez; kararlar sadece CSV'de tutulur.
+## Yeni bir karar gerekirse
+
+`python -m pytest` iki durumda başarısız olur:
+
+| Test mesajı | Ne yapılır |
+|---|---|
+| *every candidate has a decision* | `outputs/profiling/cumulative_candidates.csv` dosyasındaki yeni seriyi inceleyip `kumulatif_kararlari.csv`'ye ekleyin |
+| *every vanished bddk label has a human decision* | BDDK bir kalemin adını değiştirmiş; `bddk_satir_eslemeleri.csv`'ye ekleyin |
+
+Sonra bu belgedeki ilgili tabloyu güncelleyin. Kod değişmez; kararlar sadece CSV'de tutulur.

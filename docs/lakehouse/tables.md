@@ -15,6 +15,7 @@ data/raw  →  bronze  →  silver  →  gold
 pip install -r requirements.txt
 python scripts/10_build_bronze.py          # tüm bronze tabloları (~1 dk)
 python scripts/11_profile_bronze.py        # meta.series_catalog + meta.quality_issues (~2 sn)
+python scripts/20_build_silver.py          # silver.* (~10 sn, denetimler geçmezse yayınlanmaz)
 python -m pytest                           # testler
 ```
 
@@ -88,6 +89,50 @@ Bulgular sadece sorunu tanımlar; düzeltme silver'ın işidir.
 | `inception_cumulative_candidate` | **review** | Hiç düşmüyor ve kaynak kanıtı var; insan onayı gerekir |
 
 Kümülatif tespitinin kanıt katmanları `kkb_agent/lakehouse/meta/cumulative_checks.py` başındadır. BDDK metaveri belgeleri kümülatifliği tanımlamaz; bu yüzden BDDK için istatistiksel test ve insan kararı kullanılır. İnceleme listesi: `outputs/profiling/cumulative_candidates.csv`.
+
+## silver
+
+Temiz ve hizalanmış veri. **Agent ve analizler bu şemayı kullanır.** Uygulanan kurallar: [kurallar.md](kurallar.md).
+
+| Tablo | Bir satır = | Satır |
+|---|---|---:|
+| `silver.series` | bir gösterge (agent'ın kataloğu) | 31.464 |
+| `silver.observations` | bir göstergenin, bir boyutta, bir dönemdeki değeri (**kaynağın frekansında**) | 9.229.313 |
+| `silver.observations_monthly` | aynı veri **aylık takvimde** (günlük/haftalık/aylık seriler) | 2.555.057 |
+| `silver.series_breaks` | bir tanım veya kapsam kırılması olayı | 12 |
+
+### silver.series
+`series_id`, `source`, `name_tr`, `name_en`, `group_title`, `category_title`, `unit`, `frequency`, `value_type`, `monthly_aggregation`, `value_basis`, `dimensions` (JSON: `bank_group`, `breakdown`, `province`), `first_period`, `last_period`, `observation_count`, `has_definition_break`, `notes`, `metadata_url`, `search_text`
+
+- `meta.series_catalog`'dan farkı: kimlikler kalıcıdır (BDDK satır kayması düzeltilmiş), yalnızca değeri olan seriler vardır, profil temiz veriyi anlatır.
+- `notes`: agent'ın bilmesi gerekenler (ör. "yılbaşından birikimli oran; aylar arası fark alınmamalı").
+
+### silver.observations
+`series_id`, `source`, `bank_group`, `breakdown`, `province`, `period_date`, `frequency`, `week_start`, `value`, `unit`, `value_type`, `monthly_aggregation`, `value_basis`, `obs_status`, `value_reported`, `unit_reported`, `source_file`
+
+| Sütun | Anlamı |
+|---|---|
+| `bank_group` | BDDK taraf (Sektör, Kamu, Katılım…); EVDS'de boş |
+| `breakdown` | BDDK sütun (Toplam, TP, YP, vade…); EVDS'de boş |
+| `province` | FinTürk il; diğerlerinde boş |
+| `period_date` | dönemin ilk günü (günlük/haftalıkta gözlem tarihi) |
+| `week_start` | haftalık serilerde o haftanın Pazartesi'si; **haftalık kaynaklar bununla birleştirilir** |
+| `value` | temiz değer (birim çevrilmiş, kümülatif ayrıştırılmış) |
+| `value_type` | `stok`, `akim`, `oran`, `ortalama`, `adet`, `en_yuksek`, `en_dusuk` |
+| `monthly_aggregation` | aylığa indirirken: `last`, `sum`, `avg`, `max`, `min` |
+| `value_basis` | `kaynak_degeri`, `donem_degeri_hesaplandi`, `yil_basindan_birikimli` |
+| `obs_status` | SDMX: `A` normal, `B` tanım kırılması, `M` hesaplanamadı |
+| `value_reported`, `unit_reported` | kaynakta yazan değer ve birim (değiştirilmemiş) |
+
+### silver.observations_monthly
+`series_id`, `source`, `bank_group`, `breakdown`, `province`, `month`, `value`, `unit`, `value_type`, `monthly_aggregation`, `value_basis`, `source_frequency`, `observation_count`, `first_observation_date`, `last_observation_date`, `obs_status`
+
+- Ayın değeri `monthly_aggregation`'a göre: stok → son gözlem, akım → toplam, oran → ortalama.
+- Çeyreklik ve yıllık seriler **yoktur** (aylara bölünmez).
+- Örnek: konut faizi `evds:TP.KTF12` Aralık 2025 = 4 haftanın ortalaması %37,29.
+
+### silver.series_breaks
+`source`, `series_id` (kapsam olaylarında boş), `scope`, `break_date`, `break_type` (`tanim_degisikligi` / `kapsam_degisikligi`), `description`, `evidence`
 
 ## bronze
 

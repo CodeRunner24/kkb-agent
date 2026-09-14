@@ -1,0 +1,11 @@
+tablo_no,tablo_adi,eski_ad,yeni_ad,karar,kirilma,neden
+3,Krediler,Mal Karşılığı Vesaikin Finansmanı,Vadeli Ticaretin Finansmanından Alacaklar*,birlestirme,false,Adı tamamen değişti; aynı kalem olduğuna dair kaynakta kanıt yok. Güvenli taraf: ayrı seri
+8,Menkul Kıymetler,Menkul Değerler (2 den 24'e),Menkul Değerler (2 den 26'ya),birlestir,true,Aynı toplam kalem; 2022-09'da Altın Tahvili ve Altına Dayalı Sukuk eklendiği için kapsamı genişledi
+8,Menkul Kıymetler,TOPLAM MENKUL DEĞERLER (2 den 24'e),TOPLAM MENKUL DEĞERLER (2 den 26'ya),birlestir,true,Aynı genel toplam; 2022-09'da iki yeni kalem eklenerek kapsamı genişledi
+12,Sermaye Yeterliliği,Kredi Riskine Esas Tutar (11+12+13+27+28)*,Kredi Riskine Esas Tutar (11+12+13+29)*,birlestir,true,Aynı kalem; tablo yeniden düzenlenince toplama giren satırlar değişti
+12,Sermaye Yeterliliği,Kredi Riskine Esas Tutar (11+12+13)*,Kredi Riskine Esas Tutar (11+12+13+29)*,birlestir,true,Aynı kalem; tablo yeniden düzenlenince toplama giren satırlar değişti
+12,Sermaye Yeterliliği,Kredi Riskine Esas Tutar (11+12+13+28)*,Kredi Riskine Esas Tutar (11+12+13+29)*,birlestir,true,Aynı kalem; tablo yeniden düzenlenince toplama giren satırlar değişti
+12,Sermaye Yeterliliği,Risk Ağırlıklı Kalemler Toplamı (10+29+30),Risk Ağırlıklı Kalemler Toplamı (10+30+31),birlestir,true,Aynı genel toplam; alt kalem numaraları değişti
+12,Sermaye Yeterliliği,Risk Ağırlıklı Kalemler Toplamı (10+27+28),Risk Ağırlıklı Kalemler Toplamı (10+30+31),birlestir,true,Aynı genel toplam; alt kalem numaraları değişti
+12,Sermaye Yeterliliği,e) Ayarlama Tutarı,,birlestirme,false,2021-05'ten sonra kaynakta yok; sona ermiş kalem
+12,Sermaye Yeterliliği,d) Karşı Taraf Kredi Riski Dahil Kredi Riskine Esas Tutar (İçsel Derecelendirme Yaklaşımı),,birlestirme,false,2021-05'ten sonra kaynakta yok; sona ermiş kalem

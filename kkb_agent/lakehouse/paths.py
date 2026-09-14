@@ -8,6 +8,9 @@ RAW_DIR = ROOT / "data" / "raw" / "full_202101_202606"
 EVDS_RAW_DIR = RAW_DIR / "evds"
 BDDK_RAW_DIR = RAW_DIR / "bddk"
 
+# Human decisions applied by silver (explained in docs/lakehouse/kurallar.md).
+RULES_DIR = ROOT / "config" / "rules"
+
 # DuckLake: SQL catalog + Parquet files (DuckLake creates <schema>/<table>/ folders itself).
 LAKEHOUSE_DIR = ROOT / "data" / "lakehouse"
 CATALOG_PATH = LAKEHOUSE_DIR / "catalog" / "kkb.ducklake"

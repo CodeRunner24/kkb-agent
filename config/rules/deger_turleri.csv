@@ -1,0 +1,36 @@
+kaynak,tablo_no,gosterge_adi,evds_toplama_ipucu,deger_turu,aylik_toplama,neden
+BDDK Aylık Bülten,1,,,stok,last,Bilanço: ay sonu bakiyesi
+BDDK Aylık Bülten,1,Dönem Karı (Zararı),,akim,sum,Yılbaşından birikimli kâr; dönem değerine çevrilir (kumulatif_kararlari.csv grup B)
+BDDK Aylık Bülten,2,,,akim,sum,Kar-zarar kalemleri; dönem değerine çevrilir (kumulatif_kararlari.csv grup A)
+BDDK Aylık Bülten,3,,,stok,last,Kredi bakiyesi
+BDDK Aylık Bülten,4,,,stok,last,Tüketici kredisi bakiyesi
+BDDK Aylık Bülten,5,,,stok,last,Sektörel kredi bakiyesi
+BDDK Aylık Bülten,6,,,stok,last,KOBİ kredi bakiyesi
+BDDK Aylık Bülten,7,,,stok,last,Sendikasyon ve seküritizasyon bakiyesi
+BDDK Aylık Bülten,8,,,stok,last,Menkul kıymet bakiyesi
+BDDK Aylık Bülten,9,,,stok,last,Mevduat bakiyesi
+BDDK Aylık Bülten,10,,,stok,last,Mevduat bakiyesi
+BDDK Aylık Bülten,11,,,stok,last,Likidite tutarları
+BDDK Aylık Bülten,11,Likidite Yeterlilik Oranı,,oran,avg,Tutar tablosundaki tek oran satırı
+BDDK Aylık Bülten,12,,,stok,last,Sermaye ve risk tutarları
+BDDK Aylık Bülten,13,,,stok,last,Yabancı para pozisyonu tutarları
+BDDK Aylık Bülten,13,Yabancı Para Net Genel Pozisyon / Yasal Özkaynak Standart Oranı (Yüzde),,oran,avg,Tutar tablosundaki tek oran satırı
+BDDK Aylık Bülten,14,,,stok,last,Bilanço dışı işlem bakiyesi
+BDDK Aylık Bülten,15,,,oran,avg,Rasyolar; kârlılık oranları yılbaşından birikimli kalır (kumulatif_kararlari.csv grup C)
+BDDK Aylık Bülten,16,,,adet,last,Banka ve şube sayıları
+BDDK Aylık Bülten,17,,,oran,avg,Yurt dışı şube rasyoları
+BDDK Haftalık Bülten,,,,stok,last,Haftalık bülten kalemleri hafta sonu bakiyesidir
+BDDK FinTürk,1,,,stok,last,İl bazında kredi bakiyesi
+BDDK FinTürk,2,,,stok,last,İl bazında mevduat bakiyesi
+BDDK FinTürk,3,,,stok,last,İl bazında bireysel bankacılık bakiyesi
+BDDK FinTürk,4,,,stok,last,İl bazında sektörel kredi bakiyesi
+BDDK FinTürk,5,,,oran,avg,İl bazında oranlar
+BDDK FinTürk,6,,,stok,last,Kişi başı tutarlar (TL)
+BDDK FinTürk,6,Yurtiçi Şube Sayısı,,adet,last,Şube sayısı
+BDDK FinTürk,6,Şubeye Düşen Nüfus,,adet,last,Şube başına kişi
+BDDK FinTürk,7,,,stok,last,İl bazında altın kredisi ve mevduatı
+TCMB EVDS,,,last,stok,last,EVDS'nin kendi toplama ipucu: dönem sonu değeri
+TCMB EVDS,,,sum,akim,sum,EVDS'nin kendi toplama ipucu: dönem toplamı
+TCMB EVDS,,,avg,ortalama,avg,"EVDS'nin kendi toplama ipucu: dönem ortalaması (faiz, endeks vb.)"
+TCMB EVDS,,,max,en_yuksek,max,EVDS'nin kendi toplama ipucu: dönemin en yükseği
+TCMB EVDS,,,min,en_dusuk,min,EVDS'nin kendi toplama ipucu: dönemin en düşüğü

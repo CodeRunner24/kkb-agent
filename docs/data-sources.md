@@ -63,6 +63,7 @@ python scripts/03_verify_raw.py      # hash + kapsam denetimi → outputs/qualit
 python scripts/04_download_bddk_metadata.py  # BDDK metaveri PDF'leri ve açıklama sayfaları
 python scripts/10_build_bronze.py    # data/raw → lakehouse bronze tabloları
 python scripts/11_profile_bronze.py  # seri kataloğu + kalite bulguları (meta şeması)
+python scripts/20_build_silver.py    # kurallar uygulanır, denetlenir, yayınlanır (silver şeması)
 ```
 
 İndirmeler yarım kalırsa aynı komutla devam eder (indirilen dosyalar atlanır). `tqdm` ilerlemeyi, `timeit` toplam süreyi gösterir.

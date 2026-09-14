@@ -6,10 +6,11 @@ Grain (SDMX / Data Commons style): an indicator is identified without its dimens
 - BDDK weekly:   item id          dimensions: party, TP/YP/TOPLAM
 - BDDK FinTürk:  table + column   dimensions: party, province
 Units are attributes, not part of the identity. Periods are first-day dates (see macros.py).
-"""
 
-# Monthly tables without a unit in their caption; units from the BDDK metadata PDFs.
-MONTHLY_UNITS_WITHOUT_CAPTION = {15: "Yüzde (%)", 16: "Adet", 17: "Yüzde (%)"}
+Note: this catalog profiles BRONZE, where a BDDK monthly row number can point to different
+items after a table restructure (tables 3, 8, 12). The cleaned, agent-facing catalog with
+stable identities is silver.series.
+"""
 
 EVDS = """
 WITH profile AS (
@@ -48,12 +49,11 @@ SELECT 'bddk_monthly:t' || lpad(c.table_no::VARCHAR, 2, '0') || ':r' || lpad(c.r
        regexp_replace(arg_max(c.caption, month_start(c.period_year, c.period_month)),
                       '\\s*(\\(.*|,\\s*Dönem:.*)$', '') AS group_title,
        'BDDK Aylık Bülten' AS category_title,
-       coalesce(nullif(regexp_extract(any_value(c.caption), '\\(([^)]*)\\)', 1), ''),
-                {units_without_caption}) AS unit_text,
+       bddk_monthly_unit(any_value(c.caption), c.table_no) AS unit_text,
        'AYLIK' AS frequency,
        NULL AS aggregation_hint,
-       to_json({{'party_name': list(DISTINCT c.party_name ORDER BY c.party_name),
-                 'column_name': list(DISTINCT c.column_name ORDER BY c.column_name)}}) AS dimensions,
+       to_json({'party_name': list(DISTINCT c.party_name ORDER BY c.party_name),
+                'column_name': list(DISTINCT c.column_name ORDER BY c.column_name)}) AS dimensions,
        min(month_start(c.period_year, c.period_month)) AS first_period,
        max(month_start(c.period_year, c.period_month)) AS last_period,
        count(*) AS observation_count,
@@ -124,9 +124,7 @@ GROUP BY c.table_no, c.column_key
 
 
 def query() -> str:
-    units = "CASE c.table_no " + " ".join(
-        f"WHEN {table} THEN '{unit}'" for table, unit in MONTHLY_UNITS_WITHOUT_CAPTION.items()) + " END"
-    parts = [EVDS, BDDK_MONTHLY.format(units_without_caption=units), BDDK_WEEKLY, BDDK_FINTURK]
+    parts = [EVDS, BDDK_MONTHLY, BDDK_WEEKLY, BDDK_FINTURK]
     union = "\nUNION ALL BY NAME\n".join(f"SELECT * FROM ({part})" for part in parts)
     return f"""
         SELECT *,
