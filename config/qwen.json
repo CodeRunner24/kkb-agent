@@ -1,0 +1,15 @@
+{
+  "api_key_env": "MIA_API_KEY",
+  "base_url_env": "MIA_BASE_URL",
+  "chat_model": "kkbhackathon2026/Qwen3.8-27B",
+  "embedding_model": "kkbhackathon2026/Qwen3-Embedding-8B",
+  "ocr_model": "kkbhackathon2026/Unlimited-OCR",
+  "thinking": false,
+  "temperature": 0.2,
+  "extra_body": {
+    "enable_thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  }
+}
