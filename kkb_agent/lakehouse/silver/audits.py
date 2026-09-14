@@ -74,14 +74,3 @@ AUDITS = {
     """,
 }
 
-
-def run_audits(con) -> list[str]:
-    """Returns the names of failed audits with their violation counts."""
-    failures = []
-    for name, sql in AUDITS.items():
-        violations = con.execute(sql).fetchone()[0]
-        status = "✓" if violations == 0 else "✗"
-        print(f"  {status} {name}" + ("" if violations == 0 else f"  ({violations} ihlal)"), flush=True)
-        if violations:
-            failures.append(f"{name}: {violations}")
-    return failures

@@ -64,6 +64,7 @@ python scripts/04_download_bddk_metadata.py  # BDDK metaveri PDF'leri ve açıkl
 python scripts/10_build_bronze.py    # data/raw → lakehouse bronze tabloları
 python scripts/11_profile_bronze.py  # seri kataloğu + kalite bulguları (meta şeması)
 python scripts/20_build_silver.py    # kurallar uygulanır, denetlenir, yayınlanır (silver şeması)
+python scripts/30_build_gold.py      # senaryo tablosu: konut kredisi, faiz, reel değerler, KFE (gold şeması)
 ```
 
 İndirmeler yarım kalırsa aynı komutla devam eder (indirilen dosyalar atlanır). `tqdm` ilerlemeyi, `timeit` toplam süreyi gösterir.

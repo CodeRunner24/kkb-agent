@@ -16,6 +16,7 @@ pip install -r requirements.txt
 python scripts/10_build_bronze.py          # tüm bronze tabloları (~1 dk)
 python scripts/11_profile_bronze.py        # meta.series_catalog + meta.quality_issues (~2 sn)
 python scripts/20_build_silver.py          # silver.* (~10 sn, denetimler geçmezse yayınlanmaz)
+python scripts/30_build_gold.py            # gold.* (<1 sn, TCMB referans değerleriyle denetlenir)
 python -m pytest                           # testler
 ```
 
@@ -89,6 +90,44 @@ Bulgular sadece sorunu tanımlar; düzeltme silver'ın işidir.
 | `inception_cumulative_candidate` | **review** | Hiç düşmüyor ve kaynak kanıtı var; insan onayı gerekir |
 
 Kümülatif tespitinin kanıt katmanları `kkb_agent/lakehouse/meta/cumulative_checks.py` başındadır. BDDK metaveri belgeleri kümülatifliği tanımlamaz; bu yüzden BDDK için istatistiksel test ve insan kararı kullanılır. İnceleme listesi: `outputs/profiling/cumulative_candidates.csv`.
+
+## gold
+
+Belirli bir soruya hazır tablolar. Silver'dan üretilir; yaz → denetle → yayınla ile kurulur.
+
+### gold.housing_finance_monthly
+Bir satır = **bir ay** (2021-01 – 2026-06, 66 satır). PDF'teki örnek senaryonun (01–03) tablosu.
+
+**Her sütunun Türkçe adı, birimi, formülü ve kaynağı:** `gold.housing_finance_monthly_columns` tablosunda. Agent sütunları buradan okur. Tablo ve katalog aynı Python listesinden üretilir (`kkb_agent/lakehouse/gold/housing_finance_monthly.py`), birbirinden kopamaz.
+
+| Grup | Sütunlar | PDF |
+|---|---|---|
+| Dönem | `month`, `is_scenario_period` (2021–2025, 60 ay) | 01 |
+| Konut kredisi | `housing_loans_million_try`, `_mom_pct`, `_yoy_pct` | 01 |
+| Faiz | `housing_loan_rate_pct`, `housing_loan_rate_weeks`, `housing_loan_rate_mom_change_pp` | 01 |
+| Enflasyon | `cpi_index_2025_100`, `cpi_yoy_pct` | 02 |
+| Reel kredi | `housing_loans_real_million_try_2025_prices`, `_real_mom_pct`, `_real_yoy_pct` | 02 |
+| Konut fiyatı | `house_price_index_2023_100`, `house_price_yoy_pct`, `house_price_real_yoy_pct` | 03 |
+| Fiyata göre kredi | `housing_loans_vs_house_prices_yoy_pct` | 03 |
+| Grafik endeksleri (2021-01=100) | `housing_loans_index_…`, `housing_loans_real_index_…`, `house_price_index_…`, `house_price_real_index_…`, `housing_loans_vs_house_prices_index_…` | 01–03 |
+| İpotekli satış | `mortgage_housing_sales`, `total_housing_sales`, `mortgage_sales_share_pct` | 03 |
+
+**Hesap kararları (15 Eylül 2026):**
+
+| Karar | Seçim | Dayanak |
+|---|---|---|
+| Enflasyondan arındırma | Aynı ayın TÜFE'si; **2025 ortalama fiyatlarıyla** (değer × 100 ÷ TÜFE) | ECB/BIS pratiği; TÜİK'in 2026'daki resmî bazı 2025=100 |
+| Faiz | `TP.KTF12`: yeni konut kredisi faizi, haftalıkların aylık ortalaması | PDF "faiz düştüğünde kredi" soruyor → yeni kredinin maliyeti |
+| Reel konut fiyatı | KFE ÷ TÜFE | TCMB KFE bülteni ("TÜFE ile düzeltilmiş"); değerler birebir tutuyor |
+| Fiyata göre kredi | Kredi ÷ KFE | TCMB Finansal İstikrar Raporu konut kredisini KFE ile reelleştiriyor |
+| Analiz | Gold'da **yok** ("faiz hangi aylarda düştü?") | Agent ve Change Detection Tool'un işi (PDF 03–04) |
+
+**Denetimdeki resmî referanslar:** TCMB KFE bülteni (Mayıs 2026 nominal +%24,5, reel −%6,1; Haziran 2026 reel −%5,8), TCMB Finansal İstikrar Raporu 2026-I (konut kredisi Mart 2026 yıllık +%35,4).
+
+**Sınırlamalar** (sütun açıklamalarında da yazar):
+- Kredi = banka bakiyesi; aylık değişim yeni kullandırım değil, net değişimdir.
+- Tasarruf finansman şirketleri dahil değil (Mart 2026'da konut finansmanının ~%10'u).
+- Faiz mevduat bankalarından; kredi bakiyesi tüm bankalardan.
 
 ## silver
 
