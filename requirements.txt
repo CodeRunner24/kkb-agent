@@ -1,4 +1,7 @@
-duckdb
+beautifulsoup4
+duckdb>=1.5.2
+lxml
+matplotlib
 openai
 openpyxl
 pandas
@@ -8,3 +11,4 @@ pytest
 python-dotenv
 requests
 tqdm
+truststore
