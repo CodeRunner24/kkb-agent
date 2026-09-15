@@ -33,15 +33,23 @@ with st.sidebar:
     page = st.radio("Sayfa", list(PAGES), label_visibility="collapsed", key="page")
     st.divider()
     st.caption("BDDK + TCMB EVDS · 2021-01 – 2026-06\n\nDuckLake · salt okunur")
-    if st.button("Veri görünümünü yenile", width="stretch", icon=":material/refresh:"):
-        data.refresh()
-        st.rerun()
+    st.button(
+        "Önbelleği temizle",
+        width="stretch",
+        icon=":material/refresh:",
+        help="Tablolar, seri keşfi ve genel bakış sayfalarının önbelleğini sıfırlar. "
+             "Lakehouse yeniden kurulduysa veya tablolar güncellendiyse kullanın. Sohbet cevaplarını etkilemez.",
+        key="refresh_cache",
+        on_click=data.refresh,
+    )
 
 try:
     PAGES[page]()
 except FileNotFoundError:
     st.error("Lakehouse bulunamadı. Önce veriyi kurun: scripts/10, 11, 20 ve 30 numaralı scriptler.")
 except Exception as error:  # show the problem instead of a blank page
-    st.error("Bu görünüm yüklenemedi. Filtreleri değiştirin veya veri görünümünü yenileyin.")
+    st.error(f"Hata: {type(error).__name__}")
+    if page in ("Tablolar", "Seri keşfi", "Genel bakış", "Konut analizi", "Kaynak ve dönüşüm"):
+        st.caption("Veri gezgini sayfalarında lakehouse güncellendiyse kenar çubuktan **Önbelleği temizle**.")
     with st.expander("Teknik ayrıntı"):
         st.code(f"{type(error).__name__}: {error}")

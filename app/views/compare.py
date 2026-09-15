@@ -33,12 +33,9 @@ def render():
         for column, run in zip(st.columns(len(runs)), runs):
             with column:
                 st.markdown(f"#### {answer.iteration_label(run.iteration.number)}")
-                answer.metrics(run)
-                with st.container(height=520):
-                    st.markdown(answer.answer_markdown(run) or "_Cevap yok_")
-                with st.expander("Adımlar"):
-                    for event in run.events:
-                        st.markdown(answer.event_line(event))
+                if not answer.has_brief_section(run):
+                    st.caption("Geçici özet (kısa cevaptan).")
+                answer.render_cited_text(run, answer.brief_text(run), f"compare_{run.iteration.number}")
 
     st.divider()
     st.subheader("Test seti skorları")

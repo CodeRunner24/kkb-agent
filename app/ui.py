@@ -11,7 +11,7 @@ ACCENT = "#087F8C"
 
 # System fonts only: the demo must also work without internet.
 CSS = """<style>
-.stApp {background:#F5F7FA; color:#152739;}
+.stApp {background:#F0F3F7; color:#152739;}
 [data-testid="stSidebar"] {background:#10293B;}
 [data-testid="stSidebar"] * {color:#EDF5F9;}
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {color:#A6BBC9;}
@@ -22,13 +22,37 @@ h1 {font-size:2.1rem !important; letter-spacing:-1px; font-weight:700 !important
 .brand {font-size:26px; font-weight:700; letter-spacing:-1px; margin:8px 0 2px;}
 .brand-sub {font-size:12px; color:#A6BBC9 !important; letter-spacing:1px; margin-bottom:24px;}
 .layer {background:white; border:1px solid #DCE5ED; border-top:3px solid #098F91; border-radius:14px;
-        padding:20px; min-height:140px;}
+        padding:20px; min-height:140px; box-shadow:0 1px 3px rgba(16,41,59,0.06);}
 .layer .tag {font-size:11px; color:#718897; letter-spacing:1px; text-transform:uppercase;}
 .layer h3 {font-size:20px; margin:8px 0 4px;}
 .layer p {font-size:13px; color:#607787; margin:0;}
 .layer .count {margin-top:12px; font-size:12px; font-weight:600; color:#087F8C;}
-[data-testid="stMetric"] {background:white; border:1px solid #DCE5ED; border-radius:12px; padding:16px 18px;}
+[data-testid="stMetric"] {background:white; border:1px solid #DCE5ED; border-radius:12px; padding:16px 18px;
+                         box-shadow:0 1px 3px rgba(16,41,59,0.05);}
 footer {visibility:hidden;}
+.run-card {background:white; border:1px solid #DCE5ED; border-radius:14px; padding:18px 20px; margin-bottom:14px;
+           box-shadow:0 1px 3px rgba(16,41,59,0.06);}
+.run-label {font-size:11px; font-weight:700; letter-spacing:1.5px; color:#087F8C; text-transform:uppercase;}
+.run-question {font-size:15px; line-height:1.55; color:#152739; margin:8px 0 12px;}
+.run-meta {display:flex; flex-wrap:wrap; gap:16px 24px; font-size:13px; color:#5A7081;}
+.brief-box {background:#F8FBFC; border-left:4px solid #087F8C; padding:16px 18px; border-radius:10px;
+            font-size:1.02rem; line-height:1.65; color:#1A2B34; margin:8px 0 12px;
+            box-shadow:0 1px 2px rgba(16,41,59,0.04);}
+.cite-chip {background:#E6F4F6; color:#087F8C; padding:1px 7px; border-radius:6px; font-size:0.92em;
+            border:1px solid #B8DDE3; margin:0 2px;}
+.cite-id {font-weight:700;}
+.cite-row-label {font-size:12px; font-weight:600; color:#5A7081; margin:4px 0 6px;}
+.info-badge {display:inline-block; background:#FFF8E6; color:#8A6D1A; font-size:12px; padding:4px 10px;
+             border-radius:999px; border:1px solid #F0E0A8; margin-bottom:8px;}
+.flow-track {display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:10px 0 4px; overflow-x:auto;
+             padding-bottom:4px;}
+.flow-card {min-width:140px; max-width:200px; flex:1 1 140px; border:1px solid #DCE5ED; border-radius:12px;
+            padding:10px 12px; box-shadow:0 1px 2px rgba(16,41,59,0.05);}
+.flow-kind {font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#718897;}
+.flow-label {font-size:13px; font-weight:600; color:#152739; margin:4px 0 2px; line-height:1.35;}
+.flow-sub {font-size:11px; color:#5A7081; line-height:1.3;}
+.flow-time {font-size:11px; color:#087F8C; margin-top:6px; font-weight:600;}
+.flow-arrow {align-self:center; color:#A6BBC9; font-size:18px; padding:0 2px;}
 </style>"""
 
 

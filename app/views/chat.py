@@ -1,7 +1,7 @@
 """Sohbet: ask the engine a question, choosing the iteration and whether Qwen thinks."""
 import streamlit as st
 
-from app import answer, ui
+from app import answer, flow, ui
 from kkb_agent.agents import engine
 
 EXAMPLES = [
@@ -24,8 +24,8 @@ def controls(prefix: str) -> tuple[int, bool]:
 
 
 def render():
-    ui.heading("Veriye sorun", "Soru doğal dilde sorulur; motor Lakehouse, web ve analiz tool'larını seçer, "
-                               "cevaptaki her sayıyı kaynağıyla eşleştirir.", "KKB / ASİSTAN")
+    ui.heading("Veriye sorun", "Soru doğal dilde sorulur; motor tool'ları seçer. **Özet** sekmesinde koşu bilgisi, "
+                               "brifing ve canlı akış; **Analiz** sekmesinde kaynaklı teknik cevap.", "KKB / ASİSTAN")
     iteration, thinking = controls("chat")
     messages = st.session_state.setdefault("chat_messages", [])
 
@@ -50,11 +50,25 @@ def render():
         with st.chat_message("user"):
             st.write(question)
         with st.chat_message("assistant"):
-            with st.status("Motor çalışıyor…", expanded=True) as status:
-                run = engine.run(question, iteration=iteration, thinking=thinking,
-                                 on_event=lambda event: st.markdown(answer.event_line(event)))
-                status.update(label=f"Tamamlandı · {run.seconds} sn", state="error" if run.error else "complete",
-                              expanded=False)
+            live_events: list = []
+            flow_slot = st.empty()
+            status_slot = st.empty()
+
+            def on_event(event):
+                live_events.append(event)
+                with flow_slot.container():
+                    flow.render_flow_panel(
+                        flow.nodes_live(live_events, [], running=True),
+                        title="Canlı akış",
+                    )
+                with status_slot.container():
+                    st.markdown(answer.event_line(event))
+
+            with st.status("Motor çalışıyor…", expanded=True):
+                run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event)
+            status_slot.empty()
+            flow_slot.empty()
+            status_slot.markdown(f"Tamamlandı · {run.seconds} sn")
             answer.render(run, key=f"chat_{len(messages)}")
         messages.append({"role": "assistant", "run": run})
 

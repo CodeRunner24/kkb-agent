@@ -1,7 +1,7 @@
 """Cached access to kkb_agent.explorer. Pages call these instead of opening the lakehouse.
 
 The lakehouse only changes when a build script runs, so results are cached until the
-"Veri görünümünü yenile" button clears the cache.
+sidebar "Önbelleği temizle" button clears the cache (explorer pages only; not chat answers).
 """
 import streamlit as st
 
