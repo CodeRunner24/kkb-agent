@@ -4,6 +4,7 @@ import streamlit as st
 from app import answer, flow, ui
 from kkb_agent.agents import engine
 from kkb_agent.agents.schemas import Event, RunResult
+from kkb_agent.agents.session import Session
 
 EXAMPLES = [
     "2021-2025 arasında 60 aylık konut kredisi tutarlarını ve faizlerini getir. Faizler düştüğünde krediler arttı mı?",
@@ -85,7 +86,8 @@ def render():
 
         _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking, events=[], running=True)
         with st.spinner("Motor çalışıyor…"):
-            run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event)
+            run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event,
+                             session=st.session_state.setdefault("chat_session", Session()))
         _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking,
                            events=run.events, result=run)
         answer.render(run, key=f"chat_{len(messages)}")
@@ -106,4 +108,5 @@ def render():
     if messages and st.button("Sohbeti temizle", icon=":material/delete:"):
         messages.clear()
         st.session_state.pop("pending_question", None)
+        st.session_state.pop("chat_session", None)
         st.rerun()

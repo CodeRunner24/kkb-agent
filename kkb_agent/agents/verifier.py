@@ -15,7 +15,7 @@ from kkb_agent.tools.base import Workspace
 
 SCALES = (1, 1e3, 1e-3, 1e6, 1e-6, 1e2, 1e-2)
 RELATIVE_TOLERANCE = 0.002
-CITATION = re.compile(r"\[R\d+(?:\s*,\s*R\d+)*\]")
+CITATION = re.compile(r"\[[RT]\d+(?:\s*,\s*[RT]\d+)*\]")
 DATES = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b|\b\d{1,2}[./]\d{1,2}[./]\d{4}\b|\b\d{4}[./]\d{1,2}\b")
 LIST_MARKER = re.compile(r"^\s*\d+[.)]\s", flags=re.MULTILINE)
 NUMBER = re.compile(r"(?<![\w])[-−]?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?(?![\d.,]*\d)|(?<![\w])[-−]?\d+(?:[.,]\d+)?")
@@ -41,13 +41,15 @@ def extract_numbers(answer: str) -> list[tuple[str, float, int, list[str]]]:
     Years, dates, list markers, index bases (2025=100) and small counts (≤ 12) are skipped."""
     found = []
     for line in answer.splitlines():
-        cited = re.findall(r"R\d+", " ".join(CITATION.findall(line)))
+        cited = re.findall(r"[RT]\d+", " ".join(CITATION.findall(line)))
         text = LIST_MARKER.sub(" ", DATES.sub(" ", CITATION.sub(" ", line)))
         for match in NUMBER.finditer(text):
             written = match.group(0)
             if text[max(match.start() - 1, 0)] == "=":
                 continue
             value, decimals = parse_turkish(written)
+            if value in (100.0, 1000.0) and text[:match.start()].rstrip()[-1:] in ("×", "÷"):  # "× 100" in a formula
+                continue
             if decimals == 0 and (1900 <= abs(value) <= 2100 or abs(value) <= 12):
                 continue
             found.append((written, value, decimals, cited))
@@ -55,9 +57,9 @@ def extract_numbers(answer: str) -> list[tuple[str, float, int, list[str]]]:
 
 
 def workspace_facts(workspace: Workspace) -> list[tuple[str, np.ndarray]]:
-    """(result id, all numbers in its table and summary) for every successful result."""
+    """(result id, all numbers in its table and summary) for every successful result, earlier tables included."""
     facts = []
-    for result in workspace.results:
+    for result in [*workspace.prior, *workspace.results]:
         if result.error or result.output is None:
             continue
         values = [float(v) for v in PLAIN_NUMBER.findall(result.output.summary)]
@@ -74,8 +76,11 @@ def workspace_facts(workspace: Workspace) -> list[tuple[str, np.ndarray]]:
     return facts
 
 
-def check_numbers(answer: str, workspace: Workspace) -> list[NumberCheck]:
+def check_numbers(answer: str, workspace: Workspace, known: list[float] | None = None) -> list[NumberCheck]:
+    """known: numbers already verified in earlier answers of the same conversation (they may be repeated)."""
     facts = workspace_facts(workspace)
+    derived = checked_calculations(answer, facts)
+    known = list(known or [])
     checks = []
     for written, value, decimals, cited in extract_numbers(answer):
         target = abs(value)
@@ -83,8 +88,66 @@ def check_numbers(answer: str, workspace: Workspace) -> list[NumberCheck]:
         # Results cited on the same line are searched first, so the reported source is the cited one.
         ordered = sorted(facts, key=lambda fact: fact[0] not in cited)
         match = next((result_id for result_id, array in ordered if _matches(array, target, tolerance)), None)
+        rounding = 0.5 * 10 ** -decimals + 1e-9
+        if match is None and any(abs(abs(d) - target) <= rounding for d in derived):
+            checks.append(NumberCheck(written, value, True, "hesap", derived=True))
+            continue
+        if match is None and any(abs(abs(k) - target) <= max(rounding, target * RELATIVE_TOLERANCE) for k in known):
+            checks.append(NumberCheck(written, value, True, "önceki cevap"))
+            continue
         checks.append(NumberCheck(written, value, match is not None, match, cited_match=bool(match and match in cited)))
     return checks
+
+
+# --- derived numbers ------------------------------------------------------------------------------
+# PCN covers atomic numbers only and names "deterministic functions over atomic claims" as the way to
+# verify derived ones. The model writes the arithmetic, code re-executes it: every operand must be in a
+# tool result, and the stated result must equal the recomputed value after rounding. No search over
+# number combinations (with dozens of numbers in evidence, a made-up value would match by chance).
+
+CALCULATION = re.compile(
+    r"(?P<expression>\(?\s*[-−]?\d[\d.,]*(?:\s*\)?\s*[÷×*/+−]\s*\(?\s*[-−]?\d[\d.,]*\s*\)?){1,4})"
+    r"\s*(?P<sign>[=≈])\s*[-−]?\s*%?\s*(?P<result>[-−]?\d[\d.,]*)")   # "≈ −%64,2", "= %189,6", "≈ 2,78"
+OPERATORS = {"÷": "/", "×": "*", "*": "*", "/": "/", "+": "+", "−": "-"}
+MAX_OPERANDS = 3
+
+
+def checked_calculations(answer: str, facts: list[tuple[str, np.ndarray]]) -> list[float]:
+    """Values of inline calculations like '1.716.481,8 ÷ 616.538,2 ≈ 2,78' whose operands and result check out."""
+    values = []
+    all_facts = [array for _, array in facts]
+    for match in CALCULATION.finditer(CITATION.sub(" ", answer)):
+        expression, parts = match.group("expression"), []
+        operands = NUMBER.findall(expression)
+        sourced = [o for o in operands if abs(parse_turkish(o)[0]) not in (100.0, 1.0)]
+        if not 2 <= len(operands) or len(sourced) > MAX_OPERANDS:
+            continue
+        numbers = [parse_turkish(o) for o in operands]
+        if not all(any(_matches(array, abs(v), max(0.5 * 10 ** -d, abs(v) * RELATIVE_TOLERANCE)) for array in all_facts)
+                   for v, d in numbers if abs(v) not in (100.0, 1.0)):   # ×100 for percentages needs no source
+            continue
+        for token in re.finditer(NUMBER.pattern + r"|[()÷×*/+−]", expression):
+            text = token.group(0)
+            if NUMBER.fullmatch(text):
+                parts.append(repr(parse_turkish(text)[0]))
+            else:
+                parts.append(OPERATORS.get(text, text))
+        code = "".join(parts)
+        while code.count("(") > code.count(")"):   # the sentence's own opening bracket, e.g. "(a ÷ b ≈ c)"
+            code = code.replace("(", "", 1)
+        while code.count(")") > code.count("("):
+            code = code[::-1].replace(")", "", 1)[::-1]
+        try:
+            computed = eval(code, {"__builtins__": {}}, {})  # tokens are only numbers, + - * / and ()
+        except (SyntaxError, ZeroDivisionError):
+            continue
+        stated, decimals = parse_turkish(match.group("result"))
+        tolerance = 0.5 * 10 ** -decimals + 1e-9
+        if match.group("sign") == "≈":
+            tolerance = max(tolerance, abs(computed) * 0.005)
+        if abs(abs(computed) - abs(stated)) <= tolerance:
+            values.append(computed)
+    return values
 
 
 def _matches(facts: np.ndarray, target: float, tolerance: float) -> bool:
@@ -119,5 +182,7 @@ def mark_unverified(answer: str, checks: list[NumberCheck]) -> str:
 
 
 def numbers_table(checks: list[NumberCheck]) -> pd.DataFrame:
-    return pd.DataFrame([{"sayı": c.text, "doğrulandı": c.verified, "bulunduğu sonuç": c.result_id or "—",
-                          "atıf yapılan sonuçta": c.cited_match} for c in checks])
+    return pd.DataFrame([{"sayı": c.text, "doğrulandı": c.verified,
+                          "nasıl": "hesap tekrar yapıldı" if c.derived else ("tool sonucunda" if c.verified else "—"),
+                          "bulunduğu sonuç": c.result_id or "—", "atıf yapılan sonuçta": c.cited_match}
+                         for c in checks])

@@ -16,11 +16,11 @@ from kkb_agent.agents.engine import ITERATIONS
 
 TABS = ["Özet", "Analiz", "Plan", "Tablolar", "Grafik", "Kaynaklar", "Doğrulama", "Adımlar"]
 COLORS = ["#087F8C", "#E07A2F", "#5B6BBF", "#8A9A2B", "#B04A78", "#3E7CB1"]
-EVENT_ICONS = {"plan": "🗺️", "tool": "🔧", "answer": "✍️", "verify": "🔢", "review": "🔎", "revision": "♻️",
+EVENT_ICONS = {"context": "🧠", "plan": "🗺️", "tool": "🔧", "answer": "✍️", "verify": "🔢", "review": "🔎", "revision": "♻️",
                "error": "⚠️", "llm": "💬"}
 BRIEF_KEYS = ["Özet (doğal dil)", "Özet"]
 TECH_KEYS = ["Kısa cevap", "Bulgular", "Bulgular ve yöntem", "Kaynak", "Yöntem ve sınırlar"]
-CITE_RE = re.compile(r"\[R(\d+)\]")
+CITE_RE = re.compile(r"\[([RT]\d+)\]")
 
 
 @lru_cache(maxsize=1)
@@ -74,20 +74,20 @@ def brief_text(result) -> str:
 
 
 def _cite_ids(text: str) -> list[str]:
-    return [f"R{n}" for n in dict.fromkeys(CITE_RE.findall(text or ""))]
+    return list(dict.fromkeys(CITE_RE.findall(text or "")))
 
 
 def _cite_html(text: str) -> str:
     def repl(match: re.Match) -> str:
         rid = match.group(1)
-        return (f'<strong class="cite-chip" title="Kaynak R{rid}">'
-                f'<span class="cite-id">R{rid}</span></strong>')
+        return (f'<strong class="cite-chip" title="Kaynak {rid}">'
+                f'<span class="cite-id">{rid}</span></strong>')
     return CITE_RE.sub(repl, html.escape(text or ""))
 
 
 @st.dialog("Kaynak detayı", width="large")
 def _cite_dialog(result, result_id: str) -> None:
-    item = next((r for r in result.workspace.results if r.id == result_id), None)
+    item = next((r for r in [*result.workspace.prior, *result.workspace.results] if r.id == result_id), None)
     if item is None:
         st.warning(f"{result_id} bu cevapta yok.")
         return
@@ -122,7 +122,7 @@ def render_cited_text(result, text: str, key_prefix: str, markdown: bool = False
     st.markdown('<div class="cite-row-label">Kaynaklar — tıklayınca tablo önizlemesi</div>', unsafe_allow_html=True)
     cols = st.columns(min(len(refs), 8))
     for index, result_id in enumerate(refs):
-        item = next((r for r in result.workspace.results if r.id == result_id), None)
+        item = next((r for r in [*result.workspace.prior, *result.workspace.results] if r.id == result_id), None)
         label = result_label(item) if item else result_id
         short = label if len(label) <= 24 else label[:23] + "…"
         if cols[index % len(cols)].button(f"{result_id} · {short}", key=f"{key_prefix}_cite_{result_id}",
@@ -189,11 +189,65 @@ def render(result, key: str) -> None:
         _steps(result)
 
 
+INTENT_LABELS = {"table": "Tablo", "chart": "Grafik", "both": "Grafik + tablo"}
+
+
+@lru_cache(maxsize=1)
+def _column_labels() -> dict[str, str]:
+    """Turkish names and units of the gold scenario columns, for readable charts and tables."""
+    try:
+        from app import data
+        columns = data.housing()[1]
+        return {row.column_name: f"{row.label_tr} ({row.unit})" for row in columns.itertuples()}
+    except Exception:  # labels are a nicety; the raw column names still work
+        return {}
+
+
+def _main_output(result, key: str) -> None:
+    """The table/chart the question asked for, above the text (as data products lead with the result)."""
+    main = result.main_result
+    if result.output_intent == "text" or main is None:
+        return
+    table = main.output.table
+    labels = _column_labels()
+    badge = INTENT_LABELS.get(result.output_intent, "")
+    with ui.panel(result_label(main), f"{len(table)} satır · {main.id}"
+                  + (f" · sonraki sorularda {result.table_id} olarak kullanılır" if result.table_id else ""),
+                  badge=badge):
+        if result.chart:
+            st.plotly_chart(_spec_figure(table, result.chart, labels), width="stretch", key=f"{key}_main_chart")
+        if result.output_intent in ("table", "both"):
+            shown = table.copy()
+            for column in shown.columns:
+                if pd.api.types.is_datetime64_any_dtype(shown[column]):
+                    shown[column] = shown[column].dt.strftime("%Y-%m")
+            shown = shown.rename(columns=lambda c: labels.get(c, c))
+            ui.table(shown, height=min(420, 38 + 35 * len(shown)))
+            ui.csv_download(table, f"{main.id}_tablo.csv", key=f"{key}_main_csv")
+
+
+def _spec_figure(table, spec: dict, labels: dict) -> go.Figure:
+    figure = go.Figure()
+    for color, series in zip(COLORS, spec["series"]):
+        figure.add_trace(go.Scatter(x=table[spec["x"]], y=table[series["column"]], mode="lines",
+                                    name=labels.get(series["column"], series["column"]),
+                                    line=dict(color=color, width=2.5),
+                                    yaxis="y2" if series["axis"] == "right" else "y"))
+    layout = dict(height=380, margin=dict(l=10, r=10, t=20, b=10), paper_bgcolor="white", plot_bgcolor="white",
+                  hovermode="x unified", legend=dict(orientation="h", y=-0.18))
+    if any(series["axis"] == "right" for series in spec["series"]):
+        layout["yaxis2"] = dict(overlaying="y", side="right", showgrid=False)
+    figure.update_layout(**layout)
+    figure.update_yaxes(gridcolor="#EDF1F5")
+    return figure
+
+
 def _brief(result, key: str) -> None:
     run_header(result)
     metrics(result)
     if unverified := verifier.unverified_summary(result.number_checks):
         st.warning(f"Tool sonuçlarında bulunamayan sayılar ⚠️ ile işaretlendi: {unverified}", icon=":material/warning:")
+    _main_output(result, key)
     brief_col, feed_col = st.columns([2, 1])
     with brief_col:
         with ui.panel("Brifing", "Kaynak rozetlerine tıklayın", badge="Özet"):

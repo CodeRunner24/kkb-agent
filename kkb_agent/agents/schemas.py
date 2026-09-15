@@ -14,9 +14,11 @@ class PlanStep(BaseModel):
 
 
 class Plan(BaseModel):
-    understanding: str = Field(description="The question restated: indicators, period, what is asked")
+    understanding: str = Field(description="The question restated as a standalone request: indicators, period, "
+                                           "which earlier table it builds on, what is asked")
     steps: list[PlanStep] = Field(min_length=1, max_length=8)
     checks: list[str] = Field(default_factory=list, description="Pitfalls to watch (units, real vs nominal…)")
+    output: str | None = Field(None, description="What the answer should lead with: text, table, chart or both")
 
 
 class ClaimCheck(BaseModel):
@@ -41,6 +43,7 @@ class NumberCheck:
     verified: bool
     result_id: str | None = None
     cited_match: bool = False   # found in the result the answer cites on that line
+    derived: bool = False       # result of an inline calculation that code re-executed
 
 
 @dataclass
@@ -78,6 +81,16 @@ class RunResult:
     completion_tokens: int = 0
     seconds: float = 0.0
     error: str | None = None
+    context: str = ""                 # what was remembered from earlier turns
+    output_intent: str = "text"       # text | table | chart | both
+    main_result_id: str | None = None  # the table that answers the question
+    chart: dict | None = None         # spec for the main table (kkb_agent.agents.output.chart_spec)
+    table_id: str | None = None       # T# under which the main table was remembered
+    known_numbers: list[float] = field(default_factory=list)  # numbers verified in earlier turns
+
+    @property
+    def main_result(self):
+        return next((r for r in self.workspace.results if r.id == self.main_result_id), None)
 
     @property
     def verified_ratio(self) -> float | None:

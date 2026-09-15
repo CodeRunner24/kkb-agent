@@ -22,7 +22,7 @@ STATUS_STYLE = {
 }
 KIND_ICON = {
     "question": "Soru", "plan": "Plan", "tool": "Tool", "answer": "Cevap", "review": "Kontrol",
-    "revision": "Düzeltme", "error": "Hata", "llm": "Qwen", "verify": "Kod",
+    "revision": "Düzeltme", "error": "Hata", "llm": "Qwen", "verify": "Kod", "context": "Hafıza",
 }
 
 

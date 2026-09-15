@@ -225,6 +225,8 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 
 Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
 
+Sohbet önceki adımları hatırlar (PDF senaryosu 01 → 02 → 03): her cevabın ana tablosu T1, T2 … olarak saklanır; "tabloyu bozmadan" isteğinde `extend_table` yalnız sütun ekler, satırların ve mevcut sütunların değişmediğini kod kontrol eder. Soru tablo/dönem/grafik istiyorsa grafik ve tablo cevabın en üstünde gösterilir. Qwen basit bir oran veya yüzde değişim yazarsa hesabı açık yazar (ör. `1.716.481,8 ÷ 615.081,7 ≈ 2,79`); kod işlenenleri tool sonuçlarında bulur ve hesabı yeniden yapar ("hesap tekrar yapıldı").
+
 Değerlendirme:
 
 ```powershell
@@ -354,7 +356,7 @@ KKB/
 │   ├── 40_build_search_index.py  # Qwen embedding → data/index/
 │   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
-├── tests/                        # otomatik testler (111 test)
+├── tests/                        # otomatik testler (126 test)
 ├── .env                          # Git’e girmez
 ├── .env.example
 ├── .gitignore
@@ -394,7 +396,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **111 test** geçiyor. İterasyon değerlendirmesi henüz yalnızca 3 PDF sorusu × İter 1 ile denendi; 30 soru × 4 iterasyon koşusu yapılmadı. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **126 test** geçiyor. İterasyon değerlendirmesi henüz yalnızca 3 PDF sorusu × İter 1 ile denendi; 30 soru × 4 iterasyon koşusu yapılmadı. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 

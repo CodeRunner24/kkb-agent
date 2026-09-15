@@ -63,7 +63,7 @@ class Result:
 
 class ColumnRef(BaseModel):
     """A column of an earlier result table, e.g. {"result_id": "R2", "column": "evds:TP.KTF12"}."""
-    result_id: str = Field(pattern=r"^R\d+$", description="Önceki sonucun kimliği, örn. R2")
+    result_id: str = Field(pattern=r"^[RT]\d+$", description="Önceki sonucun veya önceki adım tablosunun kimliği, örn. R2, T1")
     column: str = Field(description="O sonuç tablosundaki sayısal sütunun adı")
 
     @model_validator(mode="before")
@@ -74,7 +74,7 @@ class ColumnRef(BaseModel):
             text = value.strip()
             if text.startswith("{"):
                 return json.loads(text)
-            if "." in text and text.split(".", 1)[0].startswith("R"):
+            if "." in text and text.split(".", 1)[0][:1] in ("R", "T"):
                 result_id, column = text.split(".", 1)
                 return {"result_id": result_id, "column": column}
         return value
@@ -95,10 +95,16 @@ class Tool:
 
 
 class Workspace:
-    """Results of one question, in call order."""
+    """Results of one question, in call order, plus the tables kept from earlier turns (T1, T2, …)."""
 
-    def __init__(self):
+    def __init__(self, prior: list[Result] | None = None):
         self.results: list[Result] = []
+        self.prior: list[Result] = list(prior or [])
+
+    def tables(self) -> dict[str, pd.DataFrame]:
+        """Every table the model may reference by id, e.g. in SQL: {"T1": …, "R2": …}."""
+        return {r.id: r.output.table for r in [*self.prior, *self.results]
+                if not r.error and r.output is not None and r.output.table is not None}
 
     def run(self, tool: Tool, raw_arguments: str | dict) -> Result:
         start = time.perf_counter()
@@ -106,6 +112,12 @@ class Workspace:
         arguments: dict = {}
         try:
             arguments = json.loads(raw_arguments) if isinstance(raw_arguments, str) else dict(raw_arguments)
+            # Models sometimes repeat an identical call in a loop (live run: the same SQL 7 times).
+            repeated = next((r for r in self.results if r.tool == tool.name and r.arguments == arguments
+                             and not r.error), None)
+            if repeated is not None:
+                raise ToolError(f"Bu çağrıyı aynı argümanlarla zaten yaptın; sonucu {repeated.id}'de. "
+                                "Yeni bir şey gerekmiyorsa cevabı yaz.")
             output = tool.run(tool.args.model_validate(arguments), self)
             result = Result(result_id, tool.name, tool.group, arguments, _since(start), output=output)
         except json.JSONDecodeError:
@@ -124,12 +136,13 @@ class Workspace:
         return result
 
     def get(self, result_id: str) -> Result:
-        for result in self.results:
+        for result in [*self.prior, *self.results]:
             if result.id == result_id:
                 if result.error or result.output is None or result.output.table is None:
                     raise ToolError(f"{result_id} bir tablo içermiyor.")
                 return result
-        raise ToolError(f"{result_id} diye bir sonuç yok. Mevcut: {', '.join(r.id for r in self.results) or 'yok'}")
+        known = ", ".join(r.id for r in [*self.prior, *self.results]) or "yok"
+        raise ToolError(f"{result_id} diye bir sonuç yok. Mevcut: {known}")
 
     def series(self, ref: ColumnRef) -> pd.Series:
         """A numeric column indexed by the table's date column, sorted, without gaps."""

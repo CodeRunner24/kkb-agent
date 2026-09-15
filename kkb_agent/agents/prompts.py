@@ -10,7 +10,13 @@ ANSWER_FORMAT = """Write the final answer in Turkish, in Markdown, with exactly 
 **Bulgular ve yöntem** – short bullet points: the key figures, which data and methods were used, and caveats
   (units, nominal vs real, correlation is not causation). Do not paste long tables; the UI shows them.
 Put the result id in brackets right after every number, e.g. "%37,3 [R2]".
-Use Turkish number format (1.234,5). Only write numbers that appear in tool results; round them as shown there."""
+Use Turkish number format (1.234,5). Only write numbers that appear in tool results; round them as shown there.
+If you derive a simple number yourself (ratio, multiple, difference, percent change, share) from numbers in the
+results, show the calculation inline so it can be re-checked, e.g. "(1.716.481,8 ÷ 616.538,2 ≈ 2,78)" or
+"((801.438 − 276.785) ÷ 276.785 × 100 ≈ %189,6)". Use ÷ × − + only, at most three numbers; anything longer goes
+through run_sql.
+When the question asks for a table or a period of data, the table and chart are shown above your text: do not
+paste the rows, summarise them."""
 
 
 @lru_cache(maxsize=1)
@@ -28,8 +34,9 @@ def system_prompt() -> str:
 Data: BDDK bank bulletins (weekly, monthly, FinTürk by province) and TCMB EVDS series, 2021-01 … 2026-06.
 
 Rules:
-1. Every number in your answer must come from a tool result. Never calculate in your head: use run_sql for
-   percent changes, real (inflation-adjusted) values, ratios, averages and correlations.
+1. Every number in your answer must come from a tool result. Real (inflation-adjusted) values, averages,
+   correlations and anything over many rows are computed with run_sql. A single simple step (one ratio, difference
+   or percent change of numbers already in the results) may be written with its calculation shown, see below.
 2. Find series with search_catalog before get_series. Prefer the ready scenario table when it covers the question:
 {gold_schema()}
    Query it with run_sql, e.g. SELECT month, housing_loans_million_try FROM gold.housing_finance_monthly WHERE month BETWEEN '2021-01-01' AND '2025-12-01'.
@@ -40,6 +47,13 @@ Rules:
 5. Causality results mean "predicts in the Granger sense", never proof of cause. Say so.
 6. If data is missing or a tool fails, say what is missing instead of guessing.
 7. Keep tool calls purposeful; stop calling tools when you have what the answer needs.
+8. Follow-up questions build on the earlier conversation (see below when present). Keep the same period and
+   series unless the user changes them. "Tabloyu bozmadan", "bu tabloya", "yeni sütun olarak" mean: call
+   extend_table on the latest table (T#) so every existing row and column stays exactly as it was.
+9. When the user asks to show data for a period, return that period's rows with one query (one row per month)
+   so the table can be shown; do not reduce it to a few summary numbers. That table holds only the columns the
+   question asks for (e.g. month, loans, rate); extra analysis (real values, changes) goes in separate queries,
+   so a later "add a column" request can extend it.
 
 {ANSWER_FORMAT}"""
 
@@ -58,8 +72,10 @@ Scenario table available for housing finance questions:
 Return only a JSON object:
 {{"understanding": "indicators, period, and what exactly is asked",
   "steps": [{{"tool": "tool name", "goal": "what this step finds or computes"}}],
-  "checks": ["pitfalls to watch, e.g. nominal vs real, units, weekly vs monthly"]}}
-Use at most 8 steps. Prefer the scenario table when it has the needed columns."""
+  "checks": ["pitfalls to watch, e.g. nominal vs real, units, weekly vs monthly"],
+  "output": "text | table | chart | both (what the answer should lead with)"}}
+Use at most 8 steps. Prefer the scenario table when it has the needed columns. For follow-ups, restate the request
+as a standalone one in "understanding" (period, series, which earlier table T# it builds on)."""
 
 REVIEWER = """You check an analytics answer against the tool results it was based on.
 Split the answer into its factual claims (numbers, directions like "increased", comparisons, causal statements).

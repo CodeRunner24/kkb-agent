@@ -17,9 +17,10 @@ import time
 from typing import Callable
 
 from kkb_agent import llm_client
-from kkb_agent.agents import prompts, verifier
+from kkb_agent.agents import output, prompts, verifier
 from kkb_agent.agents.schemas import Event, Iteration, Plan, Review, RunResult, parse_model_json
-from kkb_agent.tools import TOOLS, schemas
+from kkb_agent.agents.session import Session, main_result
+from kkb_agent.tools import TOOLS, Workspace, schemas
 
 ITERATIONS = {
     1: Iteration(1, "İter 1 · Tek döngü", "Qwen tool çağırır ve cevaplar.", plan=False, verify=False, meta_thinking=False),
@@ -35,8 +36,10 @@ CHAT = llm_client.chat  # replaced in tests
 
 
 def run(question: str, iteration: int = 1, thinking: bool = False,
-        on_event: Callable[[Event], None] | None = None) -> RunResult:
-    state = RunResult(question=question, iteration=ITERATIONS[iteration], thinking=thinking)
+        on_event: Callable[[Event], None] | None = None, session: Session | None = None) -> RunResult:
+    """Answer one question. With a session, earlier turns and their tables (T1, T2 …) are available."""
+    state = RunResult(question=question, iteration=ITERATIONS[iteration], thinking=thinking,
+                      workspace=Workspace(prior=session.tables if session else None))
     start = time.perf_counter()
 
     def emit(kind: str, title: str, detail: str = "") -> None:
@@ -46,11 +49,17 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
             on_event(event)
 
     meta_thinking = thinking or state.iteration.meta_thinking
+    state.context = session.context() if session else ""
+    state.known_numbers = list(session.known) if session else []
+    if state.context:
+        emit("context", "Önceki adımlar hatırlandı",
+             ", ".join(t.id for t in session.tables[-2:]) or f"{len(session.turns)} önceki soru")
+    wording_intent = output.detect_intent(question)
     try:
         if state.iteration.plan:
             state.plan = make_plan(state, meta_thinking, emit)
         state.answer = tool_loop(state, thinking, emit)
-        state.number_checks = verifier.check_numbers(state.answer, state.workspace)
+        state.number_checks = verifier.check_numbers(state.answer, state.workspace, state.known_numbers)
         unverified = sum(not check.verified for check in state.number_checks)
         emit("verify", "Sayı kontrolü", f"{len(state.number_checks)} sayı, {unverified} doğrulanamadı")
         if state.iteration.verify:
@@ -58,6 +67,15 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
     except Exception as error:  # the UI shows the error with the steps that did run
         state.error = f"{type(error).__name__}: {str(error)[:500]}"
         emit("error", "Çalışma durdu", state.error)
+
+    main = main_result(state)
+    state.main_result_id = main.id if main else None
+    table = main.output.table if main else None
+    planned_intent = state.plan.output if state.plan and state.plan.output in output.INTENTS else None
+    state.output_intent = output.finalize(wording_intent or planned_intent, table)
+    state.chart = output.chart_spec(table) if state.output_intent in ("chart", "both") else None
+    if session is not None and not state.error:
+        state.table_id = session.remember(state)
     state.seconds = round(time.perf_counter() - start, 1)
     return state
 
@@ -69,9 +87,10 @@ def _chat(state: RunResult, messages: list[dict], **options):
 
 
 def make_plan(state: RunResult, thinking: bool, emit) -> Plan | None:
-    messages = [{"role": "system", "content": prompts.PLANNER.format(tools=prompts.tool_catalog(),
-                                                                      gold=prompts.gold_schema())},
-                {"role": "user", "content": state.question}]
+    system = prompts.PLANNER.format(tools=prompts.tool_catalog(), gold=prompts.gold_schema())
+    if state.context:
+        system += "\n\n" + state.context
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
     for attempt in range(2):
         reply = _chat(state, messages, thinking=thinking)
         try:
@@ -88,6 +107,8 @@ def make_plan(state: RunResult, thinking: bool, emit) -> Plan | None:
 
 def tool_loop(state: RunResult, thinking: bool, emit) -> str:
     system = prompts.system_prompt()
+    if state.context:
+        system += "\n\n" + state.context
     if state.plan:  # one system message only: the Qwen chat template rejects a second one
         system += "\n\nFollow this plan, adapting it if a step fails:\n" + state.plan.model_dump_json(indent=1)
     messages = [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
@@ -141,6 +162,6 @@ def review_and_revise(state: RunResult, thinking: bool, meta_thinking: bool, emi
     reply = _chat(state, [{"role": "user", "content": prompts.REVISER.format(
         problems="\n".join(problems), evidence=evidence, answer=state.answer)}], thinking=thinking)
     state.answer = reply.content
-    state.number_checks = verifier.check_numbers(state.answer, state.workspace)
+    state.number_checks = verifier.check_numbers(state.answer, state.workspace, state.known_numbers)
     left = verifier.unverified_summary(state.number_checks)
     emit("revision", "Cevap düzeltildi", f"kalan doğrulanmamış sayı: {left or 'yok'}")

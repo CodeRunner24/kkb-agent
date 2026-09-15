@@ -1,0 +1,88 @@
+"""Conversation memory: what a follow-up question needs from earlier turns.
+
+Not the raw transcript but a small working state (Laban et al. 2025: models get lost in multi-turn
+chat; a working memory of recent turns restores most of the loss):
+- the last turns: question and a short answer summary
+- the table each turn produced, kept under an id (T1, T2, …) with its schema, so "bu tablo" can be
+  queried in SQL and extended with extend_table without breaking it
+"""
+import re
+from dataclasses import dataclass, field, replace
+
+import pandas as pd
+
+from kkb_agent.tools.base import Result, find_date_column
+
+REMEMBERED_TURNS = 2
+MAIN_TABLE_TOOLS = ("extend_table", "run_sql", "get_series", "read_url")
+
+
+@dataclass
+class Turn:
+    question: str
+    summary: str
+    table_id: str | None
+
+
+@dataclass
+class Session:
+    turns: list[Turn] = field(default_factory=list)
+    tables: list[Result] = field(default_factory=list)
+    known: list[float] = field(default_factory=list)   # numbers verified in earlier answers (incl. calculations)
+
+    def context(self) -> str:
+        """Prompt block describing recent turns and the tables that can be reused; empty on the first turn."""
+        if not self.turns:
+            return ""
+        lines = ["Earlier in this conversation (the user may refer to these; 'bu tablo' = the latest table):"]
+        for number, turn in enumerate(self.turns[-REMEMBERED_TURNS:], start=1):
+            lines.append(f"- Question {number}: {turn.question}")
+            lines.append(f"  Answer summary: {turn.summary}")
+            if turn.table_id:
+                lines.append(f"  Table produced: {turn.table_id}")
+        lines.append("Tables you can use (query them by id in run_sql; add columns with extend_table):")
+        for table in self.tables[-REMEMBERED_TURNS:]:
+            lines.append(describe(table))
+        return "\n".join(lines)
+
+    def remember(self, run) -> str | None:
+        """Store the run's main table as the next T# and a short summary of the answer."""
+        main = main_result(run)
+        table_id = None
+        if main is not None:
+            table_id = f"T{len(self.tables) + 1}"
+            self.tables.append(replace(main, id=table_id))
+        self.turns.append(Turn(run.question, summarize(run.answer), table_id))
+        self.known += [abs(check.value) for check in run.number_checks if check.verified]
+        return table_id
+
+
+def main_result(run) -> Result | None:
+    """The table that answers the question: the last extended table, otherwise the widest-covering one.
+
+    Analyses often end with small filtered tables ("months where the rate fell"); the table the user asked to
+    see is the one with the most rows (first live run: a 22-row filter was kept instead of the 60-month table)."""
+    candidates = [r for r in run.workspace.results
+                  if not r.error and r.output is not None and r.output.table is not None
+                  and len(r.output.table) > 1 and r.tool in MAIN_TABLE_TOOLS]
+    extended = [r for r in candidates if r.tool == "extend_table"]
+    if extended:
+        return extended[-1]
+    return max(candidates, key=lambda r: len(r.output.table), default=None)  # ties: the earliest
+
+
+def describe(result: Result) -> str:
+    table = result.output.table
+    key = find_date_column(table)
+    period = ""
+    if key is not None and len(table):
+        dates = pd.to_datetime(table[key])
+        period = f", {key} {dates.min():%Y-%m} … {dates.max():%Y-%m}"
+    return f"  {result.id}: {len(table)} rows{period}; columns: {', '.join(map(str, table.columns))}"
+
+
+def summarize(answer: str, limit: int = 400) -> str:
+    """The first section of the answer, without citations, as one short line."""
+    text = re.sub(r"\[[RT]\d+(?:\s*,\s*[RT]\d+)*\]|\*\*[^*]+\*\*", " ", answer or "")
+    text = " ".join(text.split())
+    return text[:limit] + ("…" if len(text) > limit else "")

@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from kkb_agent.lakehouse.connection import connect
 from kkb_agent.lakehouse.paths import LAKEHOUSE_DIR
-from kkb_agent.tools.base import Source, Tool, ToolError, ToolOutput
+from kkb_agent.tools.base import Source, Tool, ToolError, ToolOutput, find_date_column
 
 GROUP = "Lakehouse Tool"
 SQL_ROW_LIMIT = 500
@@ -166,23 +166,33 @@ class RunSqlArgs(BaseModel):
     purpose: str = Field(description="Bu sorgunun neyi hesapladığı, tek cümle (kaynak gösteriminde kullanılır)")
 
 
-def run_sql(args: RunSqlArgs, workspace) -> ToolOutput:
+def select(sql: str, workspace) -> pd.DataFrame:
+    """Run one read-only SELECT in the sandbox; earlier tables (T1, R2, …) are queryable by their id."""
     con = sandboxed_connection()
     try:
-        statements = con.extract_statements(args.sql)
+        statements = con.extract_statements(sql)
         if len(statements) != 1 or statements[0].type.name != "SELECT":
             raise ToolError("Yalnızca tek bir SELECT (veya WITH … SELECT) sorgusu çalıştırılabilir.")
+        for table_id, table in workspace.tables().items():
+            con.register(table_id, table)
         timer = threading.Timer(SQL_TIMEOUT_SECONDS, con.interrupt)
         timer.start()
         try:
-            sql = args.sql.strip().rstrip(";")
-            frame = con.execute(f"SELECT * FROM ({sql}) LIMIT {SQL_ROW_LIMIT + 1}").df()
+            return con.execute(f"SELECT * FROM ({sql.strip().rstrip(';')}) LIMIT {SQL_ROW_LIMIT + 1}").df()
         except Exception as error:
-            raise ToolError(f"SQL hatası: {str(error).splitlines()[0][:400]}") from None
+            message = f"SQL hatası: {str(error).splitlines()[0][:400]}"
+            if workspace.tables():  # help the model fix column mistakes on earlier tables
+                message += " | Kullanılabilir tablolar: " + "; ".join(
+                    f"{table_id}({', '.join(map(str, table.columns))})" for table_id, table in workspace.tables().items())
+            raise ToolError(message[:1500]) from None
         finally:
             timer.cancel()
     finally:
         con.close()
+
+
+def run_sql(args: RunSqlArgs, workspace) -> ToolOutput:
+    frame = select(args.sql, workspace)
     truncated = len(frame) > SQL_ROW_LIMIT
     frame = frame.head(SQL_ROW_LIMIT)
     tables = sorted(set(re.findall(r"\b(?:gold|silver|bronze|meta)\.\w+", args.sql)))
@@ -193,6 +203,63 @@ def run_sql(args: RunSqlArgs, workspace) -> ToolOutput:
     chart = {"x": date_like, "y": numeric[:6]} if date_like and numeric else None
     return ToolOutput(summary=summary, table=frame, chart=chart,
                       sources=[Source("DuckDB SQL · " + (", ".join(tables) or "lakehouse"), args.sql)])
+
+
+# --- extend_table ---------------------------------------------------------------------------------
+
+class ExtendTableArgs(BaseModel):
+    table_id: str = Field(pattern=r"^[RT]\d+$", description="Korunacak tablo: önceki adım tablosu (T1…) veya sonuç (R…)")
+    sql: str = Field(min_length=10, description="Tablonun tarih sütununu ve YALNIZCA yeni sütunları döndüren SELECT. "
+                                                "Tabloya kimliğiyle erişilir, örn. FROM T1 b JOIN gold.… USING (month)")
+    purpose: str = Field(description="Eklenen sütunların ne olduğu, tek cümle")
+
+
+def extend_table(args: ExtendTableArgs, workspace) -> ToolOutput:
+    """Add columns without breaking the table: same rows, same existing columns and values (checked by code)."""
+    parent = workspace.get(args.table_id)
+    base = parent.output.table
+    key = find_date_column(base)
+    if key is None:
+        raise ToolError(f"{args.table_id} tablosunda tarih sütunu yok; sütun eklemek için tarih anahtarı gerekir.")
+    new = select(args.sql, workspace)
+    if key not in new.columns:
+        raise ToolError(f"Sorgu '{key}' sütununu döndürmeli (tablonun anahtarı).")
+    new = new.copy()
+    new[key] = pd.to_datetime(new[key])
+    if new[key].duplicated().any():
+        raise ToolError(f"Sorguda aynı '{key}' değeri birden fazla kez geçiyor; ay başına tek satır olmalı.")
+    keyed = base.assign(**{key: pd.to_datetime(base[key])})
+
+    # A requested column may already be in the table (e.g. real values fetched earlier): identical values mean
+    # the table already satisfies the request; different values would overwrite it and are refused.
+    present, clashing = [], []
+    for column in [c for c in new.columns if c != key and c in base.columns]:
+        aligned = keyed[[key, column]].merge(new[[key, column]], on=key, how="left", suffixes=("", "_new"))
+        same = pd.to_numeric(aligned[column], errors="coerce").sub(
+            pd.to_numeric(aligned[f"{column}_new"], errors="coerce")).abs().fillna(0).le(1e-6).all()
+        (present if same else clashing).append(column)
+    if clashing:
+        raise ToolError(f"Bu sütunlar tabloda farklı değerlerle zaten var, farklı ad ver: {', '.join(map(str, clashing))}")
+    added = [c for c in new.columns if c != key and c not in base.columns]
+    if not added and not present:
+        raise ToolError("Sorgu yeni bir sütun döndürmüyor.")
+    new = new[[key, *added]]
+
+    merged = keyed.merge(new, on=key, how="left")
+    unchanged = len(merged) == len(base) and merged[list(base.columns)].reset_index(drop=True).equals(
+        keyed.reset_index(drop=True))
+    if not unchanged:
+        raise ToolError("Tablo bozuldu (satır sayısı veya mevcut değerler değişti); sorguyu düzelt.")
+    empty = {c: int(merged[c].isna().sum()) for c in added if merged[c].isna().any()}
+    summary = (f"{args.table_id} korundu ({len(base)} satır, mevcut {len(base.columns)} sütun değişmedi). "
+               + (f"Eklenen sütunlar ({args.purpose}): {', '.join(map(str, added))}. " if added else "")
+               + (f"Zaten tabloda olan (aynı değerler, eklenmedi): {', '.join(map(str, present))}. " if present else "")
+               + (f"Boş kalan hücreler: {empty}." if empty else "")).strip()
+    numeric = [c for c in merged.columns if c != key and pd.api.types.is_numeric_dtype(merged[c])
+               and not pd.api.types.is_bool_dtype(merged[c])]
+    sources = [*parent.output.sources, Source("DuckDB SQL · sütun ekleme", args.sql)]
+    return ToolOutput(summary=summary, table=merged, sources=sources, chart={"x": key, "y": numeric[:6]},
+                      extra={"parent": args.table_id, "added": added, "already_present": present})
 
 
 def _month(value: str | None, end: bool = False) -> str | None:
@@ -214,5 +281,10 @@ TOOLS = [
          GetSeriesArgs, get_series),
     Tool("run_sql", GROUP,
          "Lakehouse üzerinde salt okunur DuckDB SELECT sorgusu çalıştırır. Her hesaplama (yüzde değişim, reel değer, "
-         "oran, korelasyon, ortalama) burada yapılır; kafadan hesap yapma.", RunSqlArgs, run_sql),
+         "oran, korelasyon, ortalama) burada yapılır; kafadan hesap yapma. Önceki tablolar (T1, R2 …) "
+         "SQL'de tablo adı olarak kullanılabilir.", RunSqlArgs, run_sql),
+    Tool("extend_table", GROUP,
+         "Mevcut bir tabloyu BOZMADAN yeni sütun ekler (ör. reel tutar, konut fiyat endeksi). Satırlar ve mevcut "
+         "sütunlar kodla korunur. 'Tabloyu bozmadan', 'yeni sütun olarak ekle' isteklerinde bunu kullan.",
+         ExtendTableArgs, extend_table),
 ]
