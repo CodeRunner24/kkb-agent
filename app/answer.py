@@ -152,11 +152,13 @@ def answer_markdown(result) -> str:
 
 def metrics(result) -> None:
     ratio = result.verified_ratio
-    columns = st.columns(4)
-    columns[0].metric("Süre", f"{ui.decimal(result.seconds, 1)} sn")
-    columns[1].metric("LLM çağrısı", result.llm_calls)
-    columns[2].metric("Tool çağrısı", len(result.workspace.results))
-    columns[3].metric("Doğrulanan sayı", "—" if ratio is None else f"%{ui.decimal(ratio * 100, 0)}")
+    ui.kpi_row([
+        ("Süre", f"{ui.decimal(result.seconds, 1)} sn", "Toplam koşu süresi", "linear-gradient(90deg,#7B5CFA,#4F9CF9)"),
+        ("LLM çağrısı", str(result.llm_calls), "Qwen istek sayısı", "linear-gradient(90deg,#4F9CF9,#38BDF8)"),
+        ("Tool çağrısı", str(len(result.workspace.results)), "Lakehouse ve analiz tool'ları", "linear-gradient(90deg,#A78BFA,#7B5CFA)"),
+        ("Doğrulanan sayı", "—" if ratio is None else f"%{ui.decimal(ratio * 100, 0)}",
+         "Cevaptaki sayıların tool eşleşmesi", "linear-gradient(90deg,#34D399,#10B981)"),
+    ])
 
 
 def run_header(result) -> None:
@@ -204,14 +206,26 @@ def render(result, key: str) -> None:
 def _brief(result, key: str) -> None:
     run_header(result)
     metrics(result)
-    if not has_brief_section(result):
-        st.markdown('<span class="info-badge">Özet bölümü yakında — geçici brifing</span>', unsafe_allow_html=True)
-    render_cited_text(result, brief_text(result), f"{key}_brief")
+    brief_col, feed_col = st.columns([2, 1])
+    with brief_col:
+        with ui.panel("Brifing", "Doğal dil özet — kaynak rozetlerine tıklayın", badge="Özet"):
+            if not has_brief_section(result):
+                st.markdown('<span class="info-badge">Özet bölümü yakında — geçici brifing</span>',
+                            unsafe_allow_html=True)
+            render_cited_text(result, brief_text(result), f"{key}_brief")
+    with feed_col:
+        with ui.panel("Agent olayları", "Son adımlar", badge="Canlı"):
+            items = flow.activity_items(result)
+            if items:
+                st.markdown(ui.activity_feed_html(items), unsafe_allow_html=True)
+            else:
+                st.caption("Henüz olay yok.")
     nodes = flow.nodes_from_run(result)
-    flow.render_flow_panel(nodes)
-    png = flow.save_flow_png(nodes, key)
-    if png and png.exists():
-        st.caption(f"Akış PNG: outputs/runs/{png.name}")
+    with ui.panel("Çalışma akışı", "Soru → tool'lar → cevap", badge=f"{len(nodes)} adım"):
+        flow.render_flow_panel(nodes, title="")
+        png = flow.save_flow_png(nodes, key)
+        if png and png.exists():
+            st.caption(f"Akış PNG: outputs/runs/{png.name}")
 
 
 def _analysis(result, key: str) -> None:

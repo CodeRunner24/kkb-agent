@@ -25,14 +25,30 @@ PAGES = {
     "Konut analizi": housing.render,
 }
 
+NAV_LABELS = {
+    "Sohbet": "💬  Sohbet",
+    "Karşılaştırma": "📊  Karşılaştırma",
+    "Genel bakış": "🏠  Genel bakış",
+    "Tablolar": "📋  Tablolar",
+    "Seri keşfi": "🔍  Seri keşfi",
+    "Kaynak ve dönüşüm": "🔗  Kaynak ve dönüşüm",
+    "Konut analizi": "🏘️  Konut analizi",
+}
+
 st.set_page_config(page_title="KKB · Veri Gezgini", page_icon="📊", layout="wide")
 ui.apply_theme()
 
 with st.sidebar:
-    st.html('<div class="brand">KKB</div><div class="brand-sub">VERİ GEZGİNİ</div>')
-    page = st.radio("Sayfa", list(PAGES), label_visibility="collapsed", key="page")
+    ui.sidebar_brand()
+    page = st.radio(
+        "Sayfa",
+        list(PAGES),
+        label_visibility="collapsed",
+        key="page",
+        format_func=lambda name: NAV_LABELS.get(name, name),
+    )
     st.divider()
-    st.caption("BDDK + TCMB EVDS · 2021-01 – 2026-06\n\nDuckLake · salt okunur")
+    ui.sidebar_footer()
     st.button(
         "Önbelleği temizle",
         width="stretch",

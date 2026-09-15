@@ -95,8 +95,27 @@ def _timeline_html(nodes: list[FlowNode]) -> str:
 
 def render_flow_panel(nodes: list[FlowNode], title: str = "Çalışma akışı") -> None:
     import streamlit as st
-    st.markdown(f"**{title}**")
+    if title:
+        st.markdown(f"**{title}**")
     st.markdown(_timeline_html(nodes), unsafe_allow_html=True)
+
+
+def activity_items(result) -> list[tuple[str, str, str, str]]:
+    """Build (title, desc, time, kind) rows for the activity feed panel."""
+    from app.labels import event_title
+
+    items: list[tuple[str, str, str, str]] = []
+    results = result.workspace.results if result else []
+    for event in (result.events if result else []):
+        kind = "error" if event.kind == "error" else ("tool" if event.kind == "tool" else "done")
+        title = event_title(event, results) if results else event.title
+        desc = KIND_ICON.get(event.kind, event.kind)
+        if event.detail:
+            desc = event.detail.splitlines()[0][:90]
+        items.append((title, desc, f"{event.seconds} sn", kind))
+    if result and result.answer and not any(e.kind == "answer" for e in result.events):
+        items.append(("Cevap yazıldı", "Qwen analiz tamamlandı", f"{result.seconds} sn", "done"))
+    return items[-8:]
 
 
 def save_flow_png(nodes: list[FlowNode], run_key: str) -> Path | None:

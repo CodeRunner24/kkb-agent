@@ -214,14 +214,23 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 
 | Ekran | Ne gösterir? |
 | --- | --- |
+| Sohbet | Qwen agent: iterasyon 1–4, thinking toggle, dashboard arayüz, brifing, canlı akış, [R#] kaynak chip’leri |
+| Karşılaştırma | Aynı soru dört iterasyonda yan yana; golden-set skorları |
 | Genel bakış | Raw → Bronze → Silver → Gold yolculuğu, bütün tablolar ve boyutları |
 | Tablolar | Herhangi bir tabloyu sayfa sayfa gezme; metin/aralık filtresi, sıralama, sütun sözlüğü, CSV |
 | Seri keşfi | "konut kredisi faiz", "ipotekli ankara" gibi arama; banka grubu/il/tarih seçimi, grafik, veri |
 | Kaynak ve dönüşüm | Kaynakta yazan değer ↔ temiz değer, uygulanan kural, özgün kaynak dosya |
 | Konut analizi | Gold senaryo tablosu: Türkçe göstergeler, grafikler, hesap ve kaynak sözlüğü |
-| Sohbet | Demo sohbet arayüzü ve cevap düzeni (plan, sonuç, tablo, grafik, kaynaklar) |
 
-**Sohbet ekranı şimdilik yalnızca demo arayüzüdür.** Model veya agent çağrısı yapmaz; gerçek analiz cevabı üretmez. Lakehouse Tool ve agent bağlantısı sonraki aşamadır.
+**Sohbet ekranı gerçek agent motoruna bağlıdır.** Qwen tool seçer, sayılar kodla doğrulanır; cevap Özet / Analiz / Tablolar / Grafik / Kaynaklar sekmelerinde gösterilir.
+
+Değerlendirme:
+
+```powershell
+python scripts/40_build_search_index.py   # vektör indeksi (ilk kurulum)
+python scripts/50_evaluate.py retrieval     # katalog araması skoru
+python scripts/50_evaluate.py engine        # 4 iterasyon × golden sorular
+```
 
 ### Hedef agent deneyimi
 
@@ -285,7 +294,7 @@ Kullanıcı → Qwen → get_housing_loans() → DuckDB → sonuç → Qwen yoru
 5. DuckDB
 6. Tablo ve dataset açıklamaları
 
-**Milestone 1:** DuckLake (`data/lakehouse/catalog/kkb.ducklake` + `data/lakehouse/data/`) + agent + resmi senaryo 01 (konut kredisi × faiz). Veri katmanı ve Gold senaryo tablosu hazır; agent/tool entegrasyonu sıradaki iş. Bu noktada OCR / causality / anomaly yok.
+**Milestone 1:** DuckLake + agent + resmi senaryo 01 (konut kredisi × faiz) — tamamlandı. OCR entegrasyonu ve canlı deploy sonraki adımlar.
 
 **Sonra:** arkadaş anomaly / change / veri kalitesi; sen Web Search + Web URL + OCR + planning + UI.
 
@@ -297,29 +306,41 @@ Kullanıcı → Qwen → get_housing_loans() → DuckDB → sonuç → Qwen yoru
 
 ```
 KKB/
-├── app/                          # veri gezgini + demo sohbet (Streamlit)
+├── app/                          # Streamlit: veri gezgini + agent sohbeti
 │   ├── streamlit_app.py          # giriş: kenar menü ve sayfa yönlendirme
 │   ├── data.py                   # önbellekli veri erişimi (kkb_agent/explorer.py üzerinden)
-│   ├── ui.py                     # ortak görünüm: başlık, tablo, grafik, seri seçici
-│   └── views/                    # her ekran ayrı dosya: overview, tables, series, lineage, housing, chat
+│   ├── ui.py                     # dashboard teması, KPI kartları, panel bileşenleri
+│   ├── answer.py                 # cevap render: Özet, Analiz, tablolar, grafik, doğrulama
+│   ├── flow.py                   # agent akış timeline (canlı + PNG export)
+│   ├── labels.py                 # R1/R2… için anlaşılır tool başlıkları
+│   └── views/                    # chat, compare, overview, tables, series, lineage, housing
 ├── config/
 │   ├── llm.json                  # Qwen ve MIA ayarları
+│   ├── glossary.csv              # gösterge sözlüğü
 │   └── rules/                    # onaylanmış veri dönüşüm kararları
 ├── data/
 │   ├── raw/                      # indirilen özgün veriler
+│   ├── index/                    # vektör araması (git’e girmez; script ile üretilir)
 │   └── lakehouse/                # DuckLake kataloğu ve Parquet dosyaları
 ├── docs/
 │   ├── api-usage.md              # API kullanım rehberi
 │   ├── data-sources.md           # veri kaynakları ve kapsam
 │   └── lakehouse/                # tablo sözlüğü ve veri kuralları
+├── evals/
+│   └── golden_questions.json     # motor ve retrieval değerlendirme soruları
 ├── kkb_agent/
-│   ├── agents/                   # agent akışları
-│   ├── data_collection/          # kaynaklardan veri alma
-│   ├── lakehouse/                # DuckLake: bağlantı, bronze/silver/gold (bkz. docs/lakehouse/tables.md)
-│   ├── explorer.py               # veri gezgininin salt okunur, sınırlı sorguları
-│   ├── __init__.py
+│   ├── agents/                   # engine, prompts, verifier, schemas
+│   ├── data_collection/          # HTTP yardımcıları (indirme script’leri)
+│   ├── lakehouse/                # DuckLake: bronze / silver / gold / meta
+│   ├── retrieval/                # embedding indeksi ve semantik katalog araması
+│   │   ├── documents.py          # seri ve gold sütun metin şablonları
+│   │   ├── index.py              # indeks kurulumu (data/index/)
+│   │   └── search.py             # vektör arama
+│   ├── tools/                    # 6 zorunlu tool (lakehouse, web, analysis)
+│   ├── evaluation.py             # golden-set skorları (engine + retrieval)
+│   ├── explorer.py               # veri gezgininin salt okunur sorguları
 │   └── llm_client.py             # MIA istemcisi
-├── outputs/                      # raporlar ve görseller
+├── outputs/                      # değerlendirme raporları, akış PNG’leri (git’e girmez)
 ├── proje_bilgileri_docs/
 │   ├── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
 │   └── kkb-financial-analytics-agent-overview.png
@@ -329,8 +350,10 @@ KKB/
 │   ├── 11_profile_bronze.py      # meta: seri kataloğu + kalite bulguları
 │   ├── 20_build_silver.py        # silver: temizleme + hizalama + denetim
 │   ├── 30_build_gold.py          # gold: senaryo tablosu (konut kredisi × faiz × KFE)
+│   ├── 40_build_search_index.py  # Qwen embedding → data/index/
+│   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
-├── tests/                        # otomatik testler
+├── tests/                        # otomatik testler (102 test)
 ├── .env                          # Git’e girmez
 ├── .env.example
 ├── .gitignore
@@ -338,7 +361,7 @@ KKB/
 └── requirements.txt
 ```
 
-`.gitignore`: `.env`, `.venv/`, `__pycache__/`.
+`.gitignore`: `.env`, `.venv/`, `__pycache__/`, `data/*` (lakehouse + indeks), `outputs/`.
 
 Kod **private GitHub** repo. Teslim: KKB’ye erişim. Slack üzerinden süreç ve yönlendirme.
 
@@ -370,7 +393,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri temini, Bronze, profilleme, onaylı Silver dönüşümleri ve Gold senaryo tablosu tamamlandı. Veri gezgini bu katmanları görüntüler. Sıradaki entegrasyon: Lakehouse Tool → Qwen tool calling → gerçek analiz, yorum, grafik ve kaynak; yukarıdaki diğer araçlar sonraki iş paketleridir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **102 test** geçiyor. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 

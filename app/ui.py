@@ -1,5 +1,6 @@
 """Shared look and small building blocks used by every page."""
 import html
+from contextlib import contextmanager
 
 import pandas as pd
 import plotly.express as px
@@ -7,52 +8,164 @@ import streamlit as st
 
 from app import data
 
-ACCENT = "#087F8C"
+ACCENT = "#6C5CE7"
+ACCENT_2 = "#4F9CF9"
+GRADIENT = "linear-gradient(135deg, #7B5CFA 0%, #4F9CF9 100%)"
 
-# System fonts only: the demo must also work without internet.
 CSS = """<style>
-.stApp {background:#F0F3F7; color:#152739;}
-[data-testid="stSidebar"] {background:#10293B;}
-[data-testid="stSidebar"] * {color:#EDF5F9;}
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {color:#A6BBC9;}
-.block-container {padding-top:2.2rem; max-width:1500px; padding-bottom:3rem;}
-h1 {font-size:2.1rem !important; letter-spacing:-1px; font-weight:700 !important;}
-.eyebrow {font-size:11px; font-weight:700; letter-spacing:2px; color:#087F8C; margin-bottom:6px;}
-.intro {font-size:15px; color:#5A7081; max-width:820px; line-height:1.6; margin-bottom:18px;}
-.brand {font-size:26px; font-weight:700; letter-spacing:-1px; margin:8px 0 2px;}
-.brand-sub {font-size:12px; color:#A6BBC9 !important; letter-spacing:1px; margin-bottom:24px;}
-.layer {background:white; border:1px solid #DCE5ED; border-top:3px solid #098F91; border-radius:14px;
-        padding:20px; min-height:140px; box-shadow:0 1px 3px rgba(16,41,59,0.06);}
-.layer .tag {font-size:11px; color:#718897; letter-spacing:1px; text-transform:uppercase;}
-.layer h3 {font-size:20px; margin:8px 0 4px;}
-.layer p {font-size:13px; color:#607787; margin:0;}
-.layer .count {margin-top:12px; font-size:12px; font-weight:600; color:#087F8C;}
-[data-testid="stMetric"] {background:white; border:1px solid #DCE5ED; border-radius:12px; padding:16px 18px;
-                         box-shadow:0 1px 3px rgba(16,41,59,0.05);}
-footer {visibility:hidden;}
-.run-card {background:white; border:1px solid #DCE5ED; border-radius:14px; padding:18px 20px; margin-bottom:14px;
-           box-shadow:0 1px 3px rgba(16,41,59,0.06);}
-.run-label {font-size:11px; font-weight:700; letter-spacing:1.5px; color:#087F8C; text-transform:uppercase;}
-.run-question {font-size:15px; line-height:1.55; color:#152739; margin:8px 0 12px;}
-.run-meta {display:flex; flex-wrap:wrap; gap:16px 24px; font-size:13px; color:#5A7081;}
-.brief-box {background:#F8FBFC; border-left:4px solid #087F8C; padding:16px 18px; border-radius:10px;
-            font-size:1.02rem; line-height:1.65; color:#1A2B34; margin:8px 0 12px;
-            box-shadow:0 1px 2px rgba(16,41,59,0.04);}
-.cite-chip {background:#E6F4F6; color:#087F8C; padding:1px 7px; border-radius:6px; font-size:0.92em;
-            border:1px solid #B8DDE3; margin:0 2px;}
+html, body, [class*="css"] {font-family: "Segoe UI", Inter, system-ui, sans-serif !important;}
+.stApp {background:#F4F6FB; color:#1E293B;}
+header[data-testid="stHeader"] {background:transparent;}
+.block-container {padding-top:1rem; max-width:1480px; padding-bottom:2.5rem;}
+footer, #MainMenu {visibility:hidden;}
+
+/* ── Sidebar (synexis light) ── */
+[data-testid="stSidebar"] {background:#FFFFFF !important; border-right:1px solid #E8ECF4;}
+[data-testid="stSidebar"] > div:first-child {padding-top:1.2rem;}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span {color:#475569 !important;}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#94A3B8 !important; font-size:12px;}
+[data-testid="stSidebar"] hr {border-color:#EEF2F7; margin:1rem 0;}
+[data-testid="stSidebar"] [data-baseweb="radio"] > label {
+  background:transparent; border-radius:12px; padding:10px 14px !important; margin:2px 0;
+  border:1px solid transparent; transition:all .15s;
+}
+[data-testid="stSidebar"] [data-baseweb="radio"] > label:hover {background:#F8FAFC;}
+[data-testid="stSidebar"] [data-baseweb="radio"] > label[data-selected="true"],
+[data-testid="stSidebar"] [data-baseweb="radio"] > label:has(input:checked) {
+  background:#F3F0FF !important; border-color:#E9E3FF !important;
+}
+[data-testid="stSidebar"] [data-baseweb="radio"] > label > div:first-child {display:none;}
+[data-testid="stSidebar"] [data-baseweb="radio"] > label p {font-weight:600 !important; font-size:14px !important;}
+
+.logo-row {display:flex; align-items:center; gap:12px; margin:4px 0 20px;}
+.logo-mark {width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#7B5CFA,#4F9CF9);
+            color:white; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center;
+            box-shadow:0 8px 20px rgba(108,92,231,.28);}
+.logo-text {font-size:20px; font-weight:700; color:#1E293B !important; letter-spacing:-.5px; line-height:1.1;}
+.logo-sub {display:block; font-size:11px; font-weight:500; color:#94A3B8 !important; letter-spacing:.4px;}
+.sidebar-card {background:linear-gradient(135deg,#F8F5FF,#EFF6FF); border:1px solid #E9E3FF; border-radius:14px;
+               padding:14px 16px; margin-top:18px;}
+.sidebar-card h4 {margin:0 0 6px; font-size:13px; color:#5B4FCF !important;}
+.sidebar-card p {margin:0; font-size:12px; line-height:1.45; color:#64748B !important;}
+
+/* ── Dashboard header ── */
+.dash-header {margin-bottom:18px;}
+.dash-eyebrow {font-size:11px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase;
+               color:#7B5CFA; margin-bottom:6px;}
+.dash-title {font-size:1.85rem; font-weight:700; letter-spacing:-.8px; color:#1E293B; margin:0 0 6px;}
+.dash-subtitle {font-size:14px; color:#64748B; line-height:1.55; max-width:920px; margin:0;}
+
+.top-toolbar {background:white; border:1px solid #E8ECF4; border-radius:16px; padding:14px 18px;
+              box-shadow:0 4px 24px rgba(15,23,42,.04); margin-bottom:18px;}
+.search-shell {background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:4px 6px;}
+
+/* ── KPI cards ── */
+.kpi-grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:0 0 16px;}
+@media (max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.kpi-card {background:white; border:1px solid #EEF2F7; border-radius:16px; padding:18px 18px 14px;
+           box-shadow:0 4px 24px rgba(15,23,42,.05); min-height:128px; position:relative; overflow:hidden;}
+.kpi-card::after {content:""; position:absolute; inset:auto 0 0 0; height:4px; background:var(--kpi-accent, linear-gradient(90deg,#7B5CFA,#4F9CF9));}
+.kpi-label {font-size:12px; font-weight:600; color:#64748B; margin-bottom:8px;}
+.kpi-value {font-size:1.75rem; font-weight:700; letter-spacing:-1px; color:#1E293B; line-height:1;}
+.kpi-sub {font-size:12px; color:#94A3B8; margin-top:8px; line-height:1.35;}
+.kpi-delta {display:inline-block; font-size:11px; font-weight:600; color:#059669; background:#ECFDF5;
+            border-radius:999px; padding:2px 8px; margin-top:8px;}
+.kpi-bars {display:flex; gap:3px; align-items:flex-end; height:28px; margin-top:12px;}
+.kpi-bar {flex:1; border-radius:4px 4px 0 0; background:linear-gradient(180deg,#C4B5FD,#7B5CFA); opacity:.85;}
+
+/* ── Panels ── */
+.panel-card {background:white; border:1px solid #EEF2F7; border-radius:16px; padding:20px 22px;
+             box-shadow:0 4px 24px rgba(15,23,42,.05); margin-bottom:14px;}
+.panel-head {display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;}
+.panel-title {font-size:16px; font-weight:700; color:#1E293B; margin:0;}
+.panel-desc {font-size:13px; color:#64748B; margin:4px 0 0;}
+.panel-badge {font-size:11px; font-weight:600; color:#7B5CFA; background:#F3F0FF; border:1px solid #E9E3FF;
+              border-radius:999px; padding:4px 10px; white-space:nowrap;}
+
+.run-card {background:white; border:1px solid #EEF2F7; border-radius:16px; padding:20px 22px; margin-bottom:14px;
+           box-shadow:0 4px 24px rgba(15,23,42,.05);}
+.run-label {font-size:11px; font-weight:700; letter-spacing:1.5px; color:#7B5CFA; text-transform:uppercase;}
+.run-question {font-size:16px; line-height:1.55; color:#1E293B; margin:8px 0 12px; font-weight:500;}
+.run-meta {display:flex; flex-wrap:wrap; gap:12px 20px; font-size:13px; color:#64748B;}
+.run-meta b {color:#334155;}
+
+.brief-box {background:linear-gradient(180deg,#FAFBFF,#FFFFFF); border:1px solid #E9E3FF; border-left:4px solid #7B5CFA;
+            padding:18px 20px; border-radius:14px; font-size:1.02rem; line-height:1.7; color:#1E293B;}
+.cite-chip {background:#F3F0FF; color:#6C5CE7; padding:2px 8px; border-radius:8px; font-size:.92em;
+            border:1px solid #E9E3FF; margin:0 2px;}
 .cite-id {font-weight:700;}
-.cite-row-label {font-size:12px; font-weight:600; color:#5A7081; margin:4px 0 6px;}
-.info-badge {display:inline-block; background:#FFF8E6; color:#8A6D1A; font-size:12px; padding:4px 10px;
-             border-radius:999px; border:1px solid #F0E0A8; margin-bottom:8px;}
-.flow-track {display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:10px 0 4px; overflow-x:auto;
-             padding-bottom:4px;}
-.flow-card {min-width:140px; max-width:200px; flex:1 1 140px; border:1px solid #DCE5ED; border-radius:12px;
-            padding:10px 12px; box-shadow:0 1px 2px rgba(16,41,59,0.05);}
-.flow-kind {font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#718897;}
-.flow-label {font-size:13px; font-weight:600; color:#152739; margin:4px 0 2px; line-height:1.35;}
-.flow-sub {font-size:11px; color:#5A7081; line-height:1.3;}
-.flow-time {font-size:11px; color:#087F8C; margin-top:6px; font-weight:600;}
-.flow-arrow {align-self:center; color:#A6BBC9; font-size:18px; padding:0 2px;}
+.cite-row-label {font-size:12px; font-weight:600; color:#64748B; margin:10px 0 8px;}
+.info-badge {display:inline-block; background:#FFFBEB; color:#B45309; font-size:12px; padding:5px 12px;
+             border-radius:999px; border:1px solid #FDE68A; margin-bottom:10px;}
+
+/* ── Flow / activity ── */
+.flow-track {display:flex; flex-wrap:nowrap; align-items:stretch; gap:10px; margin:6px 0; overflow-x:auto; padding:4px 2px 8px;}
+.flow-card {min-width:150px; max-width:180px; flex:0 0 auto; border:1px solid #E8ECF4; border-radius:14px;
+            padding:12px 14px; background:white; box-shadow:0 2px 12px rgba(15,23,42,.04);}
+.flow-kind {font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#94A3B8;}
+.flow-label {font-size:13px; font-weight:600; color:#1E293B; margin:5px 0 3px; line-height:1.35;}
+.flow-sub {font-size:11px; color:#64748B; line-height:1.3;}
+.flow-time {font-size:11px; color:#7B5CFA; margin-top:6px; font-weight:600;}
+.flow-arrow {align-self:center; color:#CBD5E1; font-size:18px; padding:0 2px;}
+
+.activity-feed {display:flex; flex-direction:column; gap:10px;}
+.activity-item {display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-radius:12px;
+                background:#F8FAFC; border:1px solid #EEF2F7;}
+.activity-dot {width:10px; height:10px; border-radius:999px; margin-top:5px; flex-shrink:0;}
+.activity-dot.done {background:#10B981; box-shadow:0 0 0 4px rgba(16,185,129,.15);}
+.activity-dot.tool {background:#7B5CFA; box-shadow:0 0 0 4px rgba(123,92,250,.15);}
+.activity-dot.error {background:#EF4444; box-shadow:0 0 0 4px rgba(239,68,68,.15);}
+.activity-dot.running {background:#4F9CF9; box-shadow:0 0 0 4px rgba(79,156,249,.15);}
+.activity-title {font-size:13px; font-weight:600; color:#1E293B;}
+.activity-desc {font-size:12px; color:#64748B; margin-top:2px; line-height:1.4;}
+.activity-time {font-size:11px; color:#94A3B8; margin-top:4px;}
+
+.example-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:8px 0 16px;}
+@media (max-width:900px){.example-grid{grid-template-columns:1fr;}}
+.example-card {background:white; border:1px solid #EEF2F7; border-radius:16px; padding:18px 18px 16px;
+               box-shadow:0 4px 24px rgba(15,23,42,.04); min-height:120px;}
+.example-card h4 {font-size:13px; font-weight:700; color:#7B5CFA; margin:0 0 8px;}
+.example-card p {font-size:13px; color:#475569; line-height:1.5; margin:0;}
+
+.hero-banner {background:linear-gradient(135deg,#F3F0FF 0%,#EFF6FF 100%); border:1px solid #E9E3FF;
+              border-radius:16px; padding:18px 22px; display:flex; align-items:center; justify-content:space-between;
+              gap:16px; margin-top:8px;}
+.hero-banner h3 {margin:0; font-size:16px; color:#1E293B;}
+.hero-banner p {margin:4px 0 0; font-size:13px; color:#64748B;}
+
+.user-panel {background:white; border:1px solid #EEF2F7; border-left:4px solid #4F9CF9; border-radius:14px;
+             padding:14px 18px; margin:12px 0; box-shadow:0 2px 12px rgba(15,23,42,.04);}
+.user-panel-label {font-size:11px; font-weight:700; letter-spacing:1px; color:#4F9CF9; text-transform:uppercase;}
+.user-panel-text {font-size:15px; color:#1E293B; margin-top:6px; line-height:1.5;}
+
+/* ── Explorer pages ── */
+.eyebrow {font-size:11px; font-weight:700; letter-spacing:2px; color:#7B5CFA; margin-bottom:6px;}
+.intro {font-size:15px; color:#64748B; max-width:820px; line-height:1.6; margin-bottom:18px;}
+.layer {background:white; border:1px solid #EEF2F7; border-top:3px solid #7B5CFA; border-radius:16px;
+        padding:20px; min-height:140px; box-shadow:0 4px 24px rgba(15,23,42,.05);}
+.layer .tag {font-size:11px; color:#94A3B8; letter-spacing:1px; text-transform:uppercase;}
+.layer h3 {font-size:20px; margin:8px 0 4px;}
+.layer p {font-size:13px; color:#64748B; margin:0;}
+.layer .count {margin-top:12px; font-size:12px; font-weight:600; color:#7B5CFA;}
+
+/* ── Streamlit widgets ── */
+[data-testid="stMetric"] {background:white; border:1px solid #EEF2F7; border-radius:16px; padding:16px 18px;
+                         box-shadow:0 4px 24px rgba(15,23,42,.04);}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {gap:8px; background:transparent; border-bottom:1px solid #E8ECF4;}
+[data-testid="stTabs"] [data-baseweb="tab"] {background:transparent; border-radius:10px 10px 0 0; padding:10px 16px;
+                                              font-weight:600; color:#64748B;}
+[data-testid="stTabs"] [aria-selected="true"] {background:#F3F0FF !important; color:#6C5CE7 !important;}
+[data-testid="stChatMessage"] {background:transparent !important; border:none !important; padding:0 !important;}
+[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarIcon"] {display:none;}
+.stFormSubmitButton button[kind="primary"], div.stButton > button[kind="primary"] {
+  background:linear-gradient(135deg,#7B5CFA,#4F9CF9) !important; border:none !important; color:white !important;
+  border-radius:12px !important; font-weight:600 !important; box-shadow:0 8px 20px rgba(108,92,231,.25) !important;
+}
+div.stButton > button[kind="secondary"] {border-radius:10px !important; border-color:#E2E8F0 !important;}
+[data-testid="stVerticalBlockBorderWrapper"] {background:white !important; border:1px solid #EEF2F7 !important;
+  border-radius:16px !important; box-shadow:0 4px 24px rgba(15,23,42,.05); padding:6px 10px 10px;}
 </style>"""
 
 
@@ -60,10 +173,109 @@ def apply_theme():
     st.html(CSS)
 
 
+def sidebar_brand():
+    st.html(
+        '<div class="logo-row">'
+        '<div class="logo-mark">K</div>'
+        '<div><div class="logo-text">KKB<span class="logo-sub">Veri Gezgini</span></div></div>'
+        '</div>'
+    )
+
+
+def sidebar_footer():
+    st.html(
+        '<div class="sidebar-card">'
+        '<h4>Lakehouse hazır</h4>'
+        '<p>BDDK + TCMB EVDS · 2021-01 – 2026-06<br>DuckLake · salt okunur</p>'
+        '</div>'
+    )
+
+
+def dash_header(title: str, subtitle: str, eyebrow: str = "KKB / ASİSTAN"):
+    st.markdown(
+        f'<div class="dash-header">'
+        f'<div class="dash-eyebrow">{html.escape(eyebrow)}</div>'
+        f'<div class="dash-title">{html.escape(title)}</div>'
+        f'<div class="dash-subtitle">{html.escape(subtitle)}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
 def heading(title, subtitle, eyebrow="KKB / VERİ GEZGİNİ"):
-    st.html(f'<div class="eyebrow">{html.escape(eyebrow)}</div>')
-    st.title(title)
-    st.html(f'<div class="intro">{html.escape(subtitle)}</div>')
+    dash_header(title, subtitle, eyebrow)
+
+
+@contextmanager
+def panel(title: str, desc: str = "", badge: str = ""):
+    badge_html = f'<span class="panel-badge">{html.escape(badge)}</span>' if badge else ""
+    desc_html = f'<div class="panel-desc">{html.escape(desc)}</div>' if desc else ""
+    st.markdown(
+        f'<div class="panel-head">'
+        f'<div><div class="panel-title">{html.escape(title)}</div>{desc_html}</div>'
+        f'{badge_html}</div>',
+        unsafe_allow_html=True,
+    )
+    with st.container(border=True):
+        yield
+
+
+def kpi_row(items: list[tuple[str, str, str, str | None]]) -> None:
+    """Render KPI cards: (label, value, subtitle, accent_css)."""
+    cards = []
+    for label, value, subtitle, accent in items:
+        bars = "".join(
+            f'<div class="kpi-bar" style="height:{h}px;opacity:{op}"></div>'
+            for h, op in ((22, 1), (16, .75), (26, .9), (14, .6), (20, .8), (18, .7))
+        )
+        cards.append(
+            f'<div class="kpi-card" style="--kpi-accent:{accent or GRADIENT}">'
+            f'<div class="kpi-label">{html.escape(label)}</div>'
+            f'<div class="kpi-value">{html.escape(value)}</div>'
+            f'<div class="kpi-sub">{html.escape(subtitle)}</div>'
+            f'<div class="kpi-bars">{bars}</div></div>'
+        )
+    st.markdown(f'<div class="kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+
+
+def example_cards(examples: list[str]) -> None:
+    titles = ["PDF 01", "PDF 02", "PDF 03"]
+    cards = []
+    for title, text in zip(titles, examples):
+        cards.append(
+            f'<div class="example-card"><h4>{html.escape(title)}</h4>'
+            f'<p>{html.escape(text[:120] + ("…" if len(text) > 120 else ""))}</p></div>'
+        )
+    st.markdown(f'<div class="example-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+
+
+def user_question_panel(text: str) -> None:
+    st.markdown(
+        f'<div class="user-panel"><div class="user-panel-label">Soru</div>'
+        f'<div class="user-panel-text">{html.escape(text)}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def activity_feed_html(items: list[tuple[str, str, str, str]]) -> str:
+    """(title, desc, time, kind) -> HTML."""
+    rows = []
+    for title, desc, time_label, kind in items:
+        rows.append(
+            f'<div class="activity-item"><div class="activity-dot {html.escape(kind)}"></div>'
+            f'<div><div class="activity-title">{html.escape(title)}</div>'
+            f'<div class="activity-desc">{html.escape(desc)}</div>'
+            f'<div class="activity-time">{html.escape(time_label)}</div></div></div>'
+        )
+    return f'<div class="activity-feed">{"".join(rows)}</div>'
+
+
+def hero_banner(title: str, subtitle: str) -> None:
+    st.markdown(
+        f'<div class="hero-banner"><div><h3>{html.escape(title)}</h3>'
+        f'<p>{html.escape(subtitle)}</p></div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def number(value):
