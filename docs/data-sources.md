@@ -20,7 +20,7 @@ Ham arşiv: `data/raw/full_202101_202606/` (yaklaşık 1,085 GiB). Her kabul edi
 - BDDK Haftalık Bülten: gelişmiş rapordaki **201/201** kalem, 21 ham HTML paketinde; her pakette 2021-01-08–2026-06-26 arasındaki 286 tarih bulunur. 14 tanesi bayram kaymaları yüzünden Cuma değildir (bkz. `docs/lakehouse/tables.md`).
 - EVDS Tüm Seriler: güncel ekrandaki **451/451** veri grubu, **31.782/31.782** seri ve **1.825/1.825** ham veri paketi; 5.413.827 dolu gözlem. Özgün günlük, iş günü, haftalık, aylık, üç aylık ve yıllık frekanslar değiştirilmedi.
 - EVDS'de 1.111 seri bu tarih aralığında kaynak tarafından boş döndü; seri kataloğunda ve manifestte korunur.
-- EVDS bazı haftalık sorgularda 2026-06-30 sonrasından toplam 140 ek yanıt satırı döndürdü. Kaynak hamlığı için bunlar silinmedi; normalizasyon aşamasında kapsam dışı bırakılmalıdır.
+- EVDS bazı haftalık sorgularda dönem dışından 140 yanıt satırı döndürdü: 139'u 2026-06-30 sonrasında, 1'i 2021-01-01 öncesindedir. Ham yanıtlar korundu; bu satırlardaki 2.528 değer Silver'da kapsam dışı bırakıldı.
 - `Tüm Seriler` güncel kataloğu alındı; sitenin ayrı `Arşiv` bölümündeki eski/sonlandırılmış seri sürümleri bu kapsama eklenmedi.
 
 Tam indirme manifestleri: `data/raw/full_202101_202606/bddk/download_manifest.json`, `data/raw/full_202101_202606/evds/catalog_manifest.json` ve `data/raw/full_202101_202606/evds/download_manifest.json`.
@@ -46,7 +46,7 @@ BDDK için EVDS biçiminde bir seri kodu uydurulmamıştır: resmi tablo, sektö
 - “Dövize endeksliler dahil canlı toplam” çalışma sütunu satır 2 Toplam + satır 6 Toplam olarak hesaplanır. Her iki kaynak sütunu ayrıca korunur. Takipteki konut kredileri (satır 14) ayrı tutulur, canlı toplama eklenmez.
 - BDDK tablosu mevduat, katılım, kalkınma ve yatırım bankalarının yurt içi yerleşik müşterilerini kapsar; yurt dışı şubeler dahildir. Faiz serisi mevduat, kalkınma ve yatırım bankaları içindir ve yalnızca sabit faizli TL konut kredilerini içerir. Bu iki kapsam tamamen aynı değildir.
 - BDDK tamsayı milyon TL sütunları bağımsız yuvarlandığından TP+YP ile Toplam arasında 1 milyon TL fark olabilir. Kontrolde bu yuvarlama payı tanınır.
-- Faiz özgün haftalık olarak indirilir (bronze'da haftalık kalır). Aylığa indirgeme silver'ın işi: takvim ayına düşen haftalık gözlemlerin aritmetik ortalaması planlanıyor. Bu, resmi bir aylık kredi tutarıyla ağırlıklandırılmış faiz değildir; oran yıllık efektif yüzde olarak kalır.
+- Faiz özgün haftalık olarak indirilir (bronze'da haftalık kalır). Silver'da takvim ayına düşen haftalık gözlemlerin aritmetik ortalaması alınır. Bu, resmi bir aylık kredi tutarıyla ağırlıklandırılmış faiz değildir; oran yıllık efektif yüzde olarak kalır.
 - EVDS 30-06-2026 bitişli haftalık sorguya 03-07-2026 gözlemini de ekledi. Ham yanıt değiştirilmedi; çalışma verisinde bu tek gözlem dönem dışında tutuldu.
 - TÜFE için güncel 2025=100 serisinin **2021–2026 geçmişi eksiksiz doğrulandı**; farklı bazlı endeksler uç uca eklenmedi. 2026 yöntem/sınıflama değişikliği kaynak notuyla saklandı.
 - KFE güncel 2023=100 serisidir; eski 2010/2017 bazlı arşiv serileriyle birleştirilmedi. KFE ekspertizlere dayanır; satış veya kredinin fiilen gerçekleşmiş olması şart değildir.
@@ -71,7 +71,9 @@ python scripts/30_build_gold.py      # senaryo tablosu: konut kredisi, faiz, ree
 
 EVDS verisi Tüm Seriler sayfasının kullandığı `/igmevdsms-dis/fe` açık web servisi üzerinden alınır. **Bu indirme MIA veya EVDS API anahtarı kullanmaz.** MIA rehberi yalnızca LLM/embedding/OCR erişimini anlatır. EVDS'nin anahtarlı API hizmeti farklıdır. Web arayüzünün uç noktası değişirse betik güncellenmelidir.
 
-Lakehouse'a yüklenen bronze tablolarının sütun sözlüğü: `docs/lakehouse/tables.md`.
+Lakehouse'a yüklenen Bronze, Silver, Gold ve meta tablolarının sütun sözlüğü: [Lakehouse tabloları](lakehouse/tables.md).
+
+Faiz kapsamı için 15 Eylül 2026'da [TCMB haftalık kredi faizi metaverisi](https://www.tcmb.gov.tr/wps/wcm/connect/33e09fa9-51fb-412f-b38d-0b7cdbaea493/Metaveri_Kredi_Ag%C4%B1rl%C4%B1kl%C4%B1_T%C3%BCrkce.pdf?MOD=AJPERES) okundu (son güncelleme: 27 Nisan 2026). Banka tanımı (s. 1) ve veri kaynakları (s. 4) mevduat, kalkınma ve yatırım bankalarını kapsar; katılım bankaları bu faiz serisine dahil değildir. Konut tanımı sabit faizli kredilerle sınırlıdır (s. 2). Gold sütun açıklaması bu kapsamla uyumludur.
 
 ## Resmi kaynaklar
 

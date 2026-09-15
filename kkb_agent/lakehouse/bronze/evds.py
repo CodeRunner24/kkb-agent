@@ -6,9 +6,6 @@ from kkb_agent.lakehouse.bronze.common import (
 )
 from kkb_agent.lakehouse.paths import EVDS_RAW_DIR
 
-# Columns in an EVDS response that are not series values.
-NON_SERIES_COLUMNS = {"Tarih", "YEARWEEK", "UNIXTIME"}
-
 
 def build_datagroups() -> BronzeTable:
     """Every data group listed by EVDS, including archive groups (flagged, not downloaded)."""

@@ -11,5 +11,6 @@ pypdf
 pytest
 python-dotenv
 requests
+streamlit>=1.49,<2
 tqdm
 truststore

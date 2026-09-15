@@ -127,7 +127,7 @@ Bir satır = **bir ay** (2021-01 – 2026-06, 66 satır). PDF'teki örnek senary
 **Sınırlamalar** (sütun açıklamalarında da yazar):
 - Kredi = banka bakiyesi; aylık değişim yeni kullandırım değil, net değişimdir.
 - Tasarruf finansman şirketleri dahil değil (Mart 2026'da konut finansmanının ~%10'u).
-- Faiz mevduat bankalarından; kredi bakiyesi tüm bankalardan.
+- Faiz mevduat, kalkınma ve yatırım bankalarından; katılım bankaları hariçtir. BDDK kredi bakiyesinde katılım bankaları da vardır. Kaynak: [TCMB haftalık kredi faizi metaverisi, s. 1 ve 4](https://www.tcmb.gov.tr/wps/wcm/connect/33e09fa9-51fb-412f-b38d-0b7cdbaea493/Metaveri_Kredi_Ag%C4%B1rl%C4%B1kl%C4%B1_T%C3%BCrkce.pdf?MOD=AJPERES).
 
 ## silver
 
@@ -200,7 +200,7 @@ Temiz ve hizalanmış veri. **Agent ve analizler bu şemayı kullanır.** Uygula
 `series_code`, `period_text`, `year_week_text`, `value_text`, `value`
 
 - `period_text` biçimi frekansa göre değişir: `01-01-2021` (günlük/haftalık), `2021-01` (aylık), `2021-1Ç` (üç aylık), `2021` (yıllık).
-- 140 yanıt satırı dönem dışıdır: 139'u bitişten sonra (`01-07-2026`, `03-07-2026`), 1'i başlangıçtan önce (`30-12-2020`); toplam 2.528 değer. Silver'da elenecek.
+- 140 yanıt satırı dönem dışıdır: 139'u bitişten sonra (`01-07-2026`, `03-07-2026`), 1'i başlangıçtan önce (`30-12-2020`); toplam 2.528 değer. Bronze'da korunur; Silver'da elendi.
 - 1.111 seri bu dönemde kaynakta boştur; bu tabloda satırı yoktur.
 
 ### bronze.bddk_monthly_cells
@@ -208,7 +208,7 @@ Temiz ve hizalanmış veri. **Agent ve analizler bu şemayı kullanır.** Uygula
 
 - 17 tablo × 10 taraf × 66 ay. Dönem, isteğin parametrelerinden gelir.
 - Birim yalnızca `caption` içindedir: çoğu tablo **milyon TL**, tablo 5 **bin TL**, tablo 15/17 oran, tablo 16 adet.
-- Tablo 2 (Kar Zarar) göstergelerinin çoğu yıl başında sıfırlanıp yıl içinde birikiyor (`ytd_cumulative_candidate`). Silver kuralı insan onayından sonra yazılır.
+- Tablo 2 (Kar Zarar) göstergeleri yıl başında sıfırlanıp yıl içinde birikiyor (`ytd_cumulative_candidate`). Onaylanan 53 gösterge Silver'da dönem değerine çevrildi; kararlar `config/rules/kumulatif_kararlari.csv` içinde kayıtlıdır.
 
 ### bronze.bddk_weekly_items
 `item_id`, `table_id`, `table_title`, `item_order`, `item_name`, `display_text`, `terminated_on_text`

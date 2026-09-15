@@ -58,8 +58,9 @@ COLUMNS = [
     Column("housing_loans_yoy_pct", "100 * (loans / lag(loans, 12) OVER m - 1)", "%",
            "Konut kredisi yıllık değişim", "Geçen yılın aynı ayına göre değişim." + YOY_NOTE, LOANS_SOURCE, "01"),
     Column("housing_loan_rate_pct", "rate", "% (yıllık)", "Konut kredisi faizi",
-           "Yeni kullandırılan TL konut kredilerinin tutarla ağırlıklı ortalama faizi; haftalık değerlerin aylık "
-           "ortalaması. Mevduat bankaları (kredi bakiyesi ise tüm bankalar).", "evds:TP.KTF12", "01"),
+           "Yeni kullandırılan/yenilenen sabit faizli TL konut kredilerinin tutarla ağırlıklı ortalama faizi; "
+           "haftalık değerlerin aylık aritmetik ortalaması. Mevduat, kalkınma ve yatırım bankaları; "
+           "katılım bankaları hariç (BDDK kredi bakiyesinde katılım bankaları da vardır).", "evds:TP.KTF12", "01"),
     Column("housing_loan_rate_weeks", "rate_weeks", "adet", "Faiz: hafta sayısı",
            "Aylık faiz ortalamasına giren haftalık gözlem sayısı (4 veya 5).", "evds:TP.KTF12", "01"),
     Column("housing_loan_rate_mom_change_pp", "rate - lag(rate) OVER m", "yüzde puan",

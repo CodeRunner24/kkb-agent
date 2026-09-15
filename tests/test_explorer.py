@@ -1,0 +1,98 @@
+"""Data explorer tests: safe read paths, filters that match real data, and every page renders."""
+import pytest
+
+from kkb_agent import explorer
+from kkb_agent.lakehouse.paths import CATALOG_PATH
+
+APP = "app/streamlit_app.py"
+PAGES = ["Genel bakış", "Tablolar", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi", "Sohbet"]
+
+
+@pytest.mark.parametrize("path", [".env", "../.env", "data/raw/../../.env", "C:/Windows/win.ini"])
+def test_source_preview_rejects_paths_outside_raw(path):
+    with pytest.raises(ValueError):
+        explorer.source_preview(path)
+
+
+@pytest.fixture(scope="module")
+def lakehouse():
+    if not CATALOG_PATH.exists():
+        pytest.skip("Published lakehouse required")
+    return explorer
+
+
+def test_inventory_covers_all_layers(lakehouse):
+    tables = lakehouse.list_tables()
+    assert set(tables.schema_name) >= {"bronze", "meta", "silver", "gold"}
+    assert tables.size_bytes.sum() > 0
+    _, count = lakehouse.table_page("meta", "build_log", page_size=1)
+    assert tables.set_index(["schema_name", "table_name"]).loc[("meta", "build_log"), "row_count"] == count
+
+
+def test_paging_filters_and_sorting(lakehouse):
+    first, count = lakehouse.table_page("gold", "housing_finance_monthly", page_size=2, sort_column="month")
+    second, _ = lakehouse.table_page("gold", "housing_finance_monthly", page=1, page_size=2, sort_column="month")
+    assert count == 66 and first.month.max() < second.month.min()
+    filtered, count = lakehouse.table_page("gold", "housing_finance_monthly",
+                                           filters={"month": {"min": "2025-01-01", "max": "2025-12-01"}})
+    assert count == 12 and filtered.month.dt.year.eq(2025).all()
+
+
+def test_user_input_cannot_change_the_query(lakehouse):
+    empty, count = lakehouse.table_page("silver", "series", filters={"series_id": "x' OR 1=1 --"})
+    assert count == 0 and empty.empty
+    for kwargs in [dict(schema="silver; DROP TABLE x", table="series"),
+                   dict(schema="silver", table="series", sort_column="bad; --"),
+                   dict(schema="silver", table="series", filters={"bad": 1})]:
+        with pytest.raises(ValueError):
+            lakehouse.table_page(**kwargs)
+
+
+def test_connection_is_read_only(lakehouse):
+    with lakehouse._connection() as con:
+        with pytest.raises(Exception, match="[Rr]ead.only"):
+            con.execute("CREATE TABLE lake.main.explorer_must_not_write (value INTEGER)")
+
+
+def test_every_filter_option_returns_series(lakehouse):
+    """Options come from the data itself, so each one must find something (the old codes found nothing)."""
+    facets = lakehouse.series_facets()
+    assert "TCMB EVDS" in facets["source"] and "AYLIK" in facets["frequency"]
+    for source in facets["source"]:
+        assert not lakehouse.search_series(source=source, limit=1).empty, source
+    for frequency in facets["frequency"]:
+        assert not lakehouse.search_series(frequency=frequency, limit=1).empty, frequency
+
+
+def test_search_matches_all_words_and_ignores_turkish_case(lakehouse):
+    assert "evds:TP.KTF12" in set(lakehouse.search_series("konut kredisi faiz", limit=1000).series_id)
+    lower = set(lakehouse.search_series("ipotekli", limit=1000).series_id)
+    upper = set(lakehouse.search_series("İpotekli", limit=1000).series_id)
+    assert lower and lower == upper
+
+
+def test_series_data_and_provenance(lakehouse):
+    details = lakehouse.series_details("evds:TP.KTF12")
+    assert set(details["dimensions"]) == {"bank_group", "breakdown", "province"}
+    native = lakehouse.series_data("evds:TP.KTF12", start="2025-01-01", end="2025-12-31")
+    monthly = lakehouse.series_data("evds:TP.KTF12", start="2025-01-01", end="2025-12-31", monthly=True)
+    assert len(native) > len(monthly) == 12 and not native.attrs["truncated"]
+    preview = lakehouse.source_preview(native.source_file.iloc[0])
+    assert preview["path"].startswith("data/raw/") and len(preview["text"]) <= explorer.PREVIEW_BYTES
+
+
+def test_gold_columns_are_described(lakehouse):
+    columns = lakehouse.table_columns("gold", "housing_finance_monthly")
+    assert columns.description.str.len().gt(0).all()
+    assert set(columns.column_name) == set(lakehouse.housing_data().columns)
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_page_renders_without_errors(lakehouse, page):
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(APP, default_timeout=180)
+    app.run()
+    app.sidebar.radio(key="page").set_value(page).run()
+    assert not app.exception
+    assert not app.error, [e.value for e in app.error]

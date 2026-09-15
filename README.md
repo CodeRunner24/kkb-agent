@@ -147,17 +147,17 @@ EVDS API anahtarı, MIA/Kloudeks API key’den ayrıdır.
    Cevap + tablo + grafik + kaynak
 ```
 
-Anlatırken: *BDDK ve TCMB EVDS kaynaklarından oluşturduğumuz lakehouse üzerinde agentic analytics gerçekleştiriyoruz.*
+Veri katmanları hazır: **Raw → Bronze → Silver → Gold**. DuckDB sorgu motorudur; DuckLake kataloğu `data/lakehouse/catalog/kkb.ducklake`, Parquet dosyaları `data/lakehouse/data/` altındadır.
 
-Önerilen tablolar:
+| Katman | İçerik |
+| --- | --- |
+| `bronze.*` | BDDK aylık, haftalık ve FinTürk hücreleri; EVDS serileri ve gözlemleri; kaynak belgeleri |
+| `meta.*` | Seri kataloğu, kalite bulguları ve oluşturma kayıtları |
+| `silver.*` | Temiz gözlemler, aylık hizalama, seri kataloğu ve kapsam kırılmaları |
+| `gold.housing_finance_monthly` | Konut kredisi, faiz, TÜFE, KFE ve konut satışlarından oluşan hazır senaryo |
+| `gold.housing_finance_monthly_columns` | Senaryo sütunlarının adı, birimi, formülü ve kaynağı |
 
-- `bddk_monthly`
-- `bddk_weekly`
-- `bddk_finturk`
-- `evds_interest_rates`
-- `evds_inflation`
-- `evds_housing_price`
-- `evds_exchange_rates`
+Sütun sözlüğü: [Lakehouse tabloları](docs/lakehouse/tables.md). Dönüşüm kararları: [Veri kuralları](docs/lakehouse/kurallar.md).
 
 ---
 
@@ -218,7 +218,31 @@ Sunumda örnek açık ağırlık modeller: Qwen, Mistral, gpt-oss, Kimi. Bizim k
 
 ## Uygulama
 
-Python ana dil. Özel gereksinim yoksa ek dil yok. Frontend serbest (Streamlit kullanılacak).
+Python ana dil. Veri gezgini Streamlit ile çalışır.
+
+### KKB Veri Gezgini
+
+Proje kökünde:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run app/streamlit_app.py
+```
+
+Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gerekir; görüntüleyici veriyi **salt okunur** açar (test edildi: çalışınca hiçbir katalog veya Parquet dosyası değişmez).
+
+| Ekran | Ne gösterir? |
+| --- | --- |
+| Genel bakış | Raw → Bronze → Silver → Gold yolculuğu, bütün tablolar ve boyutları |
+| Tablolar | Herhangi bir tabloyu sayfa sayfa gezme; metin/aralık filtresi, sıralama, sütun sözlüğü, CSV |
+| Seri keşfi | "konut kredisi faiz", "ipotekli ankara" gibi arama; banka grubu/il/tarih seçimi, grafik, veri |
+| Kaynak ve dönüşüm | Kaynakta yazan değer ↔ temiz değer, uygulanan kural, özgün kaynak dosya |
+| Konut analizi | Gold senaryo tablosu: Türkçe göstergeler, grafikler, hesap ve kaynak sözlüğü |
+| Sohbet | Demo sohbet arayüzü ve cevap düzeni (plan, sonuç, tablo, grafik, kaynaklar) |
+
+**Sohbet ekranı şimdilik yalnızca demo arayüzüdür.** Model veya agent çağrısı yapmaz; gerçek analiz cevabı üretmez. Lakehouse Tool ve agent bağlantısı sonraki aşamadır.
+
+### Hedef agent deneyimi
 
 ```
 KKB Financial Analytics Agent
@@ -280,7 +304,7 @@ Kullanıcı → Qwen → get_housing_loans() → DuckDB → sonuç → Qwen yoru
 5. DuckDB
 6. Tablo ve dataset açıklamaları
 
-**Milestone 1:** `finance.duckdb` + agent + resmi senaryo 01 (konut kredisi × faiz). Bu noktada OCR / causality / anomaly yok.
+**Milestone 1:** DuckLake (`data/lakehouse/catalog/kkb.ducklake` + `data/lakehouse/data/`) + agent + resmi senaryo 01 (konut kredisi × faiz). Veri katmanı ve Gold senaryo tablosu hazır; agent/tool entegrasyonu sıradaki iş. Bu noktada OCR / causality / anomaly yok.
 
 **Sonra:** arkadaş anomaly / change / veri kalitesi; sen Web Search + Web URL + OCR + planning + UI.
 
@@ -292,18 +316,29 @@ Kullanıcı → Qwen → get_housing_loans() → DuckDB → sonuç → Qwen yoru
 
 ```
 KKB/
+├── app/                          # veri gezgini + demo sohbet (Streamlit)
+│   ├── streamlit_app.py          # giriş: kenar menü ve sayfa yönlendirme
+│   ├── data.py                   # önbellekli veri erişimi (kkb_agent/explorer.py üzerinden)
+│   ├── ui.py                     # ortak görünüm: başlık, tablo, grafik, seri seçici
+│   └── views/                    # her ekran ayrı dosya: overview, tables, series, lineage, housing, chat
 ├── config/
-│   └── llm.json                  # Qwen ve MIA ayarları
-├── data/                         # indirilen ve işlenen veriler
+│   ├── llm.json                  # Qwen ve MIA ayarları
+│   └── rules/                    # onaylanmış veri dönüşüm kararları
+├── data/
+│   ├── raw/                      # indirilen özgün veriler
+│   └── lakehouse/                # DuckLake kataloğu ve Parquet dosyaları
 ├── docs/
-│   └── api-usage.md              # API kullanım rehberi
+│   ├── api-usage.md              # API kullanım rehberi
+│   ├── data-sources.md           # veri kaynakları ve kapsam
+│   └── lakehouse/                # tablo sözlüğü ve veri kuralları
 ├── kkb_agent/
 │   ├── agents/                   # agent akışları
 │   ├── data_collection/          # kaynaklardan veri alma
 │   ├── lakehouse/                # DuckLake: bağlantı, bronze/silver/gold (bkz. docs/lakehouse/tables.md)
+│   ├── explorer.py               # veri gezgininin salt okunur, sınırlı sorguları
 │   ├── __init__.py
 │   └── llm_client.py             # MIA istemcisi
-├── lakehouse/                    # DuckDB ve lakehouse çıktıları
+├── outputs/                      # raporlar ve görseller
 ├── proje_bilgileri_docs/
 │   ├── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
 │   └── kkb-financial-analytics-agent-overview.png
@@ -354,7 +389,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-Bugünün minimum omurgası: küçük gerçek BDDK/EVDS → DuckDB → Qwen tool call → Pandas → yorum + grafik + kaynak.
+**Mevcut durum:** veri temini, Bronze, profilleme, onaylı Silver dönüşümleri ve Gold senaryo tablosu tamamlandı. Veri gezgini bu katmanları görüntüler. Sıradaki entegrasyon: Lakehouse Tool → Qwen tool calling → gerçek analiz, yorum, grafik ve kaynak; yukarıdaki diğer araçlar sonraki iş paketleridir.
 
 ---
 
