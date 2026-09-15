@@ -34,7 +34,7 @@ def sample_run():
 
 def test_graph_links_sources_tools_and_answer_at_column_level():
     columns = {"gold.housing_finance_monthly": ["month", "cpi_index_2025_100", "housing_loans_million_try"]}
-    nodes, edges = dataflow.build(sample_run(), lambda name: columns.get(name, []))
+    nodes, edges = dataflow.build(sample_run(), lambda name: columns.get(name, []), show_errors=True)
     by_id = {n.id: n for n in nodes}
     assert {"T1", "R1", "R2", "R3", "gold.housing_finance_monthly", "web:www.borsaistanbul.com", "answer"} <= set(by_id)
     links = {(e.source, e.target, e.source_row) for e in edges}
@@ -48,6 +48,7 @@ def test_graph_links_sources_tools_and_answer_at_column_level():
 
 def test_dot_output_is_valid_shape():
     dot = dataflow.to_dot(*dataflow.build(sample_run()))
+    assert "question" in dot and "R3" not in dot   # failed calls hidden by default
     assert dot.startswith("digraph G {") and dot.rstrip().endswith("}")
     assert '"R1" -> "R2"' not in dot and '"R1":p' in dot   # column edges use ports
     assert all(ord(ch) < 128 for line in dot.splitlines() if "->" in line for ch in line.split("[")[0])

@@ -68,9 +68,13 @@ def _refs(arguments) -> list[tuple[str, str]]:
     return found
 
 
-def build(run, lake_columns=lambda name: []) -> tuple[list[Node], list[Edge]]:
+ANALYSIS_TOOLS = ("detect_anomalies", "detect_changes", "test_causality")
+
+
+def build(run, lake_columns=lambda name: [], show_errors: bool = False) -> tuple[list[Node], list[Edge]]:
     """lake_columns(name) -> column names of a lakehouse table, used for column-level SQL links."""
-    nodes: dict[str, Node] = {}
+    from app.labels import result_label
+    nodes: dict[str, Node] = {"question": Node("question", "Soru", "#4F9CF9", [], (run.question or "")[:90])}
     edges: list[Edge] = []
     known = {r.id: r for r in [*run.workspace.prior, *run.workspace.results]}
 
@@ -88,11 +92,17 @@ def build(run, lake_columns=lambda name: []) -> tuple[list[Node], list[Edge]]:
         prior = known.get(result_id)
         return source(result_id, f"{result_id} · önceki adım tablosu", _columns(prior) if prior else [], PRIOR_COLOR)
 
-    for result in run.workspace.results:
+    for step, result in enumerate(run.workspace.results, start=1):
+        if result.error and not show_errors:
+            continue
         arguments = result.arguments or {}
         color = ERROR_COLOR if result.error else GROUP_COLORS.get(result.group, SOURCE_COLOR)
-        note = result.error.splitlines()[0][:70] if result.error else f"{result.group} · {result.tool}"
-        nodes[result.id] = Node(result.id, f"{result.id} · {result.tool}", color, _columns(result), note)
+        note = result.error.splitlines()[0][:70] if result.error else result.group
+        rows = _columns(result)
+        if result.tool in ANALYSIS_TOOLS and result.output is not None:  # the finding matters, not its columns
+            rows = [line.strip("- ")[:70] for line in result.output.summary.splitlines()[:4]]
+        title = f"{step}. {result_label(result)[:42]} ({result.id})"
+        nodes[result.id] = Node(result.id, title, color, rows, note)
         sql = arguments.get("sql", "") if isinstance(arguments.get("sql"), str) else ""
 
         extra = result.output.extra if result.output is not None else {}
@@ -138,6 +148,9 @@ def build(run, lake_columns=lambda name: []) -> tuple[list[Node], list[Edge]]:
             node = source(f"web:{host}", host if host != "web" else "İnternet", [str(target)[:60]], GROUP_COLORS[result.group])
             edges.append(Edge(node, result.id, label="indirilen içerik" if result.tool == "read_url" else "arama"))
 
+    targets = {e.target for e in edges}
+    edges += [Edge("question", n, label="") for n in nodes if n not in targets and n != "question"
+              and not n.startswith(("gold.", "silver.", "bronze.", "meta.", "web:")) and n in known]
     cited = list(dict.fromkeys(re.findall(r"\[([RT]\d+)\]", run.answer or "")))
     answer_rows = [f"{c} kaynak gösterildi" for c in cited]
     if run.table_id and run.main_result_id:
@@ -157,13 +170,14 @@ def _port(row: str) -> str:
     return "p" + re.sub(r"[^A-Za-z0-9_]", "_", row)[:40] + str(sum(map(ord, row)) % 9973)
 
 
-def to_dot(nodes: list[Node], edges: list[Edge]) -> str:
+def to_dot(nodes: list[Node], edges: list[Edge], labels: dict | None = None) -> str:
+    labels = labels or {}
     lines = ['digraph G {', 'rankdir=LR; bgcolor="transparent"; nodesep=0.35; ranksep=0.9;',
              'node [shape=plain fontname="Segoe UI" fontsize=11];',
              'edge [color="#94A3B8" arrowsize=0.6 fontname="Segoe UI" fontsize=9 fontcolor="#64748B"];']
     for node in nodes:
         rows = node.rows[:MAX_ROWS]
-        cells = "".join(f'<tr><td align="left" port="{_port(r)}">{html.escape(r)}</td></tr>' for r in rows)
+        cells = "".join(f'<tr><td align="left" port="{_port(r)}">{html.escape(labels.get(r, r))}</td></tr>' for r in rows)
         if len(node.rows) > MAX_ROWS:
             cells += f'<tr><td align="left"><font color="#94A3B8">+{len(node.rows) - MAX_ROWS} sütun</font></td></tr>'
         note = f'<tr><td align="left"><font color="#64748B" point-size="9">{html.escape(node.note)}</font></td></tr>' \

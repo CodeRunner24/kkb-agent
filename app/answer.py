@@ -273,11 +273,13 @@ def _lake_columns(name: str) -> list[str]:
 
 
 def _dataflow(result) -> None:
-    nodes, edges = dataflow.build(result, _lake_columns)
-    if len(nodes) <= 1:
+    show_errors = st.toggle("Hatalı çağrıları da göster", key=f"flow_errors_{id(result)}")
+    nodes, edges = dataflow.build(result, _lake_columns, show_errors)
+    if len(nodes) <= 2:
         st.info("Bu cevapta tool çağrılmadı.")
         return
-    st.graphviz_chart(dataflow.to_dot(nodes, edges))  # natural size: stretching enlarges small graphs
+    labels = {column: label.split(" (")[0] for column, label in _column_labels().items()}
+    st.graphviz_chart(dataflow.to_dot(nodes, edges, labels))  # natural size: stretching enlarges small graphs
     st.caption("Soldan sağa: gri kaynak tablolar ve web, mor önceki adım tabloları, renkli kutular tool sonuçları "
                "(R#), yeşil cevap. Oklar sütun sütun nereden nereye gittiğini gösterir; kırmızı kutu hata veren çağrıdır.")
 
