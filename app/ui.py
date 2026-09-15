@@ -61,9 +61,9 @@ def size(num_bytes):
     return f"{value:,.1f} TB".replace(".", ",")
 
 
-def csv_download(frame, filename, label="CSV indir"):
+def csv_download(frame, filename, label="CSV indir", key=None):
     st.download_button(label, frame.to_csv(index=False).encode("utf-8-sig"), filename,
-                       mime="text/csv", icon=":material/download:")
+                       mime="text/csv", icon=":material/download:", key=key)
 
 
 def table(frame, height=None):

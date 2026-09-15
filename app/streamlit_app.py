@@ -13,15 +13,16 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from app import data, ui  # noqa: E402
-from app.views import chat, housing, lineage, overview, series, tables  # noqa: E402
+from app.views import chat, compare, housing, lineage, overview, series, tables  # noqa: E402
 
 PAGES = {
+    "Sohbet": chat.render,
+    "Karşılaştırma": compare.render,
     "Genel bakış": overview.render,
     "Tablolar": tables.render,
     "Seri keşfi": series.render,
     "Kaynak ve dönüşüm": lineage.render,
     "Konut analizi": housing.render,
-    "Sohbet": chat.render,
 }
 
 st.set_page_config(page_title="KKB · Veri Gezgini", page_icon="📊", layout="wide")

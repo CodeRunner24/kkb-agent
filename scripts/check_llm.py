@@ -130,7 +130,7 @@ def _split_reasoning(message) -> tuple[str, str]:
 def check_thinking(client, cfg: dict) -> dict:
     messages = [{"role": "user", "content": THINKING_PROMPT}]
     with ThreadPoolExecutor(WORKERS) as pool:
-        futures = {name: pool.submit(call_chat, client, cfg["chat_model"], messages, body, cfg["temperature"])
+        futures = {name: pool.submit(call_chat, client, cfg["chat_model"], messages, body, cfg["sampling"]["no_thinking"]["temperature"])
                    for name, body in THINKING_VARIANTS.items()}
     results = {name: future.result() for name, future in futures.items()}
     for result in results.values():
@@ -178,7 +178,7 @@ def check_tools(client, cfg: dict, thinking_on: dict, repeats: int) -> dict:
     with ThreadPoolExecutor(WORKERS) as pool:
         futures = [pool.submit(call_chat, client, cfg["chat_model"],
                                [{"role": "system", "content": SYSTEM}] + TOOL_SCENARIOS[scenario][0],
-                               modes[mode], cfg["temperature"], tools=TOOLS)
+                               modes[mode], cfg["sampling"]["no_thinking"]["temperature"], tools=TOOLS)
                    for mode, scenario, _ in jobs]
     results = {}
     for (mode, scenario, _), future in zip(jobs, futures):
@@ -244,7 +244,7 @@ def main() -> None:
     report = {
         "checked_at": datetime.now().isoformat(timespec="seconds"),
         "chat_model": cfg["chat_model"],
-        "temperature": cfg["temperature"],
+        "temperature": cfg["sampling"]["no_thinking"]["temperature"],
         "thinking": thinking,
         "tools": check_tools(client, cfg, low_effort_body(thinking), args.repeats),
         "embeddings": check_embeddings(client, cfg),

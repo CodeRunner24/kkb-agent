@@ -1,0 +1,187 @@
+"""Engine, tools and trust layer without calling Qwen: statistics on synthetic data, parsers,
+security limits, and the full engine loop with a scripted model."""
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from kkb_agent.agents import engine, verifier
+from kkb_agent.evaluation import fact_found
+from kkb_agent.lakehouse.paths import CATALOG_PATH
+from kkb_agent.llm_client import Reply, ToolCall
+from kkb_agent.tools import TOOLS, ToolOutput, Workspace
+from kkb_agent.tools.base import ColumnRef, Result
+from kkb_agent.tools.web import check_public_url, detect_kind, parse_number, read_html, tidy_table
+from kkb_agent.tools.base import ToolError
+
+lakehouse = pytest.mark.skipif(not CATALOG_PATH.exists(), reason="Published lakehouse required")
+
+
+def workspace_with(table: pd.DataFrame, summary: str = "test") -> Workspace:
+    workspace = Workspace()
+    workspace.results.append(Result("R1", "run_sql", "Lakehouse Tool", {}, 0.0, ToolOutput(summary, table)))
+    return workspace
+
+
+def monthly(values) -> pd.DataFrame:
+    return pd.DataFrame({"month": pd.date_range("2021-01-01", periods=len(values), freq="MS"), "x": values})
+
+
+# --- trust layer ----------------------------------------------------------------------------------
+
+def test_numbers_are_read_in_turkish_format_and_noise_is_skipped():
+    text = ("1. Kredi 678.970 milyon TL [R1], faiz %37,29 [R2]; 2025-12 döneminde 3 kırılma. "
+            "Endeks (2025=100) 2024 yılında 1.234,5 oldu; oran 0.046.")
+    found = [(written, value) for written, value, _, _ in verifier.extract_numbers(text)]
+    assert found == [("678.970", 678970.0), ("37,29", 37.29), ("1.234,5", 1234.5), ("0.046", 0.046)]
+
+
+def test_numbers_match_tool_output_with_rounding_units_and_sign():
+    workspace = workspace_with(monthly([678970.0, -6.1234, 0.04615]))
+    checks = verifier.check_numbers("Kredi 679 milyar TL [R1], reel değişim %6,1 düştü, oran %4,6; uydurma 123,4", workspace)
+    assert [(c.text, c.verified) for c in checks] == [("679", True), ("6,1", True), ("4,6", True), ("123,4", False)]
+    assert checks[0].result_id == "R1" and checks[0].cited_match
+    assert "⚠️123,4" in verifier.mark_unverified("uydurma 123,4", checks)
+
+
+def test_golden_fact_matching_accepts_scaled_values():
+    assert fact_found("Toplam 940,2 milyar TL", {"value": 940183, "tolerance_pct": 0.5})
+    assert not fact_found("Toplam 900 milyar TL", {"value": 940183, "tolerance_pct": 0.5})
+
+
+# --- tool plumbing --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("value", [{"result_id": "R2", "column": "a.b"}, '{"result_id": "R2", "column": "a.b"}', "R2.a.b"])
+def test_column_reference_accepts_the_forms_qwen_sends(value):
+    assert ColumnRef.model_validate(value) == ColumnRef(result_id="R2", column="a.b")
+
+
+def test_workspace_turns_bad_arguments_and_missing_results_into_messages():
+    workspace = Workspace()
+    bad = workspace.run(TOOLS["detect_changes"], {"series": {"result_id": "X", "column": "x"}})
+    missing = workspace.run(TOOLS["detect_changes"], {"series": {"result_id": "R9", "column": "x"}})
+    assert bad.error.startswith("Argümanlar hatalı") and "R9 diye bir sonuç yok" in missing.error
+    assert [r.id for r in workspace.results] == ["R1", "R2"]
+
+
+# --- analysis tools on synthetic data --------------------------------------------------------------
+
+def test_change_detection_finds_a_level_shift():
+    rng = np.random.default_rng(0)
+    workspace = workspace_with(monthly(np.r_[rng.normal(10, 0.3, 30), rng.normal(20, 0.3, 30)]))
+    result = workspace.run(TOOLS["detect_changes"], {"series": {"result_id": "R1", "column": "x"}})
+    assert result.error is None
+    assert result.output.extra["breakpoints"] == ["2023-07-01 00:00:00"]
+
+
+def test_anomaly_detection_finds_an_injected_spike():
+    rng = np.random.default_rng(1)
+    values = 100 + np.arange(60) + 3 * np.sin(np.arange(60) * np.pi / 6) + rng.normal(0, 0.5, 60)
+    values[40] += 25
+    workspace = workspace_with(monthly(values))
+    result = workspace.run(TOOLS["detect_anomalies"], {"series": {"result_id": "R1", "column": "x"}})
+    flagged = result.output.table[result.output.table.is_anomaly]
+    assert list(flagged.date.dt.strftime("%Y-%m")) == ["2024-05"]
+
+
+def test_causality_detects_a_lagged_driver_but_not_the_reverse():
+    rng = np.random.default_rng(2)
+    cause = rng.normal(0, 1, 80)
+    effect = np.r_[0, 0, 0.9 * cause[:-2]] + rng.normal(0, 0.3, 80)
+    table = pd.DataFrame({"month": pd.date_range("2019-01-01", periods=80, freq="MS"), "c": cause, "e": effect})
+    workspace = workspace_with(table)
+    result = workspace.run(TOOLS["test_causality"], {"cause": "R1.c", "effect": "R1.e", "max_lag": 4})
+    forward, reverse = result.output.table.p_value
+    assert forward < 0.01 and reverse > 0.05
+    assert "neden olduğu anlamına gelmez" in result.output.summary
+
+
+# --- web tools ------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("text, expected", [("1.234,56", 1234.56), ("%3,4", 3.4), ("(12)", -12.0), ("12.345", 12345.0),
+                                            ("3.25", 3.25), ("abc", "abc")])
+def test_turkish_numbers_in_documents(text, expected):
+    assert parse_number(text) == expected
+
+
+@pytest.mark.parametrize("url", ["http://127.0.0.1/admin", "http://localhost:8501", "http://10.0.0.5/x",
+                                 "http://169.254.169.254/latest/meta-data", "file:///C:/Windows/win.ini"])
+def test_url_reader_refuses_local_and_private_addresses(url):
+    with pytest.raises(ToolError):
+        check_public_url(url)
+
+
+def test_documents_are_detected_and_html_tables_parsed():
+    assert detect_kind(b"%PDF-1.7", "application/octet-stream", "https://x.org/a") == "pdf"
+    assert detect_kind(b"PK\x03\x04", "", "https://x.org/data.xlsx") == "excel"
+    text, tables = read_html("<html><script>ignore()</script><p>Altın işlemleri</p><table><tr><th>Tarih</th>"
+                             "<th>Hacim</th></tr><tr><td>02.01.2026</td><td>1.234,5</td></tr>"
+                             "<tr><td>05.01.2026</td><td>987,25</td></tr></table></html>".encode())
+    table = tidy_table(tables[0])
+    assert "ignore" not in text and "Altın işlemleri" in text
+    assert table.Hacim.tolist() == [1234.5, 987.25] and str(table.Tarih.dtype).startswith("datetime")
+
+
+# --- lakehouse tools ------------------------------------------------------------------------------
+
+@lakehouse
+@pytest.mark.parametrize("sql", ["SELECT * FROM read_text('.env')", "DELETE FROM gold.housing_finance_monthly",
+                                 "SELECT 1; SELECT 2", "COPY (SELECT 1) TO 'leak.csv'"])
+def test_sql_tool_cannot_read_files_or_write(sql):
+    result = Workspace().run(TOOLS["run_sql"], {"sql": sql, "purpose": "güvenlik testi"})
+    assert result.error
+
+
+@lakehouse
+def test_get_series_keeps_quarterly_series_at_source_frequency_and_asks_for_province():
+    workspace = Workspace()
+    missing_province = workspace.run(TOOLS["get_series"], {"series_ids": ["bddk_finturk:t03:KonutKredisi"]})
+    assert "province seçilmeli" in missing_province.error
+    ankara = workspace.run(TOOLS["get_series"], {"series_ids": ["bddk_finturk:t03:KonutKredisi"], "province": "Ankara",
+                                                "start": "2026-01"})
+    assert list(ankara.output.table.columns) == ["period_date", "bddk_finturk:t03:KonutKredisi"]
+    assert ankara.output.table.iloc[-1, 1] == pytest.approx(108927.596)
+
+
+# --- engine with a scripted model -----------------------------------------------------------------
+
+def scripted_chat(replies):
+    queue = list(replies)
+
+    def chat(messages, **options):
+        reply = queue.pop(0)
+        return reply(messages) if callable(reply) else reply
+    return chat
+
+
+def reply(content="", calls=()):
+    return Reply(content=content, reasoning="", seconds=0.1, prompt_tokens=10, completion_tokens=5,
+                 tool_calls=[ToolCall(f"c{i}", name, json.dumps(args)) for i, (name, args) in enumerate(calls)])
+
+
+@lakehouse
+def test_iteration_3_plans_runs_tools_verifies_and_revises(monkeypatch):
+    sql = {"sql": "SELECT month, housing_loans_million_try FROM gold.housing_finance_monthly WHERE month = '2025-12-01'",
+           "purpose": "Aralık 2025 konut kredisi"}
+    plan = reply(json.dumps({"understanding": "Aralık 2025 konut kredisi", "steps": [{"tool": "run_sql", "goal": "değer"}]}))
+    review = reply(json.dumps({"claims": [{"claim": "Kredi 678.970 milyon TL", "supported": True, "evidence": "R1"}]}))
+    monkeypatch.setattr(engine, "CHAT", scripted_chat([
+        plan, reply(calls=[("run_sql", sql)]), reply("**Kısa cevap** Kredi 678.970 milyon TL [R1], büyüme %99,9."),
+        review, reply("**Kısa cevap** Kredi 678.970 milyon TL [R1]."),
+    ]))
+    result = engine.run("Aralık 2025 konut kredisi ne kadar?", iteration=3)
+    assert result.error is None and result.plan.steps[0].tool == "run_sql"
+    assert result.tools_used == ["run_sql"] and result.draft_answer.endswith("%99,9.")
+    assert [(c.text, c.verified) for c in result.number_checks] == [("678.970", True)]
+    assert [e.kind for e in result.events] == ["plan", "tool", "answer", "review", "revision"]
+    assert result.llm_calls == 5
+
+
+def test_iteration_1_reports_unknown_tools_and_stops_on_model_errors(monkeypatch):
+    def broken(messages):
+        raise RuntimeError("bağlantı koptu")
+    monkeypatch.setattr(engine, "CHAT", scripted_chat([reply(calls=[("hayali_tool", {})]), broken]))
+    result = engine.run("soru", iteration=1)
+    assert "bağlantı koptu" in result.error
+    assert [e.kind for e in result.events] == ["error", "error"]

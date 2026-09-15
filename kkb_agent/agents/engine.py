@@ -1,0 +1,146 @@
+"""The Agentic Analytics Engine: one question in, a sourced and checked answer out.
+
+Four iterations share the same steps and differ only in which steps run, so they can be compared
+on the same questions (app "Karşılaştırma" screen, scripts/50_evaluate.py):
+
+  1  tool loop: Qwen calls tools until it can answer
+  2  + planner: a JSON plan first, then the loop follows it
+  3  + verifier: numbers checked by code, claims reviewed by Qwen, one revision if needed
+  4  = 3 with thinking always on for planning and review
+
+The `thinking` switch (UI) applies to the tool loop and the revision; iteration 4 also turns it on
+for the planner and reviewer. Numbers are checked in every iteration so the comparison is fair,
+but only iterations 3–4 act on the result.
+"""
+import json
+import time
+from typing import Callable
+
+from kkb_agent import llm_client
+from kkb_agent.agents import prompts, verifier
+from kkb_agent.agents.schemas import Event, Iteration, Plan, Review, RunResult, parse_model_json
+from kkb_agent.tools import TOOLS, schemas
+
+ITERATIONS = {
+    1: Iteration(1, "İter 1 · Tek döngü", "Qwen tool çağırır ve cevaplar.", plan=False, verify=False, meta_thinking=False),
+    2: Iteration(2, "İter 2 · Plan + döngü", "Önce JSON plan, sonra tool döngüsü.", plan=True, verify=False,
+                 meta_thinking=False),
+    3: Iteration(3, "İter 3 · Plan + doğrulama", "Sayılar kodla, iddialar Qwen ile kontrol edilir; gerekirse düzeltilir.",
+                 plan=True, verify=True, meta_thinking=False),
+    4: Iteration(4, "İter 4 · Doğrulama + thinking", "İter 3; planlama ve kontrolde thinking her zaman açık.",
+                 plan=True, verify=True, meta_thinking=True),
+}
+MAX_TOOL_ROUNDS = 10
+CHAT = llm_client.chat  # replaced in tests
+
+
+def run(question: str, iteration: int = 1, thinking: bool = False,
+        on_event: Callable[[Event], None] | None = None) -> RunResult:
+    state = RunResult(question=question, iteration=ITERATIONS[iteration], thinking=thinking)
+    start = time.perf_counter()
+
+    def emit(kind: str, title: str, detail: str = "") -> None:
+        event = Event(kind, title, detail, round(time.perf_counter() - start, 1))
+        state.events.append(event)
+        if on_event:
+            on_event(event)
+
+    meta_thinking = thinking or state.iteration.meta_thinking
+    try:
+        if state.iteration.plan:
+            state.plan = make_plan(state, meta_thinking, emit)
+        state.answer = tool_loop(state, thinking, emit)
+        state.number_checks = verifier.check_numbers(state.answer, state.workspace)
+        if state.iteration.verify:
+            review_and_revise(state, thinking, meta_thinking, emit)
+    except Exception as error:  # the UI shows the error with the steps that did run
+        state.error = f"{type(error).__name__}: {str(error)[:500]}"
+        emit("error", "Çalışma durdu", state.error)
+    state.seconds = round(time.perf_counter() - start, 1)
+    return state
+
+
+def _chat(state: RunResult, messages: list[dict], **options):
+    reply = CHAT(messages, **options)
+    state.track(reply)
+    return reply
+
+
+def make_plan(state: RunResult, thinking: bool, emit) -> Plan | None:
+    messages = [{"role": "system", "content": prompts.PLANNER.format(tools=prompts.tool_catalog(),
+                                                                      gold=prompts.gold_schema())},
+                {"role": "user", "content": state.question}]
+    for attempt in range(2):
+        reply = _chat(state, messages, thinking=thinking)
+        try:
+            plan = parse_model_json(reply.content, Plan)
+        except ValueError as error:
+            messages += [{"role": "assistant", "content": reply.content},
+                         {"role": "user", "content": f"{error}. Return only the JSON object."}]
+            continue
+        emit("plan", "Analiz planı", "\n".join(f"{i}. {s.tool}: {s.goal}" for i, s in enumerate(plan.steps, 1)))
+        return plan
+    emit("error", "Plan çıkarılamadı; plansız devam ediliyor")
+    return None
+
+
+def tool_loop(state: RunResult, thinking: bool, emit) -> str:
+    messages = [{"role": "system", "content": prompts.system_prompt()}]
+    if state.plan:
+        messages.append({"role": "system", "content": "Follow this plan, adapting it if a step fails:\n"
+                                                      + state.plan.model_dump_json(indent=1)})
+    messages.append({"role": "user", "content": state.question})
+
+    for _ in range(MAX_TOOL_ROUNDS):
+        reply = _chat(state, messages, tools=schemas(), thinking=thinking)
+        if not reply.tool_calls:
+            emit("answer", "Cevap yazıldı", f"{reply.seconds} sn")
+            return reply.content
+        messages.append(reply.as_message())
+        for call in reply.tool_calls:
+            tool = TOOLS.get(call.name)
+            if tool is None:
+                content = f"HATA: '{call.name}' diye bir tool yok. Mevcut: {', '.join(TOOLS)}"
+                emit("error", f"Bilinmeyen tool: {call.name}")
+            else:
+                result = state.workspace.run(tool, call.arguments)
+                content = result.model_text()
+                outcome = f"HATA: {result.error}" if result.error else result.output.summary.splitlines()[0]
+                emit("tool", f"{result.id} · {tool.group} · {tool.name}",
+                     f"{outcome}\n{json.dumps(result.arguments, ensure_ascii=False)[:400]}")
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": content})
+
+    messages.append({"role": "user", "content": "Tool call limit reached. Write the final answer with the results you have."})
+    reply = _chat(state, messages, thinking=thinking)
+    emit("answer", "Adım sınırında cevap yazıldı")
+    return reply.content
+
+
+def review_and_revise(state: RunResult, thinking: bool, meta_thinking: bool, emit) -> None:
+    evidence = verifier.evidence_text(state.workspace)
+    reply = _chat(state, [{"role": "user", "content": prompts.REVIEWER.format(
+        question=state.question, evidence=evidence, answer=state.answer)}], thinking=meta_thinking)
+    try:
+        state.review = parse_model_json(reply.content, Review)
+    except ValueError:
+        state.review = None
+        emit("error", "İddia kontrolü okunamadı; yalnızca sayı kontrolü uygulanıyor")
+
+    problems = []
+    if unverified := verifier.unverified_summary(state.number_checks):
+        problems.append(f"- These numbers do not appear in any tool result: {unverified}")
+    for claim in state.review.unsupported if state.review else []:
+        problems.append(f"- Unsupported claim: {claim.claim} ({claim.problem})")
+    checked = len(state.review.claims) if state.review else 0
+    emit("review", "Doğrulama", f"{len(state.number_checks)} sayı, {checked} iddia kontrol edildi; "
+                                f"{len(problems)} sorun")
+    if not problems:
+        return
+
+    state.draft_answer = state.answer
+    reply = _chat(state, [{"role": "user", "content": prompts.REVISER.format(
+        problems="\n".join(problems), evidence=evidence, answer=state.answer)}], thinking=thinking)
+    state.answer = reply.content
+    state.number_checks = verifier.check_numbers(state.answer, state.workspace)
+    left = verifier.unverified_summary(state.number_checks)
+    emit("revision", "Cevap düzeltildi", f"kalan doğrulanmamış sayı: {left or 'yok'}")

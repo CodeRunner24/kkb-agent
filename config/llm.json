@@ -4,10 +4,9 @@
   "chat_model": "kkbhackathon2026/Qwen3.8-27B",
   "embedding_model": "kkbhackathon2026/Qwen3-Embedding-8B",
   "ocr_model": "kkbhackathon2026/Unlimited-OCR",
-  "temperature": 0.2,
-  "extra_body": {
-    "chat_template_kwargs": {
-      "enable_thinking": false
-    }
+  "timeout_seconds": 180,
+  "sampling": {
+    "no_thinking": {"temperature": 0.2, "top_p": 0.8, "top_k": 20},
+    "thinking": {"temperature": 0.6, "top_p": 0.95, "top_k": 20}
   }
 }

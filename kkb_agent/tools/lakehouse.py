@@ -1,0 +1,218 @@
+"""Lakehouse Tool: find series, fetch them, and run read-only SQL on the DuckLake tables.
+
+All numbers the agent reports come from here or from the analysis tools, never from the model.
+SQL runs in a sandbox: lakehouse opened read-only, file system and network disabled for the
+session (DuckDB enable_external_access=false with only data/lakehouse allowed), SELECT only,
+bounded rows and time.
+"""
+import json
+import re
+import threading
+
+import pandas as pd
+from pydantic import BaseModel, Field
+
+from kkb_agent.lakehouse.connection import connect
+from kkb_agent.lakehouse.paths import LAKEHOUSE_DIR
+from kkb_agent.tools.base import Source, Tool, ToolError, ToolOutput
+
+GROUP = "Lakehouse Tool"
+SQL_ROW_LIMIT = 500
+SQL_TIMEOUT_SECONDS = 30
+PERIOD = r"^\d{4}-\d{2}(-\d{2})?$"
+PREFERRED_DIMENSION_VALUES = ("Sektör", "SEKTÖR", "Toplam", "TOPLAM", "Türkiye", "TÜRKİYE")
+DIMENSIONS = ("bank_group", "breakdown", "province")
+COARSE_FREQUENCIES = ("ÜÇ AYLIK", "YILLIK")
+
+
+def sandboxed_connection():
+    con = connect(read_only=True)
+    con.execute(f"SET allowed_directories=['{LAKEHOUSE_DIR.resolve().as_posix()}']")
+    con.execute("SET enable_external_access=false")
+    con.execute("SET lock_configuration=true")
+    return con
+
+
+# --- search_catalog -------------------------------------------------------------------------------
+
+class SearchCatalogArgs(BaseModel):
+    query: str = Field(min_length=2, description="Aranan gösterge, Türkçe doğal dil (örn. 'konut kredisi faiz oranı')")
+    frequency: str | None = Field(None, description="İsteğe bağlı: AYLIK, HAFTALIK, GÜNLÜK, ÜÇ AYLIK, YILLIK")
+    start: str | None = Field(None, pattern=PERIOD, description="Bu tarihten sonra verisi olanlar (YYYY-MM)")
+    end: str | None = Field(None, pattern=PERIOD, description="Bu tarihten önce verisi olanlar (YYYY-MM)")
+    limit: int = Field(10, ge=1, le=20)
+
+
+def search_catalog(args: SearchCatalogArgs, workspace) -> ToolOutput:
+    columns = ["doc_id", "kind", "name", "unit", "frequency", "source", "first_period", "last_period", "dimensions"]
+    try:
+        from kkb_agent.retrieval.search import search
+        hits = search(args.query, limit=args.limit, frequency=args.frequency,
+                      start=_month(args.start), end=_month(args.end))
+        method = "anlamsal arama (Qwen3-Embedding)"
+    except FileNotFoundError:  # index not built yet: fall back to word search
+        from kkb_agent import explorer
+        found = explorer.search_series(args.query, frequency=args.frequency, limit=args.limit)
+        hits = found.rename(columns={"series_id": "doc_id", "name_tr": "name"}).assign(kind="series", score=None)
+        method = "kelime araması (anlamsal dizin kurulmamış)"
+    if hits.empty:
+        return ToolOutput(summary=f"'{args.query}' için katalogda sonuç yok. Daha genel bir ifade dene.")
+    table = hits[columns + ["score"]].copy()
+    for column in ("first_period", "last_period"):
+        table[column] = pd.to_datetime(table[column]).dt.strftime("%Y-%m")
+    summary = (f"Katalog araması ({method}): '{args.query}' için {len(table)} aday. "
+               "kind=gold_column olanlar hazır senaryo tablosunun sütunlarıdır; run_sql ile "
+               "gold.housing_finance_monthly üzerinden al. kind=series olanları get_series ile getir; "
+               "dimensions boş değilse kırılım seç.")
+    return ToolOutput(summary=summary, table=table,
+                      sources=[Source("Seri kataloğu", "silver.series + gold.housing_finance_monthly_columns")])
+
+
+# --- get_series -----------------------------------------------------------------------------------
+
+class GetSeriesArgs(BaseModel):
+    series_ids: list[str] = Field(min_length=1, max_length=6, description="Katalogdaki seri kimlikleri (doc_id)")
+    start: str | None = Field(None, pattern=PERIOD, description="Başlangıç (YYYY-MM)")
+    end: str | None = Field(None, pattern=PERIOD, description="Bitiş (YYYY-MM)")
+    monthly: bool = Field(True, description="true: aylık hizalanmış (stok=ay sonu, akım=toplam, oran=ortalama); "
+                                            "false: kaynak frekansı")
+    bank_group: str | None = Field(None, description="BDDK serileri için banka grubu; boşsa Sektör")
+    breakdown: str | None = Field(None, description="TP / YP / Toplam; boşsa Toplam")
+    province: str | None = Field(None, description="İl; yalnız il kırılımı olan serilerde")
+
+
+def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
+    ids = list(dict.fromkeys(args.series_ids))
+    with connect(read_only=True) as con:
+        catalog = con.execute("SELECT * FROM silver.series WHERE series_id IN (SELECT unnest(?))", [ids]).df()
+        missing = sorted(set(ids) - set(catalog.series_id))
+        if missing:
+            hint = " gold sütunları için run_sql kullan." if any(m.startswith("gold.") for m in missing) else ""
+            raise ToolError(f"Katalogda olmayan seri: {', '.join(missing)}. Önce search_catalog ile ara.{hint}")
+        if not args.monthly and catalog.frequency.nunique() > 1:
+            raise ToolError("Farklı frekanstaki seriler kaynak frekansında birleştirilemez; monthly=true kullan.")
+
+        # Quarterly and annual series are never split into months, so they stay at source frequency.
+        coarse = set(catalog.series_id[catalog.frequency.isin(COARSE_FREQUENCIES)])
+        monthly = args.monthly and len(coarse) < len(ids)
+        date_column = "month" if monthly and not coarse else "period_date"
+        frames, notes, sources = [], [], []
+        for info in catalog.set_index("series_id").loc[ids].reset_index().itertuples():
+            chosen = _choose_dimensions(info, args)
+            use_monthly = monthly and info.series_id not in coarse
+            table = "silver.observations_monthly" if use_monthly else "silver.observations"
+            source_date = "month" if use_monthly else "period_date"
+            where = ["series_id = ?"] + [f"{d} IS NOT DISTINCT FROM ?" for d in DIMENSIONS]
+            params = [info.series_id] + [chosen[d] for d in DIMENSIONS]
+            if args.start:
+                where.append(f"{source_date} >= CAST(? AS DATE)")
+                params.append(_month(args.start))
+            if args.end:
+                where.append(f"{source_date} <= CAST(? AS DATE)")
+                params.append(_month(args.end, end=True))
+            frame = con.execute(f"SELECT {source_date} AS {date_column}, value, obs_status FROM {table} "
+                                f"WHERE {' AND '.join(where)} ORDER BY {source_date}", params).df()
+            if frame.empty:
+                raise ToolError(f"{info.series_id} için bu dönemde/kırılımda gözlem yok.")
+            frames.append(frame.set_index(date_column).value.rename(info.series_id))
+            dims = ", ".join(f"{k}={v}" for k, v in chosen.items() if v)
+            flags = []
+            if (frame.obs_status == "B").any():
+                flags.append("tanım kırılması olan gözlemler var (obs_status=B)")
+            if info.value_basis and info.value_basis != "kaynak_degeri":
+                flags.append(f"değer tabanı: {info.value_basis}")
+            notes.append(f"- {info.series_id}: {info.name_tr} | birim: {info.unit or '-'} | tür: {info.value_type} | "
+                         f"kaynak sıklığı: {info.frequency}{' | ' + dims if dims else ''} | {len(frame)} gözlem "
+                         f"({frame[date_column].min():%Y-%m} – {frame[date_column].max():%Y-%m})"
+                         + (f" | UYARI: {'; '.join(flags)}" if flags else ""))
+            sources.append(Source(f"{info.source} · {info.series_id}", f"{info.name_tr} ({info.unit or '-'}); {table}"
+                                  + (f"; {dims}" if dims else ""), info.metadata_url))
+
+    wide = pd.concat(frames, axis=1).sort_index().reset_index()
+    wide[date_column] = pd.to_datetime(wide[date_column])
+    shape = "aylık" if date_column == "month" else "kaynak frekansı" + (
+        " (çeyreklik/yıllık seriler aylara bölünmez; tarih dönemin ilk günüdür)" if coarse else "")
+    summary = f"{len(ids)} seri, {len(wide)} satır ({shape}). Sütun adları seri kimlikleridir.\n" + "\n".join(notes)
+    return ToolOutput(summary=summary, table=wide, sources=sources, chart={"x": date_column, "y": ids})
+
+
+def _choose_dimensions(info, args: GetSeriesArgs) -> dict:
+    available = json.loads(info.dimensions or "{}")
+    chosen = {}
+    for dimension in DIMENSIONS:
+        values = [v for v in available.get(dimension) or [] if v]
+        requested = getattr(args, dimension)
+        if not values:
+            chosen[dimension] = None
+        elif requested:
+            match = next((v for v in values if v.casefold() == requested.casefold()), None)
+            if match is None:
+                raise ToolError(f"{info.series_id} için {dimension}='{requested}' yok. Seçenekler: {', '.join(values)}")
+            chosen[dimension] = match
+        elif len(values) == 1:
+            chosen[dimension] = values[0]
+        else:
+            preferred = next((v for v in PREFERRED_DIMENSION_VALUES if v in values), None)
+            if preferred is None:
+                raise ToolError(f"{info.series_id} için {dimension} seçilmeli. Seçenekler: {', '.join(values[:90])}")
+            chosen[dimension] = preferred
+    return chosen
+
+
+# --- run_sql --------------------------------------------------------------------------------------
+
+class RunSqlArgs(BaseModel):
+    sql: str = Field(min_length=10, description="Tek bir DuckDB SELECT sorgusu")
+    purpose: str = Field(description="Bu sorgunun neyi hesapladığı, tek cümle (kaynak gösteriminde kullanılır)")
+
+
+def run_sql(args: RunSqlArgs, workspace) -> ToolOutput:
+    con = sandboxed_connection()
+    try:
+        statements = con.extract_statements(args.sql)
+        if len(statements) != 1 or statements[0].type.name != "SELECT":
+            raise ToolError("Yalnızca tek bir SELECT (veya WITH … SELECT) sorgusu çalıştırılabilir.")
+        timer = threading.Timer(SQL_TIMEOUT_SECONDS, con.interrupt)
+        timer.start()
+        try:
+            sql = args.sql.strip().rstrip(";")
+            frame = con.execute(f"SELECT * FROM ({sql}) LIMIT {SQL_ROW_LIMIT + 1}").df()
+        except Exception as error:
+            raise ToolError(f"SQL hatası: {str(error).splitlines()[0][:400]}") from None
+        finally:
+            timer.cancel()
+    finally:
+        con.close()
+    truncated = len(frame) > SQL_ROW_LIMIT
+    frame = frame.head(SQL_ROW_LIMIT)
+    tables = sorted(set(re.findall(r"\b(?:gold|silver|bronze|meta)\.\w+", args.sql)))
+    summary = (f"SQL sonucu ({args.purpose}): {len(frame)} satır, sütunlar: {', '.join(map(str, frame.columns))}."
+               + (f" İlk {SQL_ROW_LIMIT} satır gösteriliyor." if truncated else ""))
+    date_like = next((c for c in frame.columns if pd.api.types.is_datetime64_any_dtype(frame[c])), None)
+    numeric = [c for c in frame.columns if pd.api.types.is_numeric_dtype(frame[c]) and c != date_like]
+    chart = {"x": date_like, "y": numeric[:6]} if date_like and numeric else None
+    return ToolOutput(summary=summary, table=frame, chart=chart,
+                      sources=[Source("DuckDB SQL · " + (", ".join(tables) or "lakehouse"), args.sql)])
+
+
+def _month(value: str | None, end: bool = False) -> str | None:
+    """'2025-12' -> '2025-12-01' (start) or '2025-12-31' (end)."""
+    if value is None:
+        return None
+    if len(value) == 7:
+        stamp = pd.Timestamp(value + "-01")
+        return (stamp + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d") if end else stamp.strftime("%Y-%m-%d")
+    return value
+
+
+TOOLS = [
+    Tool("search_catalog", GROUP,
+         "Lakehouse kataloğunda gösterge/seri arar (BDDK, TCMB EVDS ve hazır senaryo tablosu sütunları). "
+         "Seri kimliğini bilmiyorsan her zaman önce bunu çağır.", SearchCatalogArgs, search_catalog),
+    Tool("get_series", GROUP,
+         "Seri kimlikleriyle zaman serisi verisini getirir; birden fazla seri tarihe göre yan yana hizalanır.",
+         GetSeriesArgs, get_series),
+    Tool("run_sql", GROUP,
+         "Lakehouse üzerinde salt okunur DuckDB SELECT sorgusu çalıştırır. Her hesaplama (yüzde değişim, reel değer, "
+         "oran, korelasyon, ortalama) burada yapılır; kafadan hesap yapma.", RunSqlArgs, run_sql),
+]

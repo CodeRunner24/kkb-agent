@@ -1,7 +1,17 @@
+"""Qwen (chat) and Qwen3-Embedding via the Kloudeks OpenAI-compatible endpoint.
+
+Measured on this endpoint (scripts/check_llm.py): thinking is switched only through
+chat_template_kwargs; embeddings are always 4096-dimensional and `dimensions` is rejected.
+"""
+import base64
 import json
 import os
+import time
+from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -9,10 +19,39 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "llm.json"
 
 
+@dataclass
+class ToolCall:
+    id: str
+    name: str
+    arguments: str  # raw JSON text as returned by the model
+
+
+@dataclass
+class Reply:
+    content: str
+    reasoning: str
+    tool_calls: list[ToolCall]
+    seconds: float
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    finish_reason: str = ""
+    extra: dict = field(default_factory=dict)
+
+    def as_message(self) -> dict:
+        """The assistant turn to append to the conversation."""
+        message = {"role": "assistant", "content": self.content or None}
+        if self.tool_calls:
+            message["tool_calls"] = [{"id": c.id, "type": "function",
+                                      "function": {"name": c.name, "arguments": c.arguments}}
+                                     for c in self.tool_calls]
+        return message
+
+
 def load_llm_config() -> dict:
     return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=1)
 def get_client() -> OpenAI:
     load_dotenv(ROOT / ".env")
     cfg = load_llm_config()
@@ -22,16 +61,71 @@ def get_client() -> OpenAI:
         raise RuntimeError("MIA_API_KEY .env içinde yok.")
     if not base_url:
         raise RuntimeError("MIA_BASE_URL .env içinde yok.")
-    return OpenAI(api_key=api_key, base_url=base_url)
+    return OpenAI(api_key=api_key, base_url=base_url, timeout=cfg.get("timeout_seconds", 180))
 
 
-def chat(messages: list[dict], **kwargs):
+def chat(messages: list[dict], tools: list[dict] | None = None, thinking: bool = False,
+         max_tokens: int | None = None, json_mode: bool = False) -> Reply:
+    """One chat completion. Sampling comes from config/llm.json for the chosen thinking mode."""
     cfg = load_llm_config()
-    extra_body = dict(cfg["extra_body"])
-    return get_client().chat.completions.create(
-        model=cfg["chat_model"],
-        messages=messages,
-        temperature=cfg["temperature"],
-        extra_body=extra_body,
-        **kwargs,
+    sampling = cfg["sampling"]["thinking" if thinking else "no_thinking"]
+    options = {"temperature": sampling["temperature"], "top_p": sampling["top_p"]}
+    if tools:
+        options["tools"] = tools
+    if max_tokens:
+        options["max_tokens"] = max_tokens
+    if json_mode:
+        options["response_format"] = {"type": "json_object"}
+    body = {"chat_template_kwargs": {"enable_thinking": thinking}, "top_k": sampling["top_k"]}
+
+    start = time.perf_counter()
+    response = get_client().chat.completions.create(model=cfg["chat_model"], messages=messages,
+                                                    extra_body=body, **options)
+    choice = response.choices[0]
+    reasoning, content = split_reasoning(choice.message)
+    usage = response.usage
+    return Reply(
+        content=content,
+        reasoning=reasoning,
+        tool_calls=[ToolCall(c.id, c.function.name, c.function.arguments or "{}")
+                    for c in choice.message.tool_calls or []],
+        seconds=round(time.perf_counter() - start, 2),
+        prompt_tokens=usage.prompt_tokens if usage else 0,
+        completion_tokens=usage.completion_tokens if usage else 0,
+        finish_reason=choice.finish_reason or "",
     )
+
+
+def split_reasoning(message) -> tuple[str, str]:
+    """Thinking arrives in `reasoning_content`/`reasoning` or inline before </think>."""
+    extra = message.model_extra or {}
+    reasoning = extra.get("reasoning_content") or extra.get("reasoning") or ""
+    content = message.content or ""
+    if "</think>" in content:
+        inline, content = content.split("</think>", 1)
+        reasoning += inline.replace("<think>", "")
+    return reasoning, content.strip()
+
+
+def ocr(image: bytes, mime: str = "image/png") -> str:
+    """Text (tables as markdown when possible) from one image via Unlimited-OCR."""
+    cfg = load_llm_config()
+    data_url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
+    response = get_client().chat.completions.create(model=cfg["ocr_model"], messages=[{"role": "user", "content": [
+        {"type": "text", "text": "Bu görseldeki tüm metni çıkar. Tabloları markdown tablo olarak yaz."},
+        {"type": "image_url", "image_url": {"url": data_url}},
+    ]}], temperature=0)
+    return (response.choices[0].message.content or "").strip()
+
+
+def embed(texts: list[str], batch_size: int = 32) -> np.ndarray:
+    """L2-normalised float32 vectors (n × 4096), in input order."""
+    cfg = load_llm_config()
+    chunks = []
+    for start in range(0, len(texts), batch_size):
+        response = get_client().embeddings.create(model=cfg["embedding_model"],
+                                                  input=texts[start:start + batch_size])
+        chunks.append(np.array([item.embedding for item in sorted(response.data, key=lambda d: d.index)],
+                               dtype=np.float32))
+    vectors = np.vstack(chunks) if chunks else np.zeros((0, 4096), dtype=np.float32)
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True).clip(min=1e-12)

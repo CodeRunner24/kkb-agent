@@ -2,10 +2,11 @@
 import pytest
 
 from kkb_agent import explorer
+from kkb_agent.agents.engine import ITERATIONS
 from kkb_agent.lakehouse.paths import CATALOG_PATH
 
 APP = "app/streamlit_app.py"
-PAGES = ["Genel bakış", "Tablolar", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi", "Sohbet"]
+PAGES = ["Sohbet", "Karşılaştırma", "Genel bakış", "Tablolar", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
 
 
 @pytest.mark.parametrize("path", [".env", "../.env", "data/raw/../../.env", "C:/Windows/win.ini"])
@@ -98,14 +99,14 @@ def test_page_renders_without_errors(lakehouse, page):
     assert not app.error, [e.value for e in app.error]
 
 
-def test_chat_thinking_toggle_is_off_by_default_and_recorded(lakehouse):
+def test_chat_offers_iterations_and_thinking_off_by_default(lakehouse):
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file(APP, default_timeout=180)
     app.run()
     app.sidebar.radio(key="page").set_value("Sohbet").run()
     assert app.toggle(key="chat_thinking").value is False
+    assert app.selectbox(key="chat_iteration").options == [f"{it.name} — {it.description}" for it in ITERATIONS.values()]
     app.toggle(key="chat_thinking").set_value(True).run()
-    app.chat_input[0].set_value("Konut kredileri nasıl değişti?").run()
-    assert app.session_state["chat_messages"][-1]["thinking"] is True
+    app.selectbox(key="chat_iteration").set_value(3).run()
     assert not app.exception

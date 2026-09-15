@@ -1,0 +1,278 @@
+[
+  {
+    "id": "pdf01",
+    "category": "PDF senaryo",
+    "question": "2021-2025 arasında 60 aylık konut kredisi tutarlarını ve konut kredisi faizlerini getir. Faizler düştüğünde krediler arttı mı?",
+    "retrieval": [
+      {"query": "konut kredisi tutarı", "expected": ["gold.housing_finance_monthly.housing_loans_million_try", "bddk_monthly:t04:r002"]},
+      {"query": "konut kredisi faiz oranı", "expected": ["gold.housing_finance_monthly.housing_loan_rate_pct", "evds:TP.KTF12"]}
+    ],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [
+      {"label": "Konut kredisi 2025-12 (milyon TL)", "value": 678970, "tolerance_pct": 0.5},
+      {"label": "Konut kredisi faizi 2025-12 (%)", "value": 37.29, "tolerance_pct": 0.5}
+    ]
+  },
+  {
+    "id": "pdf02",
+    "category": "PDF senaryo",
+    "question": "2021-2025 konut kredisi tutarlarını tabloyu bozmadan enflasyondan arındır; 2025-12 reel değeri nedir?",
+    "retrieval": [
+      {"query": "enflasyondan arındırılmış reel konut kredisi", "expected": ["gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"]},
+      {"query": "tüketici fiyat endeksi", "expected": ["gold.housing_finance_monthly.cpi_index_2025_100", "evds:TP.TUKFIY2025.GENEL"]}
+    ],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [
+      {"label": "Reel konut kredisi 2025-12 (2025 fiyatları, milyon TL)", "value": 615081.7, "tolerance_pct": 0.5}
+    ]
+  },
+  {
+    "id": "pdf03",
+    "category": "PDF senaryo",
+    "question": "Konut fiyat endeksini de sütun olarak ekle. 2025-12'de konut fiyatları yıllık yüzde kaç arttı ve kredilerin reel olarak büyümemesinin sebebi fiyat artışı olabilir mi?",
+    "retrieval": [
+      {"query": "konut fiyat endeksi", "expected": ["gold.housing_finance_monthly.house_price_index_2023_100", "evds:TP.KFE.TR"]},
+      {"query": "konut fiyatları yıllık değişim", "expected": ["gold.housing_finance_monthly.house_price_yoy_pct"]}
+    ],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [
+      {"label": "KFE yıllık değişim 2025-12 (%)", "value": 28.97, "tolerance_pct": 1}
+    ]
+  },
+  {
+    "id": "pdf04",
+    "category": "PDF senaryo",
+    "question": "2021-2025 döneminde konut kredisi faizi en yüksek hangi ayda ve kaç yüzdeydi?",
+    "retrieval": [{"query": "konut kredisi faiz oranı", "expected": ["gold.housing_finance_monthly.housing_loan_rate_pct", "evds:TP.KTF12"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "En yüksek faiz (%)", "value": 44.72, "tolerance_pct": 0.5}],
+    "answer_contains": ["2024"]
+  },
+  {
+    "id": "pdf05",
+    "category": "PDF senaryo",
+    "question": "2025 yılında ipotekli konut satışlarının toplam satışlar içindeki ortalama payı neydi?",
+    "retrieval": [{"query": "ipotekli konut satışı payı", "expected": ["gold.housing_finance_monthly.mortgage_sales_share_pct", "evds:TP.AKONUTSAT2.KTRTOPLAM"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "İpotekli satış payı 2025 ortalaması (%)", "value": 15.52, "tolerance_pct": 1}]
+  },
+  {
+    "id": "pdf06",
+    "category": "PDF senaryo",
+    "question": "2022-2025 arasında kaç ayda konut kredisinin yıllık büyümesi yıllık enflasyonun altında kaldı?",
+    "retrieval": [{"query": "yıllık enflasyon", "expected": ["gold.housing_finance_monthly.cpi_yoy_pct"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "Ay sayısı", "value": 43, "tolerance_pct": 0}]
+  },
+  {
+    "id": "lh01",
+    "category": "Lakehouse",
+    "question": "Aralık 2025'te yıllık TÜFE enflasyonu kaçtı?",
+    "retrieval": [{"query": "yıllık TÜFE enflasyonu", "expected": ["gold.housing_finance_monthly.cpi_yoy_pct", "evds:TP.TUKFIY2025.GENEL"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "Yıllık TÜFE 2025-12 (%)", "value": 30.89, "tolerance_pct": 1}]
+  },
+  {
+    "id": "lh02",
+    "category": "Lakehouse",
+    "question": "Bankacılık sektöründe takipteki alacakların toplam nakdi kredilere oranı Haziran 2026'da kaç?",
+    "retrieval": [{"query": "takipteki alacaklar toplam nakdi krediler oranı", "expected": ["bddk_monthly:t15:r001", "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "NPL oranı 2026-06 (%)", "value": 2.77, "tolerance_pct": 1}]
+  },
+  {
+    "id": "lh03",
+    "category": "Lakehouse",
+    "question": "Bankacılık sektörünün 2025 yılı toplam net kârı ne kadar?",
+    "retrieval": [{"query": "bankacılık sektörü dönem net kârı", "expected": ["bddk_monthly:t02:r053"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "2025 net kâr (milyon TL)", "value": 940183, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "lh04",
+    "category": "Lakehouse",
+    "question": "ABD doları alış kurunun Aralık 2025 aylık ortalaması kaç TL?",
+    "retrieval": [{"query": "ABD doları döviz alış kuru", "expected": ["evds:TP.DK.USD.A.YTL", "evds:TP.DK.USD.A.EF.YTL"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "USD alış 2025-12 ortalaması", "value": 42.59, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "lh05",
+    "category": "Lakehouse",
+    "question": "İstanbul konut fiyat endeksi Haziran 2026'da bir yıl öncesine göre yüzde kaç arttı?",
+    "retrieval": [{"query": "İstanbul konut fiyat endeksi", "expected": ["evds:TP.KFE.TR10"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "İstanbul KFE yıllık 2026-06 (%)", "value": 25.12, "tolerance_pct": 1}]
+  },
+  {
+    "id": "lh06",
+    "category": "Lakehouse",
+    "question": "BIST Tüm-100 (XTUMY) fiyat endeksi Haziran 2026 sonunda kaçtaydı?",
+    "retrieval": [{"query": "BIST Tüm-100 XTUMY fiyat endeksi", "expected": ["evds:TP.MK.F.BILESIK.TUM"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "XTUMY 2026-06", "value": 74666.6, "tolerance_pct": 1}]
+  },
+  {
+    "id": "lh07",
+    "category": "Lakehouse",
+    "question": "1 yıla kadar vadeli TL mevduat faizi Aralık 2025'te ortalama kaçtı?",
+    "retrieval": [{"query": "1 yıla kadar vadeli TL mevduat faizi", "expected": ["evds:TP.TRY.MT04", "evds:TP.MT210AGS.TRY.MT04"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "Mevduat faizi 2025-12 (%)", "value": 42.17, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "lh08",
+    "category": "Lakehouse",
+    "question": "İhtiyaç kredisi faizi Haziran 2026'da kaç yüzdeydi?",
+    "retrieval": [{"query": "ihtiyaç kredisi faiz oranı", "expected": ["evds:TP.KTF10", "evds:TP.KTF101"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "İhtiyaç kredisi faizi 2026-06 (%)", "value": 63.68, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "lh09",
+    "category": "Lakehouse",
+    "question": "Mevsimsellikten arındırılmış işsizlik oranı Aralık 2025'te kaçtı?",
+    "retrieval": [{"query": "mevsimsellikten arındırılmış işsizlik oranı", "expected": ["evds:TP.TIG08"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "İşsizlik 2025-12 (%)", "value": 7.8, "tolerance_pct": 1}]
+  },
+  {
+    "id": "lh10",
+    "category": "Lakehouse",
+    "question": "Katılım bankalarının konut kredisi bakiyesi Aralık 2025'te ne kadardı?",
+    "retrieval": [{"query": "katılım bankaları konut kredisi", "expected": ["bddk_monthly:t04:r002", "bddk_finturk:t03:KonutKredisi"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "Katılım konut kredisi 2025-12 (milyon TL)", "value": 66690, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "lh11",
+    "category": "Lakehouse",
+    "question": "Ankara'da bankaların konut kredisi bakiyesi 2026 ikinci çeyrekte ne kadar?",
+    "retrieval": [{"query": "il bazında konut kredisi Ankara", "expected": ["bddk_finturk:t03:KonutKredisi"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "Ankara konut kredisi 2026-Ç2 (milyon TL)", "value": 108927.6, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "lh12",
+    "category": "Lakehouse",
+    "question": "Bankacılık sektörünün özkaynak kârlılığı (net kâr / ortalama özkaynak) Aralık 2025'te yüzde kaç?",
+    "retrieval": [{"query": "özkaynak kârlılığı net kâr ortalama özkaynaklar", "expected": ["bddk_monthly:t15:r009"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "ROE 2025-12 (%)", "value": 31.5, "tolerance_pct": 1}]
+  },
+  {
+    "id": "lh13",
+    "category": "Lakehouse",
+    "question": "Euro alış kurunun Haziran 2026 aylık ortalaması kaç TL?",
+    "retrieval": [{"query": "euro döviz alış kuru", "expected": ["evds:TP.DK.EUR.A.YTL", "evds:TP.DK.EUR.A.EF.YTL"]}],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "EUR alış 2026-06 ortalaması", "value": 53.19, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "lh14",
+    "category": "Lakehouse",
+    "question": "Mortgage faizleri ile mevduat faizleri 2025 boyunca nasıl seyretti? Aralık 2025 değerlerini karşılaştır.",
+    "retrieval": [
+      {"query": "mortgage faizi", "expected": ["gold.housing_finance_monthly.housing_loan_rate_pct", "evds:TP.KTF12"]},
+      {"query": "mevduat faizi", "expected": ["evds:TP.TRY.MT04", "evds:TP.TRY.MT06", "evds:TP.MT210AGS.TRY.MT06", "evds:TP.TRY.MT02"]}
+    ],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [{"label": "Konut kredisi faizi 2025-12 (%)", "value": 37.29, "tolerance_pct": 0.5}]
+  },
+  {
+    "id": "an01",
+    "category": "Analiz",
+    "question": "Konut kredisinin aylık büyüme oranında 2021-2025 arasında olağandışı aylar var mı?",
+    "retrieval": [{"query": "konut kredisi aylık değişim", "expected": ["gold.housing_finance_monthly.housing_loans_mom_pct", "gold.housing_finance_monthly.housing_loans_million_try"]}],
+    "expected_tools": ["Anomali Tool"],
+    "facts": [],
+    "answer_contains": ["2023"]
+  },
+  {
+    "id": "an02",
+    "category": "Analiz",
+    "question": "Konut kredisi faizinde 2021-2025 arasında yapısal kırılma var mı, hangi tarihlerde?",
+    "retrieval": [{"query": "konut kredisi faiz oranı", "expected": ["gold.housing_finance_monthly.housing_loan_rate_pct", "evds:TP.KTF12"]}],
+    "expected_tools": ["Change Detection Tool"],
+    "facts": [],
+    "answer_contains": ["2023"]
+  },
+  {
+    "id": "an03",
+    "category": "Analiz",
+    "question": "Konut kredisi faizindeki değişimler, enflasyonu kontrol ettiğimizde reel konut kredisi büyümesini öngörüyor mu?",
+    "retrieval": [{"query": "reel konut kredisi yıllık değişim", "expected": ["gold.housing_finance_monthly.housing_loans_real_yoy_pct"]}],
+    "expected_tools": ["Causality Tool"],
+    "facts": []
+  },
+  {
+    "id": "an04",
+    "category": "Analiz",
+    "question": "Takipteki alacak oranında (sektör) 2021-2026 arasında rejim değişikliği oldu mu?",
+    "retrieval": [{"query": "takipteki alacaklar oranı", "expected": ["bddk_monthly:t15:r001", "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"]}],
+    "expected_tools": ["Change Detection Tool"],
+    "facts": []
+  },
+  {
+    "id": "an05",
+    "category": "Analiz",
+    "question": "Dolar kurunun günlük değişimlerinde 2021-2026 arasında anomali olan günler hangileri?",
+    "retrieval": [{"query": "dolar kuru", "expected": ["evds:TP.DK.USD.A.YTL", "evds:TP.DK.USD.S.YTL"]}],
+    "expected_tools": ["Anomali Tool"],
+    "facts": [],
+    "answer_contains": ["2021"]
+  },
+  {
+    "id": "an06",
+    "category": "Analiz",
+    "question": "Konut fiyatlarındaki yıllık artış, ipotekli konut satışlarını öngörüyor mu?",
+    "retrieval": [
+      {"query": "konut fiyatları yıllık değişim", "expected": ["gold.housing_finance_monthly.house_price_yoy_pct"]},
+      {"query": "ipotekli konut satışları", "expected": ["gold.housing_finance_monthly.mortgage_housing_sales", "evds:TP.AKONUTSAT2.KTRTOPLAM"]}
+    ],
+    "expected_tools": ["Causality Tool"],
+    "facts": []
+  },
+  {
+    "id": "web01",
+    "category": "Web",
+    "question": "TCMB'nin en son açıkladığı politika faizi kararı nedir? Kaynağıyla söyle.",
+    "retrieval": [],
+    "expected_tools": ["Web Search Tool"],
+    "facts": [],
+    "requires_internet": true
+  },
+  {
+    "id": "web02",
+    "category": "Web",
+    "question": "BIST Tüm-100 (XTUMY) endeksi hangi hisseleri kapsar? Borsa İstanbul kaynağına göre açıkla.",
+    "retrieval": [],
+    "expected_tools": ["Web Search Tool"],
+    "facts": [],
+    "requires_internet": true
+  },
+  {
+    "id": "web03",
+    "category": "Web",
+    "question": "Konut kredisi faizlerinin 2026'daki seyri hakkında haberlerde ne söyleniyor? Lakehouse'taki Haziran 2026 faiziyle karşılaştır.",
+    "retrieval": [{"query": "konut kredisi faiz oranı", "expected": ["gold.housing_finance_monthly.housing_loan_rate_pct", "evds:TP.KTF12"]}],
+    "expected_tools": ["Web Search Tool", "Lakehouse Tool"],
+    "facts": [{"label": "Konut kredisi faizi 2026-06 (%)", "value": 40.34, "tolerance_pct": 1}],
+    "requires_internet": true
+  },
+  {
+    "id": "mix01",
+    "category": "Karma",
+    "question": "2021'den bu yana konut kredisi reel olarak mı nominal olarak mı büyüdü? 2021-01 ve 2025-12 değerlerini hem nominal hem 2025 fiyatlarıyla ver.",
+    "retrieval": [
+      {"query": "reel konut kredisi 2025 fiyatlarıyla", "expected": ["gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"]},
+      {"query": "konut kredisi nominal tutar", "expected": ["gold.housing_finance_monthly.housing_loans_million_try", "bddk_monthly:t04:r002"]}
+    ],
+    "expected_tools": ["Lakehouse Tool"],
+    "facts": [
+      {"label": "Nominal 2021-01 (milyon TL)", "value": 276785, "tolerance_pct": 0.5},
+      {"label": "Nominal 2025-12 (milyon TL)", "value": 678970, "tolerance_pct": 0.5},
+      {"label": "Reel 2025-12 (milyon TL)", "value": 615081.7, "tolerance_pct": 0.5}
+    ]
+  }
+]
