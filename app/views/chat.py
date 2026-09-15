@@ -1,8 +1,9 @@
-"""Sohbet: question box on top, the engine's live flow under it, then the answer."""
+"""Sohbet: question box on top, the engine diagram lighting up live under it, then the answer."""
 import streamlit as st
 
-from app import answer, flow
+from app import answer, flow, ui
 from kkb_agent.agents import engine
+from kkb_agent.agents.schemas import Event, RunResult
 
 EXAMPLES = [
     "2021-2025 arasında 60 aylık konut kredisi tutarlarını ve faizlerini getir. Faizler düştüğünde krediler arttı mı?",
@@ -11,50 +12,98 @@ EXAMPLES = [
 ]
 
 
+def controls(prefix: str) -> tuple[int, bool]:
+    iteration_column, thinking_column = st.columns([3, 1])
+    iteration = iteration_column.selectbox(
+        "İterasyon", list(engine.ITERATIONS), index=0, key=f"{prefix}_iteration",
+        format_func=lambda n: f"{engine.ITERATIONS[n].name} — {engine.ITERATIONS[n].description}")
+    thinking = thinking_column.toggle(
+        "Thinking", key=f"{prefix}_thinking", value=False,
+        help="Açık: Qwen cevaptan önce düşünür; daha yavaş ama akıl yürütmede daha iyi. "
+             "Kapalı: hızlı. Her iki modda da sayılar tool'lardan gelir.")
+    return iteration, thinking
+
+
+def _draw_agent_panels(flow_slot, activity_slot, *, iteration: int, thinking: bool,
+                       events: list[Event] | None = None, running: bool = False,
+                       result: RunResult | None = None) -> None:
+    nodes = flow.pipeline_nodes(iteration, thinking, result=result, events=events, running=running)
+    if running:
+        badge = "Çalışıyor"
+    elif result is not None:
+        badge = "Tamamlandı"
+    else:
+        badge = engine.ITERATIONS[iteration].name
+
+    with flow_slot.container():
+        with ui.panel("Agent motoru", "Gri adımlar seçili iterasyonda kapalı", badge=badge):
+            flow.render_flow_panel(nodes, title="")
+
+    if not (running and events):  # after the run the events are in the answer's Özet tab
+        activity_slot.empty()
+        return
+    with activity_slot.container():
+        with ui.panel("Canlı akış", badge="Canlı"):
+            items = flow.activity_items_from_events(events, running=True)
+            st.markdown(ui.activity_feed_html(items), unsafe_allow_html=True)
+
+
 def render():
-    st.title("Sohbet")
-    iteration_col, thinking_col = st.columns([3, 1])
-    iteration = iteration_col.selectbox("İterasyon", list(engine.ITERATIONS), key="chat_iteration",
-                                        format_func=lambda n: f"{engine.ITERATIONS[n].name} — "
-                                                              f"{engine.ITERATIONS[n].description}")
-    thinking = thinking_col.toggle("Thinking", key="chat_thinking", value=False)
-    with st.container():  # inside a container the chat box stays here, at the top
-        typed = st.chat_input("Veriler hakkında bir soru yazın…")
+    ui.dash_header("Agentic analiz", "Soruyu yazın; motorun adımları aşağıda canlı yanar.")
+    iteration, thinking = controls("chat")
+
+    with st.form("question_form", clear_on_submit=True, border=False):
+        search_col, btn_col = st.columns([6, 1])
+        typed = search_col.text_input("Soru", placeholder="Veriler hakkında bir soru yazın…",
+                                      label_visibility="collapsed", key="dash_search")
+        submitted = btn_col.form_submit_button("Sor", type="primary", width="stretch")
 
     messages = st.session_state.setdefault("chat_messages", [])
-    example = None
-    if not messages:
-        for column, (index, text) in zip(st.columns(3), enumerate(EXAMPLES)):
-            if column.button(text, key=f"example_{index}", width="stretch"):
-                example = text
-    question = typed or example
+    question = (typed.strip() if submitted else "") or st.session_state.pop("pending_question", None)
+    if not messages and not question:
+        ui.example_cards(EXAMPLES)
+        for index, (column, example) in enumerate(zip(st.columns(3), EXAMPLES)):
+            if column.button("Bu soruyu sor", key=f"example_{index}", width="stretch"):
+                st.session_state["pending_question"] = example
+                st.rerun()
 
+    last_run = next((m["run"] for m in reversed(messages) if m.get("role") == "assistant"), None)
     flow_slot = st.empty()
-    last = messages[-1]["run"] if messages else None
-    shown_iteration = last.iteration.number if last and not question else iteration
-    flow.render(flow_slot, shown_iteration, last.events if last and not question else [], False,
-                last if not question else None)
+    activity_slot = st.empty()
+    shown = None if question else last_run
+    _draw_agent_panels(flow_slot, activity_slot, iteration=shown.iteration.number if shown else iteration,
+                       thinking=shown.thinking if shown else thinking, result=shown)
 
     if question:
-        events = []
+        messages.append({"role": "user", "content": question})
+        live_events: list[Event] = []
 
-        def on_event(event):
-            events.append(event)
-            flow.render(flow_slot, iteration, events, True)
+        def on_event(event: Event) -> None:
+            live_events.append(event)
+            _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking,
+                               events=live_events, running=True)
 
-        flow.render(flow_slot, iteration, events, True)
-        run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event)
-        flow.render(flow_slot, iteration, run.events, False, run)
-        messages.append({"question": question, "run": run})
+        _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking, events=[], running=True)
+        with st.spinner("Motor çalışıyor…"):
+            run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event)
+        _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking,
+                           events=run.events, result=run)
+        answer.render(run, key=f"chat_{len(messages)}")
+        messages.append({"role": "assistant", "run": run})
 
-    for index, message in enumerate(reversed(messages)):
-        if index == 0:
-            st.subheader(message["question"])
-            answer.render(message["run"], key=f"run_{len(messages)}")
+    # Newest answer first; earlier questions stay available below.
+    history = [(messages[i]["content"], messages[i + 1]["run"]) for i in range(0, len(messages) - 1, 2)
+               if messages[i]["role"] == "user" and messages[i + 1]["role"] == "assistant"]
+    if question:
+        history = history[:-1]
+    for index, (text, run) in reversed(list(enumerate(history))):
+        if index == len(history) - 1 and not question:
+            answer.render(run, key=f"chat_{index}")
         else:
-            with st.expander(message["question"]):
-                answer.render(message["run"], key=f"run_{len(messages) - index}")
+            with st.expander(text):
+                answer.render(run, key=f"chat_{index}")
 
     if messages and st.button("Sohbeti temizle", icon=":material/delete:"):
         messages.clear()
+        st.session_state.pop("pending_question", None)
         st.rerun()

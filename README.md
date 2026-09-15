@@ -214,9 +214,14 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 
 | Ekran | Ne gösterir? |
 | --- | --- |
-| Sohbet | Üstte soru kutusu, iterasyon ve thinking seçimi; altında motorun gerçek adımları canlı yanar; cevap üç sekmede: Cevap · Tablolar ve grafikler · Kaynaklar ve doğrulama |
+| Sohbet | Üstte soru kutusu, iterasyon ve thinking; altında agent motoru şeması canlı yanar; cevap sekmeleri: Özet (brifing, kaynak rozetleri) · Analiz · Plan · Tablolar · Grafik · Kaynaklar · Doğrulama · Adımlar |
 | Karşılaştırma | Aynı soru seçilen iterasyonlarda yan yana; test seti skorları |
-| Veri | Bronze / Silver / Gold seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablolar |
+| Veri katmanları | Bronze / Silver / Gold seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablolar |
+| Genel bakış | Raw → Bronze → Silver → Gold yolculuğu, bütün tablolar ve boyutları |
+| Tablolar | Herhangi bir tabloyu sayfa sayfa gezme; metin/aralık filtresi, sıralama, sütun sözlüğü, CSV |
+| Seri keşfi | Gösterge arama; banka grubu/il/tarih seçimi, grafik, veri |
+| Kaynak ve dönüşüm | Kaynakta yazan değer ↔ temiz değer, uygulanan kural, özgün kaynak dosya |
+| Konut analizi | Gold senaryo tablosu: Türkçe göstergeler, grafikler, hesap ve kaynak sözlüğü |
 
 Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
 
@@ -309,7 +314,7 @@ KKB/
 │   ├── answer.py                 # bir cevabın ekranı: cevap, tablolar ve grafikler, kaynak ve doğrulama
 │   ├── flow.py                   # motorun gerçek adımları, olaylarla canlı
 │   ├── labels.py                 # R1/R2… için anlaşılır tool başlıkları
-│   └── views/                    # chat, compare, lakehouse (Bronze/Silver/Gold)
+│   └── views/                    # chat, compare, lakehouse (Bronze/Silver/Gold), overview, tables, series, lineage, housing
 ├── config/
 │   ├── llm.json                  # Qwen ve MIA ayarları
 │   ├── glossary.csv              # gösterge sözlüğü
@@ -349,7 +354,7 @@ KKB/
 │   ├── 40_build_search_index.py  # Qwen embedding → data/index/
 │   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
-├── tests/                        # otomatik testler (106 test)
+├── tests/                        # otomatik testler (111 test)
 ├── .env                          # Git’e girmez
 ├── .env.example
 ├── .gitignore
@@ -389,7 +394,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **106 test** geçiyor. İterasyon değerlendirmesi henüz yalnızca 3 PDF sorusu × İter 1 ile denendi; 30 soru × 4 iterasyon koşusu yapılmadı. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **111 test** geçiyor. İterasyon değerlendirmesi henüz yalnızca 3 PDF sorusu × İter 1 ile denendi; 30 soru × 4 iterasyon koşusu yapılmadı. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 

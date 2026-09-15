@@ -1,85 +1,466 @@
-"""Live engine flow: the real steps of kkb_agent.agents.engine.run, lit up from its events.
+"""Agent architecture diagram with live status, matching kkb_agent.agents.engine.run step for step.
 
-  Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü → İddia kontrolü (İter 3+)
-       → Düzeltme (İter 3+, only when problems were found) → Cevap
+  Soru → Plan (İter 2+) → Tool döngüsü [Qwen seçer → 6 tool] → Taslak cevap → Sayı doğrulama (her iterasyon)
+       → İddia kontrolü → Düzeltme (İter 3+, düzeltme yalnız sorun varsa) → Çıktı
 """
+from __future__ import annotations
+
 import html
 from dataclasses import dataclass
 
-from kkb_agent.agents.engine import ITERATIONS
+from app.labels import event_title
 from kkb_agent.agents.schemas import Event, RunResult
-from kkb_agent.tools import TOOLS
+from kkb_agent.tools.base import Result
 
-TOOL_GROUPS = list(dict.fromkeys(tool.group for tool in TOOLS.values()))
-SHORT_GROUP = {"Lakehouse Tool": "Lakehouse", "Web Search Tool": "Web arama", "Web URL Agent Tool": "URL okuma",
-               "Anomali Tool": "Anomali", "Change Detection Tool": "Kırılma", "Causality Tool": "Nedensellik"}
+STATUS_STYLE = {
+    "pending": ("#E8EEF2", "#5A7081", "Bekliyor"),
+    "running": ("#E6F4F6", "#087F8C", "Çalışıyor"),
+    "done": ("#FFFFFF", "#087F8C", "Tamam"),
+    "error": ("#FDEEEE", "#C0392B", "Hata"),
+    "skipped": ("#F8FAFC", "#CBD5E1", "Bu iterasyonda yok"),
+    "not_needed": ("#F8FAFC", "#CBD5E1", "Gerekmedi"),
+}
+KIND_ICON = {
+    "question": "Soru", "plan": "Plan", "tool": "Tool", "answer": "Cevap", "review": "Kontrol",
+    "revision": "Düzeltme", "error": "Hata", "llm": "Qwen", "verify": "Kod",
+}
 
 
 @dataclass
-class Node:
-    key: str
+class FlowNode:
+    node_id: str
     label: str
-    status: str      # waiting | running | done | skipped | error
-    detail: str = ""
+    subtitle: str
+    seconds: float | None
+    status: str
+    kind: str
+    accent: str = "default"
 
 
-def nodes(iteration: int, events: list[Event], running: bool, result: RunResult | None = None) -> list[Node]:
+@dataclass
+class FlowStage:
+    kind: str  # linear | tool_loop | verify_branch
+    nodes: list[FlowNode]
+    title: str | None = None
+    pool_nodes: list[FlowNode] | None = None
+
+
+TOOL_PALETTE: dict[str, tuple[str, str, str]] = {
+    "tool_lakehouse": ("#EFF6FF", "#2563EB", "#1D4ED8"),
+    "tool_web_search": ("#F0FDF4", "#16A34A", "#15803D"),
+    "tool_web_url": ("#ECFEFF", "#0891B2", "#0E7490"),
+    "tool_anomaly": ("#FFF7ED", "#EA580C", "#C2410C"),
+    "tool_change": ("#FEF3C7", "#D97706", "#B45309"),
+    "tool_causality": ("#FDF2F8", "#DB2777", "#BE185D"),
+}
+KIND_PALETTE: dict[str, tuple[str, str, str]] = {
+    "question": ("#EFF6FF", "#4F9CF9", "#2563EB"),
+    "llm": ("#F3F0FF", "#7B5CFA", "#6D28D9"),
+    "plan": ("#F5F3FF", "#8B5CF6", "#7C3AED"),
+    "verify": ("#ECFDF5", "#10B981", "#059669"),
+    "review": ("#FFF1F2", "#F43F5E", "#E11D48"),
+    "revision": ("#FFFBEB", "#F59E0B", "#D97706"),
+    "answer": ("#F0FDFA", "#14B8A6", "#0D9488"),
+    "default": ("#FFFFFF", "#CBD5E1", "#64748B"),
+}
+TOOL_ID_TO_GROUP = {
+    "tool_lakehouse": "Lakehouse Tool",
+    "tool_web_search": "Web Search Tool",
+    "tool_web_url": "Web URL Agent Tool",
+    "tool_anomaly": "Anomali Tool",
+    "tool_change": "Change Detection Tool",
+    "tool_causality": "Causality Tool",
+}
+GROUP_TO_TOOL_ID = {group: tool_id for tool_id, group in TOOL_ID_TO_GROUP.items()}
+
+COLOR_LEGEND: tuple[tuple[str, str], ...] = (
+    ("#7B5CFA", "Mor — Qwen (tool seçimi · taslak cevap)"),
+    ("#8B5CF6", "Lila — planlayıcı (JSON adım planı)"),
+    ("#2563EB", "Mavi — Lakehouse (katalog · seri · SQL)"),
+    ("#16A34A", "Yeşil — web arama"),
+    ("#0891B2", "Camgöbeği — web URL okuyucu (PDF · Excel · OCR)"),
+    ("#EA580C", "Turuncu — anomali (STL · z-skoru)"),
+    ("#D97706", "Kehribar — yapısal kırılma (ruptures)"),
+    ("#DB2777", "Pembe — nedensellik (Toda–Yamamoto)"),
+    ("#10B981", "Yeşil-kod — sayı doğrulama (kod)"),
+    ("#F43F5E", "Gül — iddia kontrolü (Qwen)"),
+    ("#F59E0B", "Sarı — düzeltme (tek tur)"),
+    ("#14B8A6", "Teal — çıktı"),
+)
+STATUS_LEGEND: tuple[tuple[str, str], ...] = (
+    ("#087F8C", "Çalışıyor"),
+    ("#2563EB", "Tamamlandı"),
+    ("#94A3B8", "Bekliyor / havuzda"),
+    ("#CBD5E1", "Bu iterasyonda kapalı"),
+)
+
+# The six tools required by the kick-off brief.
+MANDATORY_TOOLS: tuple[tuple[str, str, str], ...] = (
+    ("tool_lakehouse", "Lakehouse Tool", "Katalog arama · seri getir · DuckDB SQL"),
+    ("tool_web_search", "Web Search Tool", "Güncel haber / resmi kaynak bul"),
+    ("tool_web_url", "Web URL Agent Tool", "PDF · Excel · HTML · OCR okuma"),
+    ("tool_anomaly", "Anomali Tool", "STL + robust z-skoru"),
+    ("tool_change", "Change Detection Tool", "Yapısal kırılma · ruptures"),
+    ("tool_causality", "Causality Tool", "Toda–Yamamoto Granger"),
+)
+
+
+def _step_status(enabled: bool) -> str:
+    return "pending" if enabled else "skipped"
+
+
+def nodes_pipeline_template(iteration: int, thinking: bool = False) -> list[FlowNode]:
+    """The engine's steps for the selected iteration; disabled steps are greyed out."""
+    from kkb_agent.agents.engine import ITERATIONS
+
     it = ITERATIONS[iteration]
-    kinds = [e.kind for e in events]
-    finished = result is not None and not running
-    tool_calls = [e for e in events if e.kind == "tool"]
-    review = next((e for e in events if e.kind == "review"), None)
-    verify = next((e for e in events if e.kind == "verify"), None)
+    think = " · thinking" if thinking else ""
+    meta_think = " · thinking" if (thinking or it.meta_thinking) else ""
 
-    steps = [
-        Node("question", "Soru", "done" if (events or running or result) else "waiting"),
-        Node("plan", "Plan", "skipped" if not it.plan else "done" if "plan" in kinds else "waiting",
-             "" if it.plan else "İter 2+"),
-        Node("tools", "Tool döngüsü", "done" if "answer" in kinds else "waiting",
-             f"{len(tool_calls)} çağrı" if tool_calls else "en fazla 10 tur"),
-        Node("draft", "Taslak cevap", "done" if "answer" in kinds else "waiting"),
-        Node("numbers", "Sayı kontrolü", "done" if verify else "waiting", verify.detail if verify else "kod"),
-        Node("review", "İddia kontrolü", "skipped" if not it.verify else "done" if review else "waiting",
-             review.detail if review else ("" if it.verify else "İter 3+")),
-        Node("revision", "Düzeltme", "skipped" if not it.verify else "done" if "revision" in kinds else "waiting",
-             "" if it.verify else "İter 3+"),
-        Node("answer", "Cevap", "done" if finished and not result.error else "waiting"),
+    nodes: list[FlowNode] = [
+        FlowNode("question", "Kullanıcı sorusu", "Doğal dil", None, "pending", "question", "question"),
+        FlowNode("plan", "Qwen · Planlayıcı", f"JSON adım planı{meta_think}",
+                 None, _step_status(it.plan), "plan", "plan"),
+        FlowNode("select", "Qwen · Tool seçimi", f"Döngü · en fazla 10 tur{think}", None, "pending", "llm", "llm"),
     ]
-    if it.verify and review and "revision" not in kinds and (finished or verify):
-        steps[6].status, steps[6].detail = "skipped", "gerekmedi"
-    if any(e.kind == "error" and e.title.startswith("Plan") for e in events):
-        steps[1].status, steps[1].detail = "error", "plansız devam"
-
-    pending = next((s for s in steps if s.status == "waiting"), None)
-    if pending and running:
-        pending.status = "running"
-    if result is not None and result.error and pending:
-        pending.status, pending.detail = "error", "durdu"
-    return steps
-
-
-def tools_used(events: list[Event]) -> set[str]:
-    return {group for e in events if e.kind == "tool" for group in TOOL_GROUPS if f"· {group} ·" in e.title}
-
-
-def html_flow(steps: list[Node], used_groups: set[str], active_group: str | None = None) -> str:
-    cards = []
-    for step in steps:
-        body = f'<div class="fl-label">{html.escape(step.label)}</div>'
-        if step.key == "tools":
-            chips = "".join(
-                f'<span class="fl-chip {"on" if g in used_groups else ""} {"live" if g == active_group else ""}">'
-                f'{html.escape(SHORT_GROUP[g])}</span>' for g in TOOL_GROUPS)
-            body += f'<div class="fl-chips">{chips}</div>'
-        if step.detail:
-            body += f'<div class="fl-detail">{html.escape(step.detail)}</div>'
-        cards.append(f'<div class="fl-node {step.status} {"wide" if step.key == "tools" else ""}">{body}</div>')
-    return '<div class="fl-row">' + '<div class="fl-arrow">→</div>'.join(cards) + "</div>"
+    for tool_id, label, subtitle in MANDATORY_TOOLS:
+        nodes.append(FlowNode(tool_id, label, subtitle, None, "pending", "tool", tool_id))
+    nodes.extend([
+        FlowNode("draft", "Qwen · Taslak cevap", "Tool çağırmayı bırakınca yazar · [R#] kaynak", None, "pending",
+                 "llm", "llm"),
+        FlowNode("numbers", "Sayı doğrulama", "Kod · her iterasyonda · cevaptaki rakam tool çıktısında mı",
+                 None, "pending", "verify", "verify"),
+        FlowNode("review", "Qwen · İddia kontrolü", f"Desteklenmeyen iddialar{meta_think}",
+                 None, _step_status(it.verify), "review", "review"),
+        FlowNode("revision", "Qwen · Düzeltme", f"Yalnız sorun varsa · tek tur{think}",
+                 None, _step_status(it.verify), "revision", "revision"),
+        FlowNode("answer", "Çıktı", "Özet · tablo · grafik · kaynak", None, "pending", "answer", "answer"),
+    ])
+    return nodes
 
 
-def render(slot, iteration: int, events: list[Event], running: bool, result: RunResult | None = None) -> None:
-    last_tool = next((e for e in reversed(events) if e.kind == "tool"), None)
-    active = None
-    if running and last_tool and events[-1] is last_tool:
-        active = next((g for g in TOOL_GROUPS if f"· {g} ·" in last_tool.title), None)
-    slot.html(html_flow(nodes(iteration, events, running, result), tools_used(events), active))
+def pipeline_nodes(iteration: int, thinking: bool = False, result: RunResult | None = None,
+                   events: list[Event] | None = None, running: bool = False) -> list[FlowNode]:
+    """Architecture layout with live/done status overlaid from the engine's events."""
+    base = nodes_pipeline_template(iteration, thinking)
+    if not events and result is None and not running:
+        return base
+    event_list = events if events is not None else (result.events if result else [])
+    return apply_run_status(base, result, event_list, running)
+
+
+def _event_seconds(events: list[Event], kind: str) -> float | None:
+    return next((e.seconds for e in events if e.kind == kind), None)
+
+
+def apply_run_status(nodes: list[FlowNode], result: RunResult | None, events: list[Event],
+                     running: bool) -> list[FlowNode]:
+    kinds = [event.kind for event in events]
+    finished = result is not None and not running
+    used_groups: dict[str, float] = {}
+    for event in events:
+        if event.kind == "tool":
+            parts = (event.title or "").split(" · ")
+            if len(parts) >= 2:
+                used_groups[parts[1]] = event.seconds
+    active_tool_id = None
+    if running and events and events[-1].kind == "tool":
+        parts = (events[-1].title or "").split(" · ")
+        active_tool_id = GROUP_TO_TOOL_ID.get(parts[1]) if len(parts) >= 2 else None
+
+    updated: list[FlowNode] = []
+    for node in nodes:
+        copy = FlowNode(node.node_id, node.label, node.subtitle, node.seconds, node.status, node.kind, node.accent)
+        key = copy.node_id
+        if copy.status == "skipped":
+            updated.append(copy)
+            continue
+        if key == "question":
+            copy.status = "done"
+        elif key == "plan":
+            if "plan" in kinds:
+                copy.status, copy.seconds = "done", _event_seconds(events, "plan")
+            elif any(e.kind == "error" and e.title.startswith("Plan") for e in events):
+                copy.status, copy.subtitle = "error", "Plan çıkarılamadı · plansız devam"
+        elif key == "select":
+            copy.status = "done" if "answer" in kinds else "pending"
+            tool_count = kinds.count("tool")
+            if tool_count:
+                copy.subtitle = f"{tool_count} tool çağrısı"
+        elif key.startswith("tool_"):
+            group = TOOL_ID_TO_GROUP.get(key, "")
+            if running and key == active_tool_id:
+                copy.status = "running"
+            elif group in used_groups:
+                copy.status, copy.seconds = "done", used_groups[group]
+        elif key == "draft":
+            if "answer" in kinds:
+                copy.status, copy.seconds = "done", _event_seconds(events, "answer")
+        elif key == "numbers":
+            verify = next((e for e in events if e.kind == "verify"), None)
+            if verify:
+                copy.status, copy.seconds, copy.subtitle = "done", verify.seconds, verify.detail or copy.subtitle
+        elif key == "review":
+            review = next((e for e in events if e.kind == "review"), None)
+            if review:
+                copy.status, copy.seconds, copy.subtitle = "done", review.seconds, review.detail or copy.subtitle
+        elif key == "revision":
+            if "revision" in kinds:
+                copy.status, copy.seconds = "done", _event_seconds(events, "revision")
+            elif "review" in kinds and (finished or not running):
+                copy.status = "not_needed"
+        elif key == "answer":
+            if finished and not result.error:
+                copy.status, copy.seconds = "done", result.seconds
+        updated.append(copy)
+
+    # While running, the first step that has not finished is the live one (tools light up on their own).
+    if running:
+        for node in updated:
+            if node.status == "pending" and not node.node_id.startswith("tool_"):
+                node.status = "running"
+                break
+    if result is not None and result.error:
+        for node in updated:
+            if node.status in ("pending", "running") and not node.node_id.startswith("tool_"):
+                node.status, node.subtitle = "error", "Çalışma durdu"
+                break
+    return updated
+
+
+def build_stages(nodes: list[FlowNode]) -> list[FlowStage]:
+    stages: list[FlowStage] = []
+    pre: list[FlowNode] = []
+    select: FlowNode | None = None
+    tools: list[FlowNode] = []
+    mid: list[FlowNode] = []
+    verify: list[FlowNode] = []
+    tail: list[FlowNode] = []
+    phase = "pre"
+
+    for node in nodes:
+        if node.node_id == "select":
+            select = node
+            phase = "pool"
+            continue
+        if phase == "pool" and node.node_id.startswith("tool_"):
+            tools.append(node)
+            continue
+        if phase == "pool":
+            phase = "post"
+        if node.node_id in ("draft", "numbers"):
+            mid.append(node)
+        elif node.node_id in ("review", "revision"):
+            verify.append(node)
+        elif node.node_id == "answer":
+            tail.append(node)
+        elif phase == "pre":
+            pre.append(node)
+        else:
+            mid.append(node)
+
+    if pre:
+        stages.append(FlowStage("linear", pre))
+    if select and tools:
+        stages.append(FlowStage(
+            "tool_loop", [select],
+            title="Qwen ihtiyaca göre birini veya birkaçını sırayla çağırır",
+            pool_nodes=tools,
+        ))
+    if mid:
+        stages.append(FlowStage("linear", mid))
+    if verify:
+        stages.append(FlowStage("verify_branch", verify, title="İter 3–4"))
+    if tail:
+        stages.append(FlowStage("linear", tail))
+    return stages
+
+
+def _palette(node: FlowNode) -> tuple[str, str, str]:
+    if node.accent in TOOL_PALETTE:
+        return TOOL_PALETTE[node.accent]
+    return KIND_PALETTE.get(node.kind, KIND_PALETTE["default"])
+
+
+def _card_html(node: FlowNode) -> str:
+    base_bg, base_border, accent = _palette(node)
+    if node.status in ("skipped", "not_needed"):
+        bg, border, _ = STATUS_STYLE[node.status]
+        accent = "#CBD5E1"
+    elif node.status == "running":
+        bg, border, _ = STATUS_STYLE["running"]
+    elif node.status == "error":
+        bg, border, _ = STATUS_STYLE["error"]
+    elif node.status == "done":
+        bg, border = "#FFFFFF", base_border
+    else:
+        bg, border = base_bg, base_border
+
+    time_label = f"{node.seconds:.1f} sn" if node.seconds is not None else "—"
+    status_note = STATUS_STYLE.get(node.status, STATUS_STYLE["done"])[2]
+    if node.status == "pending" and node.kind == "tool":
+        status_note = "Havuzda"
+
+    return (
+        f'<div class="flow-card" style="background:{bg};border-color:{border};'
+        f'border-left:4px solid {accent}">'
+        f'<div class="flow-kind" style="color:{accent}">{html.escape(KIND_ICON.get(node.kind, node.kind))}</div>'
+        f'<div class="flow-label">{html.escape(node.label)}</div>'
+        f'<div class="flow-sub">{html.escape(node.subtitle)}</div>'
+        f'<div class="flow-time">{html.escape(status_note)} · {time_label}</div></div>'
+    )
+
+
+def _arrow_html(kind: str = "forward", label: str = "") -> str:
+    if kind == "dashed":
+        stroke, dash = "#D97706", ' stroke-dasharray="6 4"'
+        css = "flow-arrow-dashed"
+    elif kind == "loop":
+        stroke, dash = "#7B5CFA", ' stroke-dasharray="6 4"'
+        css = "flow-arrow-loop"
+    else:
+        stroke, dash = "#94A3B8", ""
+        css = "flow-arrow-forward"
+    label_html = f'<span class="flow-edge-label">{html.escape(label)}</span>' if label else ""
+    return (
+        f'<div class="flow-arrow-wrap {css}">'
+        f'<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">'
+        f'<line x1="2" y1="11" x2="26" y2="11" stroke="{stroke}" stroke-width="2.5"{dash}/>'
+        f'<polygon points="26,6 33,11 26,16" fill="{stroke}"/>'
+        f"</svg>{label_html}</div>"
+    )
+
+
+def _legend_html() -> str:
+    color_items = "".join(
+        f'<span class="flow-legend-item"><i style="background:{color}"></i>{html.escape(text)}</span>'
+        for color, text in COLOR_LEGEND
+    )
+    status_items = "".join(
+        f'<span class="flow-legend-item flow-legend-status"><i style="background:{color}"></i>{html.escape(text)}</span>'
+        for color, text in STATUS_LEGEND
+    )
+    return (
+        f'<div class="flow-legend">'
+        f'<div class="flow-legend-row"><span class="flow-legend-title">Renkler</span>{color_items}</div>'
+        f'<div class="flow-legend-row"><span class="flow-legend-title">Durum</span>{status_items}</div>'
+        f"</div>"
+    )
+
+
+def _linear_row_html(nodes: list[FlowNode]) -> str:
+    row = ['<div class="flow-row">']
+    for index, node in enumerate(nodes):
+        row.append(_card_html(node))
+        if index < len(nodes) - 1:
+            row.append(_arrow_html("forward"))
+    row.append("</div>")
+    return "".join(row)
+
+
+def _tool_loop_html(select: FlowNode, tools: list[FlowNode], title: str) -> str:
+    pool = "".join(_card_html(tool) for tool in tools)
+    return (
+        f'<div class="flow-zone flow-tool-loop">'
+        f'<div class="flow-zone-head">'
+        f'<span class="flow-zone-icon">↺</span>'
+        f'<span class="flow-zone-title">Tool döngüsü · en fazla 10 tur</span>'
+        f'<span class="flow-zone-sub">{html.escape(title)}</span>'
+        f"</div>"
+        f'<div class="flow-tool-loop-body">'
+        f"{_card_html(select)}{_arrow_html('forward')}"
+        f'<div class="flow-parallel-wrap flow-in-loop">'
+        f'<div class="flow-parallel-grid">{pool}</div></div>'
+        f"</div>"
+        f'<div class="flow-loop-return">'
+        f'<svg class="flow-return-svg" viewBox="0 0 220 46" preserveAspectRatio="none" aria-hidden="true">'
+        f'<path d="M205 8 C205 38, 15 38, 15 8" fill="none" stroke="#7B5CFA" '
+        f'stroke-width="2.5" stroke-dasharray="7 5"/>'
+        f'<polygon points="15,8 8,12 15,16" fill="#7B5CFA"/>'
+        f"</svg>"
+        f'<span class="flow-return-label">Sonuç yetmezse · Qwen tekrar tool seçer</span>'
+        f"</div></div>"
+    )
+
+
+def _verify_branch_html(nodes: list[FlowNode], title: str) -> str:
+    skipped = all(node.status == "skipped" for node in nodes)
+    if skipped:
+        head = (
+            f'<div class="flow-zone-head flow-zone-muted">'
+            f'<span class="flow-zone-title">İddia kontrolü · {html.escape(title)} · kapalı</span></div>'
+        )
+    else:
+        head = (
+            f'<div class="flow-zone-head">'
+            f'<span class="flow-zone-icon">✓</span>'
+            f'<span class="flow-zone-title">İddia kontrolü · gerekirse tek düzeltme</span>'
+            f'<span class="flow-zone-sub">{html.escape(title)}</span></div>'
+        )
+    row = ['<div class="flow-verify-row">']
+    for index, node in enumerate(nodes):
+        row.append(_card_html(node))
+        if index < len(nodes) - 1:
+            row.append(_arrow_html("dashed", "sorun varsa"))
+    row.append("</div>")
+    return f'<div class="flow-zone flow-verify-branch">{head}{"".join(row)}</div>'
+
+
+def _pipeline_html(stages: list[FlowStage]) -> str:
+    chunks = ['<div class="flow-diagram">', _legend_html(), '<div class="flow-pipeline">']
+    for index, stage in enumerate(stages):
+        if index:
+            chunks.append(_arrow_html("forward"))
+        if stage.kind == "tool_loop" and stage.pool_nodes:
+            chunks.append(_tool_loop_html(stage.nodes[0], stage.pool_nodes, stage.title or ""))
+        elif stage.kind == "verify_branch":
+            chunks.append(_verify_branch_html(stage.nodes, stage.title or ""))
+        else:
+            chunks.append(_linear_row_html(stage.nodes))
+    chunks.append("</div></div>")
+    return "".join(chunks)
+
+
+def render_flow_panel(nodes: list[FlowNode], title: str = "Çalışma akışı") -> None:
+    import streamlit as st
+    if title:
+        st.markdown(f"**{title}**")
+    st.markdown(_pipeline_html(build_stages(nodes)), unsafe_allow_html=True)
+
+
+def _activity_row(event: Event, results: list[Result], dot_kind: str) -> tuple[str, str, str, str]:
+    title = event_title(event, results) if results else event.title
+    desc = KIND_ICON.get(event.kind, event.kind)
+    if event.detail:
+        desc = event.detail.splitlines()[0][:90]
+    time_label = f"{event.seconds:.1f} sn" if event.seconds is not None else "—"
+    return title, desc, time_label, dot_kind
+
+
+def activity_items_from_events(events: list[Event], results: list[Result] | None = None,
+                               running: bool = False) -> list[tuple[str, str, str, str]]:
+    """Live feed rows while the engine is running."""
+    results = results or []
+    items = []
+    recent = events[-8:]
+    for index, event in enumerate(recent):
+        if event.kind == "error":
+            dot = "error"
+        elif event.kind == "tool":
+            dot = "tool"
+        elif running and index == len(recent) - 1:
+            dot = "running"
+        else:
+            dot = "done"
+        items.append(_activity_row(event, results, dot))
+    return items
+
+
+def activity_items(result) -> list[tuple[str, str, str, str]]:
+    """Build (title, desc, time, kind) rows for the activity feed panel."""
+    items: list[tuple[str, str, str, str]] = []
+    results = result.workspace.results if result else []
+    for event in (result.events if result else []):
+        kind = "error" if event.kind == "error" else ("tool" if event.kind == "tool" else "done")
+        items.append(_activity_row(event, results, kind))
+    return items[-8:]

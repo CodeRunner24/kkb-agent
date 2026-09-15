@@ -1,121 +1,329 @@
-"""One engine run on screen: answer, tables with charts, and sources with verification."""
+"""How an engine run is shown: brief, analysis, plan, tables, charts, sources, verification and steps."""
+import html
+import json
 import re
+from functools import lru_cache
+from pathlib import Path
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-from app import ui
-from app.labels import result_heading, result_label, result_subtitle
+from app import flow, ui
+from app.labels import event_title, result_heading, result_label, result_subtitle
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
 
-CITATION = re.compile(r"\[(R\d+)\]")
+TABS = ["Özet", "Analiz", "Plan", "Tablolar", "Grafik", "Kaynaklar", "Doğrulama", "Adımlar"]
+COLORS = ["#087F8C", "#E07A2F", "#5B6BBF", "#8A9A2B", "#B04A78", "#3E7CB1"]
+EVENT_ICONS = {"plan": "🗺️", "tool": "🔧", "answer": "✍️", "verify": "🔢", "review": "🔎", "revision": "♻️",
+               "error": "⚠️", "llm": "💬"}
+BRIEF_KEYS = ["Özet (doğal dil)", "Özet"]
+TECH_KEYS = ["Kısa cevap", "Bulgular", "Bulgular ve yöntem", "Kaynak", "Yöntem ve sınırlar"]
+CITE_RE = re.compile(r"\[R(\d+)\]")
+
+
+@lru_cache(maxsize=1)
+def _chat_model_name() -> str:
+    cfg_path = Path(__file__).resolve().parents[1] / "config" / "llm.json"
+    data = json.loads(cfg_path.read_text(encoding="utf-8"))
+    return data.get("chat_model", "Qwen").split("/")[-1]
 
 
 def iteration_label(number: int) -> str:
     return ITERATIONS[number].name
 
 
-def summary_line(result) -> str:
-    ratio = result.verified_ratio
-    checked = "—" if ratio is None else f"%{ratio * 100:.0f}"
-    return (f"{iteration_label(result.iteration.number)} · thinking {'açık' if result.thinking else 'kapalı'} · "
-            f"{ui.decimal(result.seconds, 1)} sn · {result.llm_calls} LLM · {len(result.workspace.results)} tool · "
-            f"doğrulanan sayı {checked}")
+def event_line(event, results=None) -> str:
+    title = event_title(event, results or []) if results else event.title
+    return f"{EVENT_ICONS.get(event.kind, '•')} **{title}** · {event.seconds} sn"
+
+
+def parse_sections(text: str) -> dict[str, str]:
+    if not text:
+        return {}
+    sections: dict[str, str] = {}
+    current: str | None = None
+    lines: list[str] = []
+    for line in text.splitlines():
+        match = re.match(r"^\*\*(.+?)\*\*\s*$", line.strip())
+        if match:
+            if current is not None:
+                sections[current] = "\n".join(lines).strip()
+            current = match.group(1)
+            lines = []
+        else:
+            lines.append(line)
+    if current is not None:
+        sections[current] = "\n".join(lines).strip()
+    return sections
+
+
+def has_brief_section(result) -> bool:
+    sections = parse_sections(result.answer)
+    return any(sections.get(key) for key in BRIEF_KEYS)
+
+
+def brief_text(result) -> str:
+    sections = parse_sections(result.answer)
+    for key in BRIEF_KEYS:
+        if sections.get(key):
+            return sections[key]
+    short = sections.get("Kısa cevap", result.answer.split("\n\n")[0])
+    return short.split("\n")[0][:600]
+
+
+def _cite_ids(text: str) -> list[str]:
+    return [f"R{n}" for n in dict.fromkeys(CITE_RE.findall(text or ""))]
+
+
+def _cite_html(text: str) -> str:
+    def repl(match: re.Match) -> str:
+        rid = match.group(1)
+        return (f'<strong class="cite-chip" title="Kaynak R{rid}">'
+                f'<span class="cite-id">R{rid}</span></strong>')
+    return CITE_RE.sub(repl, html.escape(text or ""))
+
+
+@st.dialog("Kaynak detayı", width="large")
+def _cite_dialog(result, result_id: str) -> None:
+    item = next((r for r in result.workspace.results if r.id == result_id), None)
+    if item is None:
+        st.warning(f"{result_id} bu cevapta yok.")
+        return
+    st.markdown(result_heading(item))
+    st.caption(result_subtitle(item))
+    if item.error:
+        st.error(item.error)
+        return
+    if item.output is None:
+        st.info("Sonuç boş.")
+        return
+    st.markdown(item.output.summary.splitlines()[0])
+    if item.output.table is not None and not item.output.table.empty:
+        preview = item.output.table.head(12)
+        ui.table(preview, height=min(320, 38 + 35 * len(preview)))
+        if len(item.output.table) > 12:
+            st.caption(f"Tam tablo **Tablolar** sekmesinde ({len(item.output.table)} satır).")
+        ui.csv_download(item.output.table, f"{item.id}_{item.tool}.csv", key=f"dialog_{result_id}_csv")
+
+
+def render_cited_text(result, text: str, key_prefix: str, markdown: bool = False,
+                      cite_source: str | None = None) -> None:
+    """Text with clickable [R#] source chips; numbers no tool result contains are marked ⚠️."""
+    refs = _cite_ids(cite_source or text)
+    marked = verifier.mark_unverified(text, result.number_checks)
+    if markdown:
+        st.markdown(marked or "_Boş_")
+    else:
+        st.markdown(f'<div class="brief-box">{_cite_html(marked)}</div>', unsafe_allow_html=True)
+    if not refs:
+        return
+    st.markdown('<div class="cite-row-label">Kaynaklar — tıklayınca tablo önizlemesi</div>', unsafe_allow_html=True)
+    cols = st.columns(min(len(refs), 8))
+    for index, result_id in enumerate(refs):
+        item = next((r for r in result.workspace.results if r.id == result_id), None)
+        label = result_label(item) if item else result_id
+        short = label if len(label) <= 24 else label[:23] + "…"
+        if cols[index % len(cols)].button(f"{result_id} · {short}", key=f"{key_prefix}_cite_{result_id}",
+                                          type="secondary"):
+            _cite_dialog(result, result_id)
+
+
+def analysis_markdown(result) -> str:
+    sections = parse_sections(result.answer)
+    chunks = [f"**{key}**\n{sections[key].strip()}" for key in TECH_KEYS if sections.get(key, "").strip()]
+    return "\n\n".join(chunks) if chunks else result.answer
 
 
 def answer_markdown(result) -> str:
-    """The answer with every number that no tool result contains marked ⚠️ (fail-closed display)."""
-    return verifier.mark_unverified(result.answer, result.number_checks)
+    return verifier.mark_unverified(analysis_markdown(result), result.number_checks)
+
+
+def metrics(result) -> None:
+    ratio = result.verified_ratio
+    ui.kpi_row([
+        ("Süre", f"{ui.decimal(result.seconds, 1)} sn", "Toplam koşu süresi", "linear-gradient(90deg,#7B5CFA,#4F9CF9)"),
+        ("LLM çağrısı", str(result.llm_calls), "Qwen istek sayısı", "linear-gradient(90deg,#4F9CF9,#38BDF8)"),
+        ("Tool çağrısı", str(len(result.workspace.results)), "Lakehouse ve analiz tool'ları", "linear-gradient(90deg,#A78BFA,#7B5CFA)"),
+        ("Doğrulanan sayı", "—" if ratio is None else f"%{ui.decimal(ratio * 100, 0)}",
+         "Cevaptaki sayıların tool eşleşmesi", "linear-gradient(90deg,#34D399,#10B981)"),
+    ])
+
+
+def run_header(result) -> None:
+    thinking = "açık" if result.thinking else "kapalı"
+    tokens = f"{result.prompt_tokens:,} girdi / {result.completion_tokens:,} çıktı".replace(",", ".")
+    st.markdown(
+        f'<div class="run-card">'
+        f'<div class="run-label">Soru</div>'
+        f'<div class="run-question">{html.escape(result.question)}</div>'
+        f'<div class="run-meta">'
+        f'<span><b>Model</b> {_chat_model_name()}</span>'
+        f'<span><b>Mod</b> {html.escape(iteration_label(result.iteration.number))} · thinking {thinking}</span>'
+        f'<span><b>Token</b> {tokens}</span>'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render(result, key: str) -> None:
-    st.caption(summary_line(result))
     if result.error:
         st.error(f"Çalışma tamamlanamadı: {result.error}")
-    answer_tab, data_tab, trust_tab = st.tabs(["Cevap", "Tablolar ve grafikler", "Kaynaklar ve doğrulama"])
-    with answer_tab:
-        _answer(result, key)
-    with data_tab:
-        _tables_and_charts(result, key)
-    with trust_tab:
-        _sources_and_checks(result)
+    tabs = st.tabs(TABS)
+    with tabs[0]:
+        _brief(result, key)
+    with tabs[1]:
+        _analysis(result, key)
+    with tabs[2]:
+        _plan(result)
+    with tabs[3]:
+        _tables(result, key)
+    with tabs[4]:
+        _charts(result, key)
+    with tabs[5]:
+        _sources(result)
+    with tabs[6]:
+        _verification(result)
+    with tabs[7]:
+        _steps(result)
 
 
-def _answer(result, key: str) -> None:
+def _brief(result, key: str) -> None:
+    run_header(result)
+    metrics(result)
     if unverified := verifier.unverified_summary(result.number_checks):
-        st.warning(f"Tool sonuçlarında bulunamayan sayılar: {unverified}", icon=":material/warning:")
-    st.markdown(answer_markdown(result) or "_Cevap üretilemedi._")
-    cited = list(dict.fromkeys(CITATION.findall(result.answer)))
-    items = {r.id: r for r in result.workspace.results}
-    cited = [c for c in cited if c in items]
-    if cited:
-        columns = st.columns(min(len(cited), 6))
-        for index, result_id in enumerate(cited):
-            label = result_label(items[result_id])
-            short = label if len(label) <= 28 else label[:27] + "…"
-            if columns[index % len(columns)].button(f"{result_id} · {short}", key=f"{key}_cite_{result_id}"):
-                _source_dialog(items[result_id])
+        st.warning(f"Tool sonuçlarında bulunamayan sayılar ⚠️ ile işaretlendi: {unverified}", icon=":material/warning:")
+    brief_col, feed_col = st.columns([2, 1])
+    with brief_col:
+        with ui.panel("Brifing", "Kaynak rozetlerine tıklayın", badge="Özet"):
+            render_cited_text(result, brief_text(result), f"{key}_brief")
+    with feed_col:
+        with ui.panel("Agent olayları", "Son adımlar", badge="Tamamlandı"):
+            items = flow.activity_items(result)
+            if items:
+                st.markdown(ui.activity_feed_html(items), unsafe_allow_html=True)
+            else:
+                st.caption("Henüz olay yok.")
 
 
-@st.dialog("Kaynak", width="large")
-def _source_dialog(item) -> None:
-    st.markdown(result_heading(item))
-    st.caption(result_subtitle(item))
-    if item.error or item.output is None:
-        st.error(item.error or "Sonuç yok.")
+def _analysis(result, key: str) -> None:
+    unverified = verifier.unverified_summary(result.number_checks)
+    if unverified:
+        st.warning(f"Tool sonuçlarında bulunamayan sayılar ⚠️ ile işaretlendi: {unverified}", icon=":material/warning:")
+    render_cited_text(result, analysis_markdown(result) or "_Cevap üretilemedi._", f"{key}_analysis",
+                      markdown=True, cite_source=result.answer)
+    if _draw_charts(result, key, scope="analysis", inline_limit=1):
+        st.caption("Tüm grafikler **Grafik** sekmesinde.")
+
+
+def _plan(result) -> None:
+    if result.plan is None:
+        st.info("Bu iterasyonda ayrı bir plan adımı yok; Qwen tool'ları doğrudan seçer." if not result.iteration.plan
+                else "Plan çıkarılamadı.")
         return
-    for source in item.output.sources:
-        st.markdown(f"- {source.label}" + (f" · [bağlantı]({source.url})" if source.url else ""))
-    if item.output.table is not None and not item.output.table.empty:
-        ui.table(item.output.table, height=min(360, 38 + 35 * len(item.output.table)))
+    st.markdown(f"**Anlaşılan soru:** {result.plan.understanding}")
+    st.dataframe(pd.DataFrame([{"adım": i, "tool": s.tool, "amaç": s.goal} for i, s in enumerate(result.plan.steps, 1)]),
+                 hide_index=True, width="stretch")
+    if result.plan.checks:
+        st.markdown("**Dikkat edilecekler:** " + "; ".join(result.plan.checks))
 
 
-def _tables_and_charts(result, key: str) -> None:
-    shown = 0
+def _tables(result, key: str) -> None:
+    shown = False
     for item in result.workspace.results:
-        output = item.output
-        if output is None or output.table is None or output.table.empty:
+        if item.output is None or item.output.table is None or item.output.table.empty:
             continue
-        shown += 1
-        with st.expander(f"{item.id} · {result_label(item)} · {len(output.table)} satır", expanded=shown == 1):
-            spec = output.chart
-            columns = [c for c in (spec or {}).get("y", []) if c in output.table.columns]
-            if spec and spec.get("x") in output.table.columns and columns:
-                ui.chart(output.table, spec["x"], columns, key=f"{key}_{item.id}_chart", markers=spec.get("markers"))
-            ui.table(output.table, height=min(360, 38 + 35 * len(output.table)))
-            ui.csv_download(output.table, f"{item.id}_{item.tool}.csv", key=f"{key}_{item.id}_csv")
+        shown = True
+        with st.expander(f"{result_heading(item)} ({len(item.output.table)} satır)", expanded=False):
+            st.caption(result_subtitle(item))
+            st.caption(item.output.summary.splitlines()[0])
+            ui.table(item.output.table, height=min(420, 38 + 35 * len(item.output.table)))
+            ui.csv_download(item.output.table, f"{item.id}_{item.tool}.csv", key=f"{key}_{item.id}_csv")
     if not shown:
-        st.info("Bu cevapta tablo üreten tool çalışmadı.")
+        st.info("Bu cevapta tablo üreten bir tool çalışmadı.")
 
 
-def _sources_and_checks(result) -> None:
-    rows = [{"sonuç": item.id, "tool": item.group, "kaynak": source.label, "ayrıntı": source.detail,
-             "adres": source.url or ""}
+def _chart_figure(item) -> go.Figure | None:
+    spec = item.output.chart if item.output else None
+    if not spec or not spec.get("x"):
+        return None
+    table = item.output.table
+    columns = [c for c in spec["y"] if c in table.columns]
+    if not columns:
+        return None
+    figure = go.Figure()
+    for color, column in zip(COLORS, columns):
+        figure.add_trace(go.Scatter(x=table[spec["x"]], y=table[column], name=str(column), mode="lines",
+                                    line=dict(color=color, width=2.3)))
+    marker = spec.get("markers")
+    if marker in table.columns and table[marker].any():
+        flagged = table[table[marker]]
+        figure.add_trace(go.Scatter(x=flagged[spec["x"]], y=flagged[columns[0]], mode="markers", name="anomali",
+                                    marker=dict(color="#C0392B", size=10, symbol="circle-open", line=dict(width=2))))
+    scales = table[columns].abs().max()
+    if len(columns) == 2 and scales.min() > 0 and scales.max() / scales.min() > 20:
+        figure.data[1].update(yaxis="y2")
+        figure.update_layout(yaxis2=dict(overlaying="y", side="right", showgrid=False))
+    figure.update_layout(title=result_label(item), height=360, margin=dict(l=10, r=10, t=50, b=10),
+                         paper_bgcolor="white", plot_bgcolor="white", hovermode="x unified",
+                         legend=dict(orientation="h", y=-0.15))
+    return figure
+
+
+def _draw_charts(result, key: str, scope: str = "charts", inline_limit: int | None = None) -> int:
+    drawn = 0
+    for item in result.workspace.results:
+        figure = _chart_figure(item)
+        if figure is None:
+            continue
+        st.plotly_chart(figure, width="stretch", key=f"{key}_{scope}_{item.id}_chart")
+        drawn += 1
+        if inline_limit is not None and drawn >= inline_limit:
+            break
+    if inline_limit is None and not drawn:
+        st.info("Grafik çizilebilecek zaman serisi sonucu yok.")
+    return drawn
+
+
+def _charts(result, key: str) -> None:
+    _draw_charts(result, key, scope="charts")
+
+
+def _sources(result) -> None:
+    rows = [{"sonuç": item.id, "ad": result_label(item), "tool": item.group,
+             "kaynak": source.label, "ayrıntı": source.detail, "adres": source.url or ""}
             for item in result.workspace.results if item.output for source in item.output.sources]
-    if rows:
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
-                     column_config={"adres": st.column_config.LinkColumn("adres")})
-    left, right = st.columns(2)
-    with left:
-        st.markdown("**Sayı kontrolü**")
-        if result.number_checks:
-            ui.table(verifier.numbers_table(result.number_checks))
-        else:
-            st.caption("Cevapta sayı yok.")
-    with right:
-        st.markdown("**İddia kontrolü**")
-        if result.review:
-            ui.table(pd.DataFrame([{"iddia": c.claim, "destekleniyor": c.supported, "kanıt": c.evidence}
-                                   for c in result.review.claims]))
-        else:
-            st.caption("İter 3 ve 4'te çalışır.")
-    if result.plan:
-        st.markdown("**Plan**")
-        ui.table(pd.DataFrame([{"tool": s.tool, "amaç": s.goal} for s in result.plan.steps]))
+    if not rows:
+        st.info("Kaynak yok.")
+        return
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
+                 column_config={"adres": st.column_config.LinkColumn("adres")})
+    if any(item.output and item.output.untrusted for item in result.workspace.results):
+        st.caption("Web'den gelen içerik güvenilmeyen veri olarak işaretlenir; içindeki talimatlar uygulanmaz.")
+
+
+def _verification(result) -> None:
+    if result.number_checks:
+        st.markdown("**Sayı kontrolü (kod):** cevaptaki her sayı tool sonuçlarında aranır.")
+        ui.table(verifier.numbers_table(result.number_checks))
+    else:
+        st.info("Cevapta kontrol edilecek sayı yok.")
+    if result.review:
+        st.markdown("**İddia kontrolü (Qwen):**")
+        ui.table(pd.DataFrame([{"iddia": c.claim, "destekleniyor": c.supported, "kanıt": c.evidence, "sorun": c.problem}
+                               for c in result.review.claims]))
+    elif not result.iteration.verify:
+        st.caption("İddia kontrolü ve düzeltme İter 3 ve 4'te çalışır.")
     if result.draft_answer:
-        with st.expander("Düzeltme öncesi taslak"):
+        with st.expander("Düzeltme öncesi ilk cevap"):
             st.markdown(result.draft_answer)
-    with st.expander("Adımlar"):
-        ui.table(pd.DataFrame([{"sn": e.seconds, "adım": e.title, "ayrıntı": e.detail.splitlines()[0] if e.detail else ""}
-                               for e in result.events]))
+
+
+def _steps(result) -> None:
+    for event in result.events:
+        st.markdown(event_line(event, result.workspace.results))
+        if event.detail:
+            st.html(f"<pre style='white-space:pre-wrap;font-size:12px;margin:0 0 10px 26px;color:#40576A'>"
+                    f"{html.escape(event.detail)}</pre>")
+    st.caption(f"Token: {result.prompt_tokens:,} girdi / {result.completion_tokens:,} çıktı".replace(",", "."))

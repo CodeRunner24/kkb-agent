@@ -6,7 +6,7 @@ from kkb_agent.agents.engine import ITERATIONS
 from kkb_agent.lakehouse.paths import CATALOG_PATH
 
 APP = "app/streamlit_app.py"
-PAGES = ["Sohbet", "Karşılaştırma", "Veri"]
+PAGES = ["Sohbet", "Karşılaştırma", "Veri katmanları", "Genel bakış", "Tablolar", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
 
 
 @pytest.mark.parametrize("path", [".env", "../.env", "data/raw/../../.env", "C:/Windows/win.ini"])
@@ -118,7 +118,7 @@ def test_every_layer_shows_charts_and_rows(lakehouse, layer):
 
     app = AppTest.from_file(APP, default_timeout=240)
     app.run()
-    app.sidebar.radio(key="page").set_value("Veri").run()
+    app.sidebar.radio(key="page").set_value("Veri katmanları").run()
     app.radio(key="layer").set_value(layer).run()
     assert not app.exception and not app.error, [e.value for e in app.error]
     assert app.dataframe, "table rows are shown"

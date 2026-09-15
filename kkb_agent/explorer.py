@@ -160,6 +160,8 @@ PERIOD_EXPRESSIONS = [  # how a table's rows map to a calendar month, first matc
     ({"period_year", "period_month"}, "make_date(period_year::INT, period_month::INT, 1)"),
     ({"date_text"}, "date_trunc('month', try_strptime(date_text, '%d.%m.%Y'))"),
     ({"break_date"}, "date_trunc('month', break_date)"),
+    ({"period_text"}, "date_trunc('month', coalesce(try_strptime(period_text, '%d-%m-%Y'), "
+                      "try_strptime(period_text, '%Y-%m-%d'), try_strptime(period_text || '-1', '%Y-%m-%d')))"),
 ]
 
 
