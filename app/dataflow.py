@@ -71,6 +71,11 @@ def _refs(arguments) -> list[tuple[str, str]]:
 ANALYSIS_TOOLS = ("detect_anomalies", "detect_changes", "test_causality")
 
 
+def friendly(result_id: str) -> str:
+    """R3 -> "Kaynak 3", T1 -> "Önceki tablo 1" (the ids stay visible as a small note)."""
+    return f"Kaynak {result_id[1:]}" if result_id.startswith("R") else f"Önceki tablo {result_id[1:]}"
+
+
 def build(run, lake_columns=lambda name: [], show_errors: bool = False) -> tuple[list[Node], list[Edge]]:
     """lake_columns(name) -> column names of a lakehouse table, used for column-level SQL links."""
     from app.labels import result_label
@@ -90,18 +95,18 @@ def build(run, lake_columns=lambda name: [], show_errors: bool = False) -> tuple
         if result_id in nodes:
             return result_id
         prior = known.get(result_id)
-        return source(result_id, f"{result_id} · önceki adım tablosu", _columns(prior) if prior else [], PRIOR_COLOR)
+        return source(result_id, friendly(result_id), _columns(prior) if prior else [], PRIOR_COLOR, note=result_id)
 
     for step, result in enumerate(run.workspace.results, start=1):
         if result.error and not show_errors:
             continue
         arguments = result.arguments or {}
         color = ERROR_COLOR if result.error else GROUP_COLORS.get(result.group, SOURCE_COLOR)
-        note = result.error.splitlines()[0][:70] if result.error else result.group
+        note = result.error.splitlines()[0][:70] if result.error else f"{result.group} · {result.id}"
         rows = _columns(result)
         if result.tool in ANALYSIS_TOOLS and result.output is not None:  # the finding matters, not its columns
             rows = [line.strip("- ")[:70] for line in result.output.summary.splitlines()[:4]]
-        title = f"{step}. {result_label(result)[:42]} ({result.id})"
+        title = f"{friendly(result.id)} · {result_label(result)[:42]}"
         nodes[result.id] = Node(result.id, title, color, rows, note)
         sql = arguments.get("sql", "") if isinstance(arguments.get("sql"), str) else ""
 
@@ -152,14 +157,14 @@ def build(run, lake_columns=lambda name: [], show_errors: bool = False) -> tuple
     edges += [Edge("question", n, label="") for n in nodes if n not in targets and n != "question"
               and not n.startswith(("gold.", "silver.", "bronze.", "meta.", "web:")) and n in known]
     cited = list(dict.fromkeys(re.findall(r"\[([RT]\d+)\]", run.answer or "")))
-    answer_rows = [f"{c} kaynak gösterildi" for c in cited]
+    answer_rows = [f"{friendly(c)} kullanıldı" for c in cited]
     if run.table_id and run.main_result_id:
-        answer_rows.append(f"ana tablo → {run.table_id}")
+        answer_rows.append(f"ana tablo → {friendly(run.table_id)}")
     nodes["answer"] = Node("answer", "Cevap", ANSWER_COLOR, answer_rows,
                            f"{sum(c.verified for c in run.number_checks)}/{len(run.number_checks)} sayı doğrulandı")
     for cite in cited:
         if cite in nodes:
-            edges.append(Edge(cite, "answer", None, f"{cite} kaynak gösterildi"))
+            edges.append(Edge(cite, "answer", None, f"{friendly(cite)} kullanıldı"))
     if run.main_result_id in nodes and run.main_result_id not in cited:
         edges.append(Edge(run.main_result_id, "answer", None, None, "ana tablo"))
     return list(nodes.values()), edges

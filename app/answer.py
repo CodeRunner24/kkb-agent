@@ -81,7 +81,7 @@ def _cite_html(text: str) -> str:
     def repl(match: re.Match) -> str:
         rid = match.group(1)
         return (f'<strong class="cite-chip" title="Kaynak {rid}">'
-                f'<span class="cite-id">{rid}</span></strong>')
+                f'<span class="cite-id">{dataflow.friendly(rid)}</span></strong>')
     return CITE_RE.sub(repl, html.escape(text or ""))
 
 
@@ -125,7 +125,7 @@ def render_cited_text(result, text: str, key_prefix: str, markdown: bool = False
         item = next((r for r in [*result.workspace.prior, *result.workspace.results] if r.id == result_id), None)
         label = result_label(item) if item else result_id
         short = label if len(label) <= 24 else label[:23] + "…"
-        if cols[index % len(cols)].button(f"{result_id} · {short}", key=f"{key_prefix}_cite_{result_id}",
+        if cols[index % len(cols)].button(f"{dataflow.friendly(result_id)} · {short}", key=f"{key_prefix}_cite_{result_id}",
                                           type="secondary"):
             _cite_dialog(result, result_id)
 

@@ -43,7 +43,7 @@ def test_graph_links_sources_tools_and_answer_at_column_level():
     assert ("gold.housing_finance_monthly", "R1", "housing_loans_million_try") not in links  # kept from T1, not gold
     assert ("R1", "R2", "housing_loan_rate_pct") in links                        # analysis tool reads one column
     assert ("R2", "answer", None) in links and by_id["R3"].color == dataflow.ERROR_COLOR
-    assert "ana tablo → T2" in by_id["answer"].rows
+    assert "ana tablo → Önceki tablo 2" in by_id["answer"].rows and by_id["T1"].title == "Önceki tablo 1"
 
 
 def test_dot_output_is_valid_shape():
