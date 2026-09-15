@@ -214,15 +214,11 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 
 | Ekran | Ne gösterir? |
 | --- | --- |
-| Sohbet | Qwen agent: iterasyon 1–4, thinking toggle, dashboard arayüz, brifing, canlı akış, [R#] kaynak chip’leri |
-| Karşılaştırma | Aynı soru dört iterasyonda yan yana; golden-set skorları |
-| Genel bakış | Raw → Bronze → Silver → Gold yolculuğu, bütün tablolar ve boyutları |
-| Tablolar | Herhangi bir tabloyu sayfa sayfa gezme; metin/aralık filtresi, sıralama, sütun sözlüğü, CSV |
-| Seri keşfi | "konut kredisi faiz", "ipotekli ankara" gibi arama; banka grubu/il/tarih seçimi, grafik, veri |
-| Kaynak ve dönüşüm | Kaynakta yazan değer ↔ temiz değer, uygulanan kural, özgün kaynak dosya |
-| Konut analizi | Gold senaryo tablosu: Türkçe göstergeler, grafikler, hesap ve kaynak sözlüğü |
+| Sohbet | Üstte soru kutusu, iterasyon ve thinking seçimi; altında motorun gerçek adımları canlı yanar; cevap üç sekmede: Cevap · Tablolar ve grafikler · Kaynaklar ve doğrulama |
+| Karşılaştırma | Aynı soru seçilen iterasyonlarda yan yana; test seti skorları |
+| Veri | Bronze / Silver / Gold seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablolar |
 
-**Sohbet ekranı gerçek agent motoruna bağlıdır.** Qwen tool seçer, sayılar kodla doğrulanır; cevap Özet / Analiz / Tablolar / Grafik / Kaynaklar sekmelerinde gösterilir.
+Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
 
 Değerlendirme:
 
@@ -310,10 +306,10 @@ KKB/
 │   ├── streamlit_app.py          # giriş: kenar menü ve sayfa yönlendirme
 │   ├── data.py                   # önbellekli veri erişimi (kkb_agent/explorer.py üzerinden)
 │   ├── ui.py                     # dashboard teması, KPI kartları, panel bileşenleri
-│   ├── answer.py                 # cevap render: Özet, Analiz, tablolar, grafik, doğrulama
-│   ├── flow.py                   # agent akış timeline (canlı + PNG export)
+│   ├── answer.py                 # bir cevabın ekranı: cevap, tablolar ve grafikler, kaynak ve doğrulama
+│   ├── flow.py                   # motorun gerçek adımları, olaylarla canlı
 │   ├── labels.py                 # R1/R2… için anlaşılır tool başlıkları
-│   └── views/                    # chat, compare, overview, tables, series, lineage, housing
+│   └── views/                    # chat, compare, lakehouse (Bronze/Silver/Gold)
 ├── config/
 │   ├── llm.json                  # Qwen ve MIA ayarları
 │   ├── glossary.csv              # gösterge sözlüğü
@@ -353,7 +349,7 @@ KKB/
 │   ├── 40_build_search_index.py  # Qwen embedding → data/index/
 │   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
-├── tests/                        # otomatik testler (102 test)
+├── tests/                        # otomatik testler (106 test)
 ├── .env                          # Git’e girmez
 ├── .env.example
 ├── .gitignore
@@ -393,7 +389,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **102 test** geçiyor. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **106 test** geçiyor. İterasyon değerlendirmesi henüz yalnızca 3 PDF sorusu × İter 1 ile denendi; 30 soru × 4 iterasyon koşusu yapılmadı. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 

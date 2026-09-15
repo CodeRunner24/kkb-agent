@@ -4,14 +4,12 @@ from functools import lru_cache
 from kkb_agent.lakehouse.connection import connect
 from kkb_agent.tools import TOOLS
 
-ANSWER_FORMAT = """Write the final answer in Turkish, in Markdown, with these sections:
-**Özet (doğal dil)** – 4–8 sentences in plain conversational Turkish, as if briefing an analyst.
-  Start yes/no questions with Evet, Hayır or Kısmen on the first line.
-  Every number must have [R#] right after it. No jargon; no markdown tables here.
-**Kısa cevap** – at most 2–3 sentences; technical but concise.
-**Bulgular** – bullet points; put [R#] right after every number, e.g. "%37,3 [R2]".
-  Do not paste full tables here; say "Tablolar sekmesinde" if a long table exists.
-**Yöntem ve sınırlar** – data, methods, caveats (units, nominal vs real, correlation is not causation).
+ANSWER_FORMAT = """Write the final answer in Turkish, in Markdown, with exactly two sections:
+**Özet** – 3 to 6 sentences in plain Turkish that directly answer the question. Start yes/no questions with
+  Evet, Hayır or Kısmen. Mention only the few numbers that matter.
+**Bulgular ve yöntem** – short bullet points: the key figures, which data and methods were used, and caveats
+  (units, nominal vs real, correlation is not causation). Do not paste long tables; the UI shows them.
+Put the result id in brackets right after every number, e.g. "%37,3 [R2]".
 Use Turkish number format (1.234,5). Only write numbers that appear in tool results; round them as shown there."""
 
 

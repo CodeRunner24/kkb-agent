@@ -51,6 +51,8 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
             state.plan = make_plan(state, meta_thinking, emit)
         state.answer = tool_loop(state, thinking, emit)
         state.number_checks = verifier.check_numbers(state.answer, state.workspace)
+        unverified = sum(not check.verified for check in state.number_checks)
+        emit("verify", "Sayı kontrolü", f"{len(state.number_checks)} sayı, {unverified} doğrulanamadı")
         if state.iteration.verify:
             review_and_revise(state, thinking, meta_thinking, emit)
     except Exception as error:  # the UI shows the error with the steps that did run
@@ -85,16 +87,15 @@ def make_plan(state: RunResult, thinking: bool, emit) -> Plan | None:
 
 
 def tool_loop(state: RunResult, thinking: bool, emit) -> str:
-    messages = [{"role": "system", "content": prompts.system_prompt()}]
-    if state.plan:
-        messages.append({"role": "system", "content": "Follow this plan, adapting it if a step fails:\n"
-                                                      + state.plan.model_dump_json(indent=1)})
-    messages.append({"role": "user", "content": state.question})
+    system = prompts.system_prompt()
+    if state.plan:  # one system message only: the Qwen chat template rejects a second one
+        system += "\n\nFollow this plan, adapting it if a step fails:\n" + state.plan.model_dump_json(indent=1)
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
 
     for _ in range(MAX_TOOL_ROUNDS):
         reply = _chat(state, messages, tools=schemas(), thinking=thinking)
         if not reply.tool_calls:
-            emit("answer", "Cevap yazıldı", f"{reply.seconds} sn")
+            emit("answer", "Taslak cevap", f"{reply.seconds} sn")
             return reply.content
         messages.append(reply.as_message())
         for call in reply.tool_calls:
@@ -112,7 +113,7 @@ def tool_loop(state: RunResult, thinking: bool, emit) -> str:
 
     messages.append({"role": "user", "content": "Tool call limit reached. Write the final answer with the results you have."})
     reply = _chat(state, messages, thinking=thinking)
-    emit("answer", "Adım sınırında cevap yazıldı")
+    emit("answer", "Taslak cevap (adım sınırında)")
     return reply.content
 
 
@@ -132,8 +133,7 @@ def review_and_revise(state: RunResult, thinking: bool, meta_thinking: bool, emi
     for claim in state.review.unsupported if state.review else []:
         problems.append(f"- Unsupported claim: {claim.claim} ({claim.problem})")
     checked = len(state.review.claims) if state.review else 0
-    emit("review", "Doğrulama", f"{len(state.number_checks)} sayı, {checked} iddia kontrol edildi; "
-                                f"{len(problems)} sorun")
+    emit("review", "İddia kontrolü", f"{checked} iddia kontrol edildi; {len(problems)} sorun")
     if not problems:
         return
 

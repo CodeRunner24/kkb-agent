@@ -1,148 +1,85 @@
-"""Agent run timeline: live during execution, static after completion."""
-from __future__ import annotations
+"""Live engine flow: the real steps of kkb_agent.agents.engine.run, lit up from its events.
 
+  Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü → İddia kontrolü (İter 3+)
+       → Düzeltme (İter 3+, only when problems were found) → Cevap
+"""
 import html
-import re
 from dataclasses import dataclass
-from datetime import datetime
-from pathlib import Path
 
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-
-from app.labels import event_title, result_label
+from kkb_agent.agents.engine import ITERATIONS
 from kkb_agent.agents.schemas import Event, RunResult
-from kkb_agent.lakehouse.paths import ROOT
-from kkb_agent.tools.base import Result
+from kkb_agent.tools import TOOLS
 
-STATUS_STYLE = {
-    "pending": ("#E8EEF2", "#5A7081", "Bekliyor"),
-    "running": ("#E6F4F6", "#087F8C", "Çalışıyor"),
-    "done": ("#FFFFFF", "#087F8C", "Tamam"),
-    "error": ("#FDEEEE", "#C0392B", "Hata"),
-}
-KIND_ICON = {"plan": "Plan", "tool": "Tool", "answer": "Cevap", "review": "Kontrol",
-             "revision": "Düzeltme", "error": "Hata", "llm": "Qwen"}
+TOOL_GROUPS = list(dict.fromkeys(tool.group for tool in TOOLS.values()))
+SHORT_GROUP = {"Lakehouse Tool": "Lakehouse", "Web Search Tool": "Web arama", "Web URL Agent Tool": "URL okuma",
+               "Anomali Tool": "Anomali", "Change Detection Tool": "Kırılma", "Causality Tool": "Nedensellik"}
 
 
 @dataclass
-class FlowNode:
-    node_id: str
+class Node:
+    key: str
     label: str
-    subtitle: str
-    seconds: float | None
-    status: str
-    kind: str
+    status: str      # waiting | running | done | skipped | error
+    detail: str = ""
 
 
-def _tool_nodes(results: list[Result]) -> list[FlowNode]:
-    return [FlowNode(r.id, result_label(r), f"{r.group} · {r.tool}", r.seconds, "done", "tool")
-            for r in results]
+def nodes(iteration: int, events: list[Event], running: bool, result: RunResult | None = None) -> list[Node]:
+    it = ITERATIONS[iteration]
+    kinds = [e.kind for e in events]
+    finished = result is not None and not running
+    tool_calls = [e for e in events if e.kind == "tool"]
+    review = next((e for e in events if e.kind == "review"), None)
+    verify = next((e for e in events if e.kind == "verify"), None)
+
+    steps = [
+        Node("question", "Soru", "done" if (events or running or result) else "waiting"),
+        Node("plan", "Plan", "skipped" if not it.plan else "done" if "plan" in kinds else "waiting",
+             "" if it.plan else "İter 2+"),
+        Node("tools", "Tool döngüsü", "done" if "answer" in kinds else "waiting",
+             f"{len(tool_calls)} çağrı" if tool_calls else "en fazla 10 tur"),
+        Node("draft", "Taslak cevap", "done" if "answer" in kinds else "waiting"),
+        Node("numbers", "Sayı kontrolü", "done" if verify else "waiting", verify.detail if verify else "kod"),
+        Node("review", "İddia kontrolü", "skipped" if not it.verify else "done" if review else "waiting",
+             review.detail if review else ("" if it.verify else "İter 3+")),
+        Node("revision", "Düzeltme", "skipped" if not it.verify else "done" if "revision" in kinds else "waiting",
+             "" if it.verify else "İter 3+"),
+        Node("answer", "Cevap", "done" if finished and not result.error else "waiting"),
+    ]
+    if it.verify and review and "revision" not in kinds and (finished or verify):
+        steps[6].status, steps[6].detail = "skipped", "gerekmedi"
+    if any(e.kind == "error" and e.title.startswith("Plan") for e in events):
+        steps[1].status, steps[1].detail = "error", "plansız devam"
+
+    pending = next((s for s in steps if s.status == "waiting"), None)
+    if pending and running:
+        pending.status = "running"
+    if result is not None and result.error and pending:
+        pending.status, pending.detail = "error", "durdu"
+    return steps
 
 
-def nodes_from_run(result: RunResult | None, events: list[Event] | None = None) -> list[FlowNode]:
-    events = events if events is not None else (result.events if result else [])
-    results = result.workspace.results if result else []
-    nodes: list[FlowNode] = [FlowNode("question", "Soru", "Kullanıcı sorusu", 0.0, "done", "question")]
-    seen_tools: set[str] = set()
-    for event in events:
-        status = "error" if event.kind == "error" else "done"
-        if event.kind == "tool":
-            match = re.match(r"(R\d+)", event.title or "")
-            if match and match.group(1) in seen_tools:
-                continue
-            if match:
-                seen_tools.add(match.group(1))
-            label = event_title(event, results) if results else event.title
-            nodes.append(FlowNode(match.group(1) if match else event.title, label,
-                                  KIND_ICON.get(event.kind, event.kind), event.seconds, status, event.kind))
-        elif event.kind in ("plan", "answer", "review", "revision", "error"):
-            nodes.append(FlowNode(event.kind, event.title, KIND_ICON.get(event.kind, ""), event.seconds, status, event.kind))
-    for result_item in results:
-        if result_item.id not in seen_tools:
-            nodes.append(FlowNode(result_item.id, result_label(result_item),
-                                  f"{result_item.group} · {result_item.tool}", result_item.seconds, "done", "tool"))
-    if nodes and nodes[-1].kind != "answer" and any(e.kind == "answer" for e in events):
-        pass
-    elif result and result.answer and not any(n.kind == "answer" for n in nodes):
-        nodes.append(FlowNode("answer", "Cevap yazıldı", "Qwen", result.seconds, "done", "answer"))
-    return nodes
+def tools_used(events: list[Event]) -> set[str]:
+    return {group for e in events if e.kind == "tool" for group in TOOL_GROUPS if f"· {group} ·" in e.title}
 
 
-def nodes_live(events: list[Event], results: list[Result], running: bool) -> list[FlowNode]:
-    nodes = nodes_from_run(None, events)
-    if running and nodes:
-        nodes.append(FlowNode("active", "Devam ediyor…", "Qwen / tool", None, "running", "llm"))
-    return nodes
-
-
-def _timeline_html(nodes: list[FlowNode]) -> str:
+def html_flow(steps: list[Node], used_groups: set[str], active_group: str | None = None) -> str:
     cards = []
-    for index, node in enumerate(nodes):
-        bg, border, _ = STATUS_STYLE.get(node.status, STATUS_STYLE["done"])
-        time_label = f"{node.seconds:.1f} sn" if node.seconds is not None else "—"
-        cards.append(
-            f'<div class="flow-card" style="background:{bg};border-color:{border}">'
-            f'<div class="flow-kind">{html.escape(KIND_ICON.get(node.kind, node.kind))}</div>'
-            f'<div class="flow-label">{html.escape(node.label)}</div>'
-            f'<div class="flow-sub">{html.escape(node.subtitle)}</div>'
-            f'<div class="flow-time">{time_label}</div></div>'
-        )
-        if index < len(nodes) - 1:
-            cards.append('<div class="flow-arrow">→</div>')
-    return f'<div class="flow-track">{"".join(cards)}</div>'
+    for step in steps:
+        body = f'<div class="fl-label">{html.escape(step.label)}</div>'
+        if step.key == "tools":
+            chips = "".join(
+                f'<span class="fl-chip {"on" if g in used_groups else ""} {"live" if g == active_group else ""}">'
+                f'{html.escape(SHORT_GROUP[g])}</span>' for g in TOOL_GROUPS)
+            body += f'<div class="fl-chips">{chips}</div>'
+        if step.detail:
+            body += f'<div class="fl-detail">{html.escape(step.detail)}</div>'
+        cards.append(f'<div class="fl-node {step.status} {"wide" if step.key == "tools" else ""}">{body}</div>')
+    return '<div class="fl-row">' + '<div class="fl-arrow">→</div>'.join(cards) + "</div>"
 
 
-def render_flow_panel(nodes: list[FlowNode], title: str = "Çalışma akışı") -> None:
-    import streamlit as st
-    if title:
-        st.markdown(f"**{title}**")
-    st.markdown(_timeline_html(nodes), unsafe_allow_html=True)
-
-
-def activity_items(result) -> list[tuple[str, str, str, str]]:
-    """Build (title, desc, time, kind) rows for the activity feed panel."""
-    from app.labels import event_title
-
-    items: list[tuple[str, str, str, str]] = []
-    results = result.workspace.results if result else []
-    for event in (result.events if result else []):
-        kind = "error" if event.kind == "error" else ("tool" if event.kind == "tool" else "done")
-        title = event_title(event, results) if results else event.title
-        desc = KIND_ICON.get(event.kind, event.kind)
-        if event.detail:
-            desc = event.detail.splitlines()[0][:90]
-        items.append((title, desc, f"{event.seconds} sn", kind))
-    if result and result.answer and not any(e.kind == "answer" for e in result.events):
-        items.append(("Cevap yazıldı", "Qwen analiz tamamlandı", f"{result.seconds} sn", "done"))
-    return items[-8:]
-
-
-def save_flow_png(nodes: list[FlowNode], run_key: str) -> Path | None:
-    if len(nodes) < 2:
-        return None
-    out_dir = ROOT / "outputs" / "runs"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    path = out_dir / f"{stamp}_{run_key}_flow.png"
-    fig, ax = plt.subplots(figsize=(max(8, len(nodes) * 1.6), 2.2))
-    ax.set_xlim(-0.5, len(nodes) - 0.5)
-    ax.set_ylim(0, 1)
-    ax.axis("off")
-    for index, node in enumerate(nodes):
-        bg, edge, _ = STATUS_STYLE.get(node.status, STATUS_STYLE["done"])
-        rect = mpatches.FancyBboxPatch((index - 0.42, 0.18), 0.84, 0.64, boxstyle="round,pad=0.02",
-                                       linewidth=1.2, edgecolor=edge, facecolor=bg)
-        ax.add_patch(rect)
-        label = node.label if len(node.label) <= 28 else node.label[:27] + "…"
-        ax.text(index, 0.62, label, ha="center", va="center", fontsize=8, fontweight="bold", color="#152739")
-        ax.text(index, 0.38, node.subtitle[:32], ha="center", va="center", fontsize=6.5, color="#5A7081")
-        if node.seconds is not None:
-            ax.text(index, 0.22, f"{node.seconds:.1f}s", ha="center", va="center", fontsize=6, color="#087F8C")
-        if index < len(nodes) - 1:
-            ax.annotate("", xy=(index + 0.48, 0.5), xytext=(index + 0.52, 0.5),
-                        arrowprops=dict(arrowstyle="->", color="#A6BBC9", lw=1.2))
-    fig.tight_layout()
-    fig.savefig(path, dpi=120, bbox_inches="tight", facecolor="white")
-    plt.close(fig)
-    return path
+def render(slot, iteration: int, events: list[Event], running: bool, result: RunResult | None = None) -> None:
+    last_tool = next((e for e in reversed(events) if e.kind == "tool"), None)
+    active = None
+    if running and last_tool and events[-1] is last_tool:
+        active = next((g for g in TOOL_GROUPS if f"· {g} ·" in last_tool.title), None)
+    slot.html(html_flow(nodes(iteration, events, running, result), tools_used(events), active))

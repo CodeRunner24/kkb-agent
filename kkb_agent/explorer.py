@@ -143,13 +143,46 @@ def table_page(schema: str, table: str, filters: dict | None = None, sort_column
         relation = f"{_quote(schema)}.{_quote(table)}"
         predicate = " WHERE " + " AND ".join(where) if where else ""
         total = con.execute(f"SELECT count(*) FROM {relation}{predicate}", args).fetchone()[0]
-        # Remaining columns break ties so pages stay stable when the sort column repeats.
-        order = [_quote(sort_column) + (" DESC" if descending else " ASC")] if sort_column else []
-        order += [_quote(c) for c in columns if c != sort_column]
-        frame = con.execute(
-            f"SELECT * FROM {relation}{predicate} ORDER BY {', '.join(order)} LIMIT ? OFFSET ?",
-            args + [page_size, page * page_size]).df()
+        # Remaining columns break ties so pages stay stable when the sort column repeats. Without a sort column
+        # the stored order is used: sorting 9 million silver rows on every page would be too slow.
+        order = ""
+        if sort_column:
+            keys = [_quote(sort_column) + (" DESC" if descending else " ASC")]
+            order = " ORDER BY " + ", ".join(keys + [_quote(c) for c in columns if c != sort_column])
+        frame = con.execute(f"SELECT * FROM {relation}{predicate}{order} LIMIT ? OFFSET ?",
+                            args + [page_size, page * page_size]).df()
     return frame, total
+
+
+PERIOD_EXPRESSIONS = [  # how a table's rows map to a calendar month, first match wins
+    ({"month"}, "month"),
+    ({"period_date"}, "date_trunc('month', period_date)"),
+    ({"period_year", "period_month"}, "make_date(period_year::INT, period_month::INT, 1)"),
+    ({"date_text"}, "date_trunc('month', try_strptime(date_text, '%d.%m.%Y'))"),
+    ({"break_date"}, "date_trunc('month', break_date)"),
+]
+
+
+def rows_per_month(schema: str, table: str) -> pd.DataFrame:
+    """Row count per calendar month (coverage), or an empty frame when the table has no period."""
+    with _connection() as con:
+        columns = set(_column_names(con, schema, table))
+        expression = next((sql for needed, sql in PERIOD_EXPRESSIONS if needed <= columns), None)
+        if expression is None:
+            return pd.DataFrame(columns=["month", "rows"])
+        return con.execute(
+            f"SELECT {expression} AS month, count(*) AS rows FROM {_quote(schema)}.{_quote(table)} "
+            "GROUP BY 1 HAVING month IS NOT NULL ORDER BY 1").df()
+
+
+def value_counts(schema: str, table: str, column: str, limit: int = 25) -> pd.DataFrame:
+    """Most frequent values of one column."""
+    with _connection() as con:
+        if column not in _column_names(con, schema, table):
+            raise ValueError("Bilinmeyen sütun")
+        return con.execute(
+            f"SELECT CAST({_quote(column)} AS VARCHAR) AS value, count(*) AS rows "
+            f"FROM {_quote(schema)}.{_quote(table)} GROUP BY 1 ORDER BY 2 DESC LIMIT ?", [limit]).df()
 
 
 def series_facets() -> dict[str, list[str]]:

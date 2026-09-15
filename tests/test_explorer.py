@@ -6,7 +6,7 @@ from kkb_agent.agents.engine import ITERATIONS
 from kkb_agent.lakehouse.paths import CATALOG_PATH
 
 APP = "app/streamlit_app.py"
-PAGES = ["Sohbet", "Karşılaştırma", "Genel bakış", "Tablolar", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
+PAGES = ["Sohbet", "Karşılaştırma", "Veri"]
 
 
 @pytest.mark.parametrize("path", [".env", "../.env", "data/raw/../../.env", "C:/Windows/win.ini"])
@@ -110,3 +110,25 @@ def test_chat_offers_iterations_and_thinking_off_by_default(lakehouse):
     app.toggle(key="chat_thinking").set_value(True).run()
     app.selectbox(key="chat_iteration").set_value(3).run()
     assert not app.exception
+
+
+@pytest.mark.parametrize("layer", ["Bronze", "Silver", "Gold"])
+def test_every_layer_shows_charts_and_rows(lakehouse, layer):
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(APP, default_timeout=240)
+    app.run()
+    app.sidebar.radio(key="page").set_value("Veri").run()
+    app.radio(key="layer").set_value(layer).run()
+    assert not app.exception and not app.error, [e.value for e in app.error]
+    assert app.dataframe, "table rows are shown"
+
+
+def test_coverage_and_distribution_queries(lakehouse):
+    coverage = lakehouse.rows_per_month("bronze", "bddk_monthly_cells")
+    assert coverage.month.min().year == 2021 and coverage.rows.gt(0).all()
+    assert lakehouse.rows_per_month("bronze", "evds_series").empty
+    counts = lakehouse.value_counts("silver", "series", "frequency")
+    assert counts.rows.sum() == lakehouse.table_page("silver", "series", page_size=1)[1]
+    with pytest.raises(ValueError):
+        lakehouse.value_counts("silver", "series", "bad; --")

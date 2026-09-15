@@ -71,12 +71,3 @@ def result_subtitle(result: Result) -> str:
 
 def result_heading(result: Result) -> str:
     return f"**{result.id}** · {result_label(result)}"
-
-
-def event_title(event, results: list[Result]) -> str:
-    match = re.match(r"(R\d+)", event.title or "")
-    if match:
-        result = next((r for r in results if r.id == match.group(1)), None)
-        if result:
-            return f"{result.id} · {result_label(result)}"
-    return event.title

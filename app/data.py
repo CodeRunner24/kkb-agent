@@ -14,11 +14,6 @@ def tables():
 
 
 @st.cache_data(show_spinner=False)
-def raw_inventory():
-    return explorer.raw_inventory()
-
-
-@st.cache_data(show_spinner=False)
 def table_columns(schema, table):
     return explorer.table_columns(schema, table)
 
@@ -30,8 +25,13 @@ def table_page(schema, table, filters, sort_column, descending, page, page_size)
 
 
 @st.cache_data(show_spinner=False)
-def series_facets():
-    return explorer.series_facets()
+def rows_per_month(schema, table):
+    return explorer.rows_per_month(schema, table)
+
+
+@st.cache_data(show_spinner=False)
+def value_counts(schema, table, column):
+    return explorer.value_counts(schema, table, column)
 
 
 @st.cache_data(show_spinner="Seriler aranıyor…")
@@ -55,10 +55,6 @@ def series_data(series_id, start, end, bank_group, breakdown, province, monthly)
 @st.cache_data(show_spinner=False)
 def housing():
     return explorer.housing_data(), explorer.housing_columns()
-
-
-def source_preview(path):
-    return explorer.source_preview(path)
 
 
 def refresh():

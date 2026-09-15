@@ -150,6 +150,8 @@ def scripted_chat(replies):
     queue = list(replies)
 
     def chat(messages, **options):
+        # Kloudeks rejects any system message that is not the first one (found in a live run).
+        assert all(m["role"] != "system" for m in messages[1:]), "system message must be at the beginning"
         reply = queue.pop(0)
         return reply(messages) if callable(reply) else reply
     return chat
@@ -174,7 +176,7 @@ def test_iteration_3_plans_runs_tools_verifies_and_revises(monkeypatch):
     assert result.error is None and result.plan.steps[0].tool == "run_sql"
     assert result.tools_used == ["run_sql"] and result.draft_answer.endswith("%99,9.")
     assert [(c.text, c.verified) for c in result.number_checks] == [("678.970", True)]
-    assert [e.kind for e in result.events] == ["plan", "tool", "answer", "review", "revision"]
+    assert [e.kind for e in result.events] == ["plan", "tool", "answer", "verify", "review", "revision"]
     assert result.llm_calls == 5
 
 

@@ -1,7 +1,7 @@
-"""Sohbet: ask the engine a question, choosing the iteration and whether Qwen thinks."""
+"""Sohbet: question box on top, the engine's live flow under it, then the answer."""
 import streamlit as st
 
-from app import answer, flow, ui
+from app import answer, flow
 from kkb_agent.agents import engine
 
 EXAMPLES = [
@@ -11,90 +11,50 @@ EXAMPLES = [
 ]
 
 
-def controls(prefix: str) -> tuple[int, bool]:
-    with st.container(border=True):
-        iteration_column, thinking_column = st.columns([3, 1])
-        iteration = iteration_column.selectbox(
-            "İterasyon", list(engine.ITERATIONS), index=0, key=f"{prefix}_iteration",
-            format_func=lambda n: f"{engine.ITERATIONS[n].name} — {engine.ITERATIONS[n].description}")
-        thinking = thinking_column.toggle(
-            "Thinking", key=f"{prefix}_thinking", value=False,
-            help="Açık: Qwen cevaptan önce düşünür; daha yavaş ama akıl yürütmede daha iyi. "
-                 "Kapalı: hızlı. Her iki modda da sayılar tool'lardan gelir.")
-    return iteration, thinking
-
-
 def render():
-    ui.dash_header(
-        "Sistem özeti",
-        "Soru doğal dilde sorulur; motor tool'ları seçer. Özet sekmesinde koşu bilgisi, brifing ve canlı akış; "
-        "Analiz sekmesinde kaynaklı teknik cevap.",
-    )
-    iteration, thinking = controls("chat")
+    st.title("Sohbet")
+    iteration_col, thinking_col = st.columns([3, 1])
+    iteration = iteration_col.selectbox("İterasyon", list(engine.ITERATIONS), key="chat_iteration",
+                                        format_func=lambda n: f"{engine.ITERATIONS[n].name} — "
+                                                              f"{engine.ITERATIONS[n].description}")
+    thinking = thinking_col.toggle("Thinking", key="chat_thinking", value=False)
+    with st.container():  # inside a container the chat box stays here, at the top
+        typed = st.chat_input("Veriler hakkında bir soru yazın…")
+
     messages = st.session_state.setdefault("chat_messages", [])
-
-    prompt = None
+    example = None
     if not messages:
-        st.markdown("**PDF senaryolarıyla başlayın**")
-        ui.example_cards(EXAMPLES)
-        cols = st.columns(3)
-        for index, (column, example) in enumerate(zip(cols, EXAMPLES)):
-            if column.button("Bu soruyu sor", key=f"example_{index}", width="stretch"):
-                prompt = example
-        ui.hero_banner(
-            "Veri asistanı hazır",
-            "Konut kredisi, faiz, enflasyon ve KFE senaryolarını tek soruda analiz edin.",
-        )
+        for column, (index, text) in zip(st.columns(3), enumerate(EXAMPLES)):
+            if column.button(text, key=f"example_{index}", width="stretch"):
+                example = text
+    question = typed or example
 
-    with st.form("question_form", clear_on_submit=False, border=False):
-        search_col, btn_col = st.columns([5, 1])
-        typed = search_col.text_input(
-            "Soru",
-            placeholder="Veriler hakkında bir soru yazın…",
-            label_visibility="collapsed",
-            key="dash_search",
-        )
-        submitted = btn_col.form_submit_button("Sor", type="primary", width="stretch")
-    question = typed if submitted else prompt
-    if not question:
-        question = st.chat_input("Veriler hakkında bir soru yazın…")
-
-    for index, message in enumerate(messages):
-        if message["role"] == "user":
-            ui.user_question_panel(message["content"])
-        else:
-            answer.render(message["run"], key=f"chat_{index}")
+    flow_slot = st.empty()
+    last = messages[-1]["run"] if messages else None
+    shown_iteration = last.iteration.number if last and not question else iteration
+    flow.render(flow_slot, shown_iteration, last.events if last and not question else [], False,
+                last if not question else None)
 
     if question:
-        messages.append({"role": "user", "content": question})
-        ui.user_question_panel(question)
-
-        live_events: list = []
-        flow_slot = st.empty()
-        status_slot = st.empty()
+        events = []
 
         def on_event(event):
-            live_events.append(event)
-            with flow_slot.container():
-                with ui.panel("Canlı akış", "Agent adımları gerçek zamanlı", badge="Çalışıyor"):
-                    flow.render_flow_panel(flow.nodes_live(live_events, [], running=True), title="")
-            with status_slot.container():
-                st.markdown(answer.event_line(event))
+            events.append(event)
+            flow.render(flow_slot, iteration, events, True)
 
-        with ui.panel("Motor çalışıyor", "Tool'lar seçiliyor, veri çekiliyor…", badge="Qwen"):
-            with st.status("Motor çalışıyor…", expanded=True):
-                run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event)
-        status_slot.empty()
-        flow_slot.empty()
-        st.success(f"Tamamlandı · {run.seconds} sn")
-        answer.render(run, key=f"chat_{len(messages)}")
-        messages.append({"role": "assistant", "run": run})
+        flow.render(flow_slot, iteration, events, True)
+        run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event)
+        flow.render(flow_slot, iteration, run.events, False, run)
+        messages.append({"question": question, "run": run})
 
-    toolbar_col, clear_col = st.columns([4, 1])
-    with clear_col:
-        if messages and st.button("Sohbeti temizle", icon=":material/delete:", width="stretch"):
-            messages.clear()
-            st.rerun()
-    with toolbar_col:
-        if not messages:
-            st.caption("Konuşma yalnızca bu oturumda tutulur. Her soru bağımsız cevaplanır.")
+    for index, message in enumerate(reversed(messages)):
+        if index == 0:
+            st.subheader(message["question"])
+            answer.render(message["run"], key=f"run_{len(messages)}")
+        else:
+            with st.expander(message["question"]):
+                answer.render(message["run"], key=f"run_{len(messages) - index}")
+
+    if messages and st.button("Sohbeti temizle", icon=":material/delete:"):
+        messages.clear()
+        st.rerun()
