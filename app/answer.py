@@ -9,12 +9,12 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from app import flow, ui
+from app import dataflow, flow, ui
 from app.labels import event_title, result_heading, result_label, result_subtitle
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
 
-TABS = ["Özet", "Analiz", "Plan", "Tablolar", "Grafik", "Kaynaklar", "Doğrulama", "Adımlar"]
+TABS = ["Özet", "Veri akışı", "Analiz", "Plan", "Tablolar", "Grafik", "Kaynaklar", "Doğrulama", "Adımlar"]
 COLORS = ["#087F8C", "#E07A2F", "#5B6BBF", "#8A9A2B", "#B04A78", "#3E7CB1"]
 EVENT_ICONS = {"context": "🧠", "plan": "🗺️", "tool": "🔧", "answer": "✍️", "verify": "🔢", "review": "🔎", "revision": "♻️",
                "error": "⚠️", "llm": "💬"}
@@ -174,18 +174,20 @@ def render(result, key: str) -> None:
     with tabs[0]:
         _brief(result, key)
     with tabs[1]:
-        _analysis(result, key)
+        _dataflow(result)
     with tabs[2]:
-        _plan(result)
+        _analysis(result, key)
     with tabs[3]:
-        _tables(result, key)
+        _plan(result)
     with tabs[4]:
-        _charts(result, key)
+        _tables(result, key)
     with tabs[5]:
-        _sources(result)
+        _charts(result, key)
     with tabs[6]:
-        _verification(result)
+        _sources(result)
     with tabs[7]:
+        _verification(result)
+    with tabs[8]:
         _steps(result)
 
 
@@ -259,6 +261,25 @@ def _brief(result, key: str) -> None:
                 st.markdown(ui.activity_feed_html(items), unsafe_allow_html=True)
             else:
                 st.caption("Henüz olay yok.")
+
+
+def _lake_columns(name: str) -> list[str]:
+    from app import data
+    schema, _, table = name.partition(".")
+    try:
+        return data.table_columns(schema, table).column_name.tolist()
+    except Exception:  # unknown or mistyped table in the model's SQL
+        return []
+
+
+def _dataflow(result) -> None:
+    nodes, edges = dataflow.build(result, _lake_columns)
+    if len(nodes) <= 1:
+        st.info("Bu cevapta tool çağrılmadı.")
+        return
+    st.graphviz_chart(dataflow.to_dot(nodes, edges))  # natural size: stretching enlarges small graphs
+    st.caption("Soldan sağa: gri kaynak tablolar ve web, mor önceki adım tabloları, renkli kutular tool sonuçları "
+               "(R#), yeşil cevap. Oklar sütun sütun nereden nereye gittiğini gösterir; kırmızı kutu hata veren çağrıdır.")
 
 
 def _analysis(result, key: str) -> None:
