@@ -68,16 +68,26 @@ Thinking varsayılan olarak kapalıdır. Ayar: `config/llm.json`. Client bunu he
 
 ```json
 "extra_body": {
-  "enable_thinking": false,
   "chat_template_kwargs": { "enable_thinking": false }
 }
 ```
 
-Kontrol:
+Sunucu yalnızca `chat_template_kwargs` içindeki alanı dikkate alır; üst düzeyde `enable_thinking` gönderilirse yok sayılır ve model düşünmeye devam eder.
+
+Kontrol (bağlantı + thinking + tool calling + embedding; rapor `outputs/llm_checks/`):
 
 ```powershell
-python scripts/check_llm_connection.py
+python scripts/check_llm.py
 ```
+
+15 Eylül 2026 ölçümü:
+
+| Konu | Sonuç |
+| --- | --- |
+| Thinking kapalı | ~0,4 sn; ama basit faiz hesabını yanlış yaptı. Sayılar her zaman tool'dan gelmeli |
+| Thinking açık | ~2–3 sn; hesap doğru. `reasoning_effort` low/medium belirgin fark yaratmadı |
+| Tool calling | Standart `tool_calls`, geçerli JSON; thinking açık ve kapalıda 8/8 |
+| Embedding | Vektör hep 4096 boyut; `dimensions` gönderilirse 400 hatası |
 
 ---
 

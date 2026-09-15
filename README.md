@@ -189,28 +189,9 @@ Chat sitesi yok. OpenAI uyumlu API. Üçüncü taraf LLM API (OpenAI, Gemini, Cl
 | Embedding | `kkbhackathon2026/Qwen3-Embedding-8B` |
 | OCR | `kkbhackathon2026/Unlimited-OCR` |
 
-`openai` paketi yalnızca istemci; `base_url` isteği Kloudeks’e gider.
+`openai` paketi yalnızca istemci; `base_url` isteği Kloudeks’e gider. Ayarlar `config/llm.json`, istemci `kkb_agent/llm_client.py`, API key yalnızca `.env` içinde (örnek: `.env.example`).
 
-Thinking kapalı ayar: `config/llm.json`. Client: `kkb_agent/llm_client.py`. API key yalnızca `.env` içinde; Git’e girmez. Örnek: `.env.example`.
-
-Bağlantı kontrolü:
-
-```powershell
-python scripts/check_llm_connection.py
-```
-
-```python
-from kkb_agent.llm_client import chat
-
-response = chat(
-    [{"role": "user", "content": "Merhaba. Bana tek cümleyle KKB Hackathon için çalıştığını söyle."}]
-)
-print(response.choices[0].message.content)
-```
-
-Bu çağrı `config/llm.json` içindeki `enable_thinking: false` ile gider.
-
-Embedding → `/v1/embeddings`. LLM ve OCR → `/v1/chat/completions`.
+Kontrol: `python scripts/check_llm.py` (bağlantı, thinking, tool calling, embedding). Kod örnekleri ve ölçüm sonuçları: [docs/api-usage.md](docs/api-usage.md).
 
 Sunumda örnek açık ağırlık modeller: Qwen, Mistral, gpt-oss, Kimi. Bizim kullanım: verilen Qwen3.8-27B + Embedding-8B + Unlimited-OCR.
 
@@ -348,7 +329,7 @@ KKB/
 │   ├── 11_profile_bronze.py      # meta: seri kataloğu + kalite bulguları
 │   ├── 20_build_silver.py        # silver: temizleme + hizalama + denetim
 │   ├── 30_build_gold.py          # gold: senaryo tablosu (konut kredisi × faiz × KFE)
-│   └── check_llm_connection.py   # bağlantı kontrolü
+│   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
 ├── tests/                        # otomatik testler
 ├── .env                          # Git’e girmez
 ├── .env.example

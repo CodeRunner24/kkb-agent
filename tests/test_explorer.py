@@ -96,3 +96,16 @@ def test_page_renders_without_errors(lakehouse, page):
     app.sidebar.radio(key="page").set_value(page).run()
     assert not app.exception
     assert not app.error, [e.value for e in app.error]
+
+
+def test_chat_thinking_toggle_is_off_by_default_and_recorded(lakehouse):
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(APP, default_timeout=180)
+    app.run()
+    app.sidebar.radio(key="page").set_value("Sohbet").run()
+    assert app.toggle(key="chat_thinking").value is False
+    app.toggle(key="chat_thinking").set_value(True).run()
+    app.chat_input[0].set_value("Konut kredileri nasıl değişti?").run()
+    assert app.session_state["chat_messages"][-1]["thinking"] is True
+    assert not app.exception

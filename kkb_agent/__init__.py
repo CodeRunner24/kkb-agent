@@ -1,3 +1,1 @@
-from kkb_agent.llm_client import chat, get_client, load_llm_config
-
-__all__ = ["chat", "get_client", "load_llm_config"]
+"""KKB agentic analytics: lakehouse (data), llm_client (Qwen via Kloudeks), agents and tools."""
