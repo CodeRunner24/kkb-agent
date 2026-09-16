@@ -345,9 +345,9 @@ def _arrow_html(kind: str = "forward", label: str = "") -> str:
     label_html = f'<span class="flow-edge-label">{html.escape(label)}</span>' if label else ""
     return (
         f'<div class="flow-arrow-wrap {css}">'
-        f'<svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">'
-        f'<line x1="2" y1="11" x2="26" y2="11" stroke="{stroke}" stroke-width="2.5"{dash}/>'
-        f'<polygon points="26,6 33,11 26,16" fill="{stroke}"/>'
+        f'<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true">'
+        f'<line x1="1" y1="11" x2="16" y2="11" stroke="{stroke}" stroke-width="2.5"{dash}/>'
+        f'<polygon points="16,6 23,11 16,16" fill="{stroke}"/>'
         f"</svg>{label_html}</div>"
     )
 
