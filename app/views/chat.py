@@ -1,7 +1,7 @@
 """Sohbet: question box on top, the engine diagram lighting up live under it, then the answer."""
 import streamlit as st
 
-from app import answer, engine_diagram, ui
+from app import answer, engine_diagram, reload_guard, ui
 from kkb_agent.agents import engine
 from kkb_agent.agents.schemas import Event, RunResult
 from kkb_agent.agents.session import Session
@@ -57,6 +57,11 @@ def _draw_agent_panels(flow_slot, activity_slot, *, iteration: int, thinking: bo
 
 def render():
     ui.dash_header("Agentic analiz", "Soruyu yazın; motorun adımları aşağıda canlı yanar.")
+    stale = (reload_guard.missing_arguments(engine.run, "vision")           # old engine module still loaded
+             or reload_guard.missing_arguments(engine_diagram.pipeline_nodes, "vision"))
+    if stale:
+        st.error(reload_guard.RESTART)
+        return
     iteration, thinking, vision = controls("chat")
 
     with st.form("question_form", clear_on_submit=True, border=False):

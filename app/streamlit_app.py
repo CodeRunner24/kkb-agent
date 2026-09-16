@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
-from app import data, ui  # noqa: E402
+from app import data, reload_guard, ui  # noqa: E402
 from app.views import benchmark, chat, compare, datamap, housing, lakehouse, series, source_trace  # noqa: E402
 
 PAGES = {
@@ -66,6 +66,8 @@ try:
 except FileNotFoundError:
     st.error("Lakehouse bulunamadı. Önce veriyi kurun: scripts/10, 11, 20 ve 30 numaralı scriptler.")
 except Exception as error:  # show the problem instead of a blank page
+    if reload_guard.stale_reload_error(error):
+        st.error(reload_guard.RESTART)
     st.error(f"Hata: {type(error).__name__}")
     if page in ("Veri katmanları", "Seri keşfi", "Konut analizi", "Kaynak ve dönüşüm"):
         st.caption("Veri gezgini sayfalarında lakehouse güncellendiyse kenar çubuktan **Önbelleği temizle**.")
