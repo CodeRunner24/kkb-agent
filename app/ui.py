@@ -137,11 +137,12 @@ footer, #MainMenu {visibility:hidden;}
 .flow-verify-branch {border-color:#FECDD3; background:linear-gradient(180deg,#FFF1F2,#FFFFFF);}
 .flow-verify-row {display:flex; flex-direction:row; align-items:center; gap:8px;}
 
-.flow-parallel-wrap {flex-shrink:0; min-width:340px; max-width:800px; background:#F8FAFC;
+.flow-parallel-wrap {flex-shrink:0; min-width:320px; max-width:640px; background:#F8FAFC;
                       border:1px dashed #CBD5E1; border-radius:14px; padding:10px 12px 8px;}
 .flow-in-loop {align-self:stretch; display:flex; flex-direction:column; justify-content:center;}
-.flow-parallel-grid {display:grid; grid-template-columns:repeat(2, minmax(160px, 1fr)); gap:8px;}
-.flow-card {min-width:152px; max-width:190px; flex-shrink:0; border:1px solid #E8ECF4; border-radius:14px;
+/* Fixed column width: a longer subtitle wraps inside the card instead of widening the drawing. */
+.flow-parallel-grid {display:grid; grid-template-columns:repeat(2, minmax(150px, 285px)); gap:8px;}
+.flow-card {min-width:150px; max-width:185px; flex-shrink:0; border:1px solid #E8ECF4; border-radius:14px;
             padding:12px 14px; background:white; box-shadow:0 2px 12px rgba(15,23,42,.04);}
 .flow-parallel-grid .flow-card {min-width:0; max-width:none; width:100%;}
 .flow-kind {font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase;}

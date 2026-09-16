@@ -133,8 +133,7 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
     nodes.extend([
         FlowNode("draft", "Qwen · Taslak cevap", "Tool çağırmayı bırakınca yazar · [R#] kaynak", None, "pending",
                  "llm", "llm"),
-        FlowNode("sources", "Kaynak kontrolü", "Kod · web + lakehouse sorularında: iki kaynak da kullanıldı mı, "
-                                               "birleştirildi mi, dönem korundu mu",
+        FlowNode("sources", "Kaynak kontrolü", "Kod · web + lakehouse sorularında: iki kaynak da kullanıldı mı, birleştirildi mi, dönem korundu mu",
                  None, "pending", "verify", "verify"),
         FlowNode("repair", "Eksik kaynağı tamamla", f"Yalnız kaynak eksikse · tool döngüsüne dönüş{think}",
                  None, _step_status(it.verify), "revision", "revision"),
