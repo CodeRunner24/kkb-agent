@@ -20,7 +20,7 @@ from kkb_agent.benchmark.build import OUTPUT
 from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES
 
 REFRESH_SECONDS = 5
-COLORS = {1: "#94A3B8", 2: "#4F9CF9", 3: "#7B5CFA", 4: "#14B8A6"}
+COLORS = {0: "#E07A2F", 1: "#94A3B8", 2: "#4F9CF9", 3: "#7B5CFA", 4: "#14B8A6"}
 STATE_LABELS = {"running": ("Çalışıyor", "#0E9F6E"), "waiting": ("Modeli bekliyor", "#D97706"),
                 "finished": ("Bitti", "#2563EB"), "stopped": ("Durdu", "#64748B"), "failed": ("Hata ile durdu", "#DC2626"),
                 "stale": ("Yanıt yok", "#DC2626")}

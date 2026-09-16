@@ -1,8 +1,9 @@
 """The Agentic Analytics Engine: one question in, a sourced and checked answer out.
 
-Four iterations share the same steps and differ only in which steps run, so they can be compared
-on the same questions (app "Karşılaştırma" screen, scripts/50_evaluate.py):
+The iterations share the same steps and differ only in which steps run, so they can be compared
+on the same questions (app "Karşılaştırma" screen, scripts/50_evaluate.py, the benchmark):
 
+  0  baseline: the same model with no data and no tools, one call (what the tools add; ABC checklist R.13)
   1  tool loop: Qwen calls tools until it can answer
   2  + planner: a JSON plan first, then the loop follows it
   3  + verifier: numbers checked by code, claims reviewed by Qwen, one revision if needed
@@ -33,6 +34,9 @@ ITERATIONS = {
                  plan=True, verify=True, meta_thinking=False),
     4: Iteration(4, "İter 4 · Doğrulama + thinking", "İter 3; planlama ve kontrolde thinking her zaman açık.",
                  plan=True, verify=True, meta_thinking=True),
+    # Last, so the app's default stays İter 1.
+    0: Iteration(0, "İter 0 · Tool'suz", "Taban çizgisi: aynı model veri ve tool olmadan, kendi bilgisiyle tek çağrıda "
+                 "cevaplar.", plan=False, verify=False, meta_thinking=False, tools=False),
 }
 MAX_TOOL_ROUNDS = 10
 VISION_TOOLS = ("view_page",)
@@ -67,7 +71,10 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
     try:
         if state.iteration.plan:
             state.plan = make_plan(state, meta_thinking, emit)
-        state.answer, messages = tool_loop(state, thinking, emit)
+        if state.iteration.tools:
+            state.answer, messages = tool_loop(state, thinking, emit)
+        else:
+            state.answer = baseline_answer(state, thinking, emit)
         check_sources(state, emit)
         if state.iteration.verify and state.sources_check.problems:
             state.answer = repair_sources(state, messages, thinking, emit)
@@ -158,6 +165,16 @@ def tool_loop(state: RunResult, thinking: bool, emit, messages: list[dict] | Non
     emit("answer", "Taslak cevap (adım sınırında)")
     messages.append({"role": "assistant", "content": reply.content})
     return reply.content, messages
+
+
+def baseline_answer(state: RunResult, thinking: bool, emit) -> str:
+    """Iteration 0: one call, no tools, no data. Its numbers are checked like any other, so they show up as
+    unsupported: that is the point of the baseline."""
+    system = prompts.BASELINE + (("\n\n" + state.context) if state.context else "")
+    reply = _chat(state, [{"role": "system", "content": system}, {"role": "user", "content": state.question}],
+                  thinking=thinking)
+    emit("answer", "Taslak cevap (tool'suz)", f"{reply.seconds} sn")
+    return reply.content
 
 
 def check_sources(state: RunResult, emit) -> None:

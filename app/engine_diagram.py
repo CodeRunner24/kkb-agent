@@ -123,13 +123,14 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
         FlowNode("question", "Kullanıcı sorusu", "Doğal dil", None, "pending", "question", "question"),
         FlowNode("plan", "Qwen · Planlayıcı", f"JSON adım planı{meta_think}",
                  None, _step_status(it.plan), "plan", "plan"),
-        FlowNode("select", "Qwen · Tool seçimi", f"Döngü · en fazla 10 tur{think}", None, "pending", "llm", "llm"),
+        FlowNode("select", "Qwen · Tool seçimi", f"Döngü · en fazla 10 tur{think}", None,
+                 _step_status(it.tools), "llm", "llm"),
     ]
     for tool_id, label, subtitle in MANDATORY_TOOLS:
         # Visual reading is part of the brief's Web URL tool, so it is a line on that card, not a seventh one.
         if tool_id == VISION_TOOL_HOST:
             subtitle += " · gözle oku: AÇIK (Qwen görsel)" if vision else " · gözle oku: kapalı"
-        nodes.append(FlowNode(tool_id, label, subtitle, None, "pending", "tool", tool_id))
+        nodes.append(FlowNode(tool_id, label, subtitle, None, _step_status(it.tools), "tool", tool_id))
     nodes.extend([
         FlowNode("draft", "Qwen · Taslak cevap", "Tool çağırmayı bırakınca yazar · [R#] kaynak", None, "pending",
                  "llm", "llm"),

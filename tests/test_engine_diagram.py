@@ -53,3 +53,9 @@ def test_the_next_step_is_live_while_running():
 def test_revision_is_not_needed_when_review_found_nothing():
     final = statuses(3, ["plan", "tool", "answer", "verify", "review"], running=False, finished=True)
     assert final["revision"] == "not_needed" and final["answer"] == "done"
+
+
+def test_iteration_0_skips_every_tool_step():
+    done = statuses(0, ["answer", "verify"], running=False, finished=True)
+    assert done["select"] == done["tool_lakehouse"] == done["tool_causality"] == "skipped"
+    assert done["plan"] == done["review"] == "skipped" and done["draft"] == done["numbers"] == "done"

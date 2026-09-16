@@ -187,3 +187,26 @@ def test_iteration_1_reports_unknown_tools_and_stops_on_model_errors(monkeypatch
     result = engine.run("soru", iteration=1)
     assert "bağlantı koptu" in result.error
     assert [e.kind for e in result.events] == ["error", "error"]
+
+
+def test_iteration_0_is_one_call_without_tools_and_its_numbers_are_unsupported(monkeypatch):
+    seen = []
+
+    def chat(messages, **options):
+        seen.append((messages, options))
+        return reply("**Özet** Aralık 2025'te konut kredisi yaklaşık 700.000 milyon TL idi.\n"
+                     "**Bulgular ve yöntem**\n- Genel bilgi.")
+
+    monkeypatch.setattr(engine, "CHAT", chat)
+    result = engine.run("Aralık 2025 konut kredisi ne kadar?", iteration=0)
+    assert result.error is None and result.llm_calls == 1 and result.tools_used == []
+    messages, options = seen[0]
+    assert "tools" not in options and "no tools" in messages[0]["content"]
+    assert [(c.text, c.verified) for c in result.number_checks] == [("700.000", False)]
+    assert [e.kind for e in result.events] == ["answer", "verify"]
+    assert result.output_intent == "text" and result.plan is None
+
+
+def test_iteration_0_is_offered_last():
+    assert list(engine.ITERATIONS) == [1, 2, 3, 4, 0]
+    assert not engine.ITERATIONS[0].tools and all(engine.ITERATIONS[n].tools for n in (1, 2, 3, 4))

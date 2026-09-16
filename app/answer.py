@@ -296,8 +296,11 @@ def _analysis(result, key: str) -> None:
 
 def _plan(result) -> None:
     if result.plan is None:
-        st.info("Bu iterasyonda ayrı bir plan adımı yok; Qwen tool'ları doğrudan seçer." if not result.iteration.plan
-                else "Plan çıkarılamadı.")
+        if not result.iteration.tools:
+            st.info("İter 0 taban çizgisidir: plan ve tool yok, Qwen yalnız kendi bilgisiyle cevaplar.")
+        else:
+            st.info("Bu iterasyonda ayrı bir plan adımı yok; Qwen tool'ları doğrudan seçer." if not result.iteration.plan
+                    else "Plan çıkarılamadı.")
         return
     st.markdown(f"**Anlaşılan soru:** {result.plan.understanding}")
     st.dataframe(pd.DataFrame([{"adım": i, "tool": s.tool, "amaç": s.goal} for i, s in enumerate(result.plan.steps, 1)]),

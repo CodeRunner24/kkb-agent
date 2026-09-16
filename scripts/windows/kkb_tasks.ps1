@@ -9,6 +9,7 @@ aynı klasörde kaldığı yerden devam eder.
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action monitor
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action tests
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action benchmark -RunName dev_v1
+  powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action benchmark -RunName dev_v1 -Iterations "0 1 2 3 4"
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action status
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action stop -Task benchmark
 #>
@@ -18,7 +19,8 @@ param(
     [string]$RunName = "",
     [ValidateSet("dev", "test", "all")]
     [string]$Split = "dev",
-    [int[]]$Iterations = @(1, 2, 3, 4),
+    # "-File" ile verilen "0,1,2,3,4" dizi olmaz, metin gelir; metin olarak alıp ayrıştırılır.
+    [string]$Iterations = "1 2 3 4",
     [int]$Limit = 0,
     [switch]$Thinking,
     [switch]$SkipTests,
@@ -140,7 +142,11 @@ switch ($Action) {
     "benchmark" {
         if (-not $RunName) { throw "-RunName ver (aynı adla tekrar başlatınca kaldığı yerden devam eder), ör. -RunName dev_v1" }
         if ($Split -ne "dev" -and -not $ConfirmTest) { throw "Kilitli test seti için -ConfirmTest gerekir." }
-        $arguments = "`"$Root\scripts\52_remote_run.py`" --run-dir `"$Runs\$RunName`" --split $Split --iterations $($Iterations -join ' ')"
+        $numbers = @($Iterations -split "[,\s]+" | Where-Object { $_ })
+        if (-not $numbers -or ($numbers | Where-Object { $_ -notmatch "^[0-4]$" })) {
+            throw "-Iterations yalnız 0-4 arası sayılar alır, ör. -Iterations `"0 1 2 3 4`""
+        }
+        $arguments = "`"$Root\scripts\52_remote_run.py`" --run-dir `"$Runs\$RunName`" --split $Split --iterations $($numbers -join ' ')"
         if ($Limit -gt 0) { $arguments += " --limit $Limit" }
         if ($Thinking) { $arguments += " --thinking" }
         if ($SkipTests) { $arguments += " --skip-tests" }

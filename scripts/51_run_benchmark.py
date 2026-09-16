@@ -21,7 +21,8 @@ from kkb_agent.benchmark import runner, scoring  # noqa: E402
 def parse_args():
     parser = argparse.ArgumentParser(description="KKB benchmark v1")
     parser.add_argument("--split", default="dev", choices=["dev", "test", "all"])
-    parser.add_argument("--iterations", nargs="+", type=int, default=[1, 2, 3, 4], choices=[1, 2, 3, 4])
+    parser.add_argument("--iterations", nargs="+", type=int, default=[1, 2, 3, 4], choices=[0, 1, 2, 3, 4],
+                        help="0 = tool'suz taban çizgisi")
     parser.add_argument("--templates", nargs="+", help="Only these templates, e.g. L01 Z01")
     parser.add_argument("--families", nargs="+", help="Only these families, e.g. document mixed")
     parser.add_argument("--limit", type=int, help="First N questions (smoke run)")

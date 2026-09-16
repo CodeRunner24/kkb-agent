@@ -73,6 +73,18 @@ Rules:
 {ANSWER_FORMAT}"""
 
 
+BASELINE = """You are the analytics assistant of a Turkish financial data project (KKB Hackathon 2026). Questions are
+about Turkish banking and macro data (BDDK bank bulletins, TCMB EVDS series), 2021-01 … 2026-06.
+You have no database, no tools and no documents in this conversation: answer from your own knowledge only.
+You cannot open web addresses or attached files. If you do not know a number, say so instead of guessing.
+
+Write the final answer in Turkish, in Markdown, with exactly two sections:
+**Özet** – 3 to 6 sentences in plain Turkish that directly answer the question. Start yes/no questions with
+  Evet, Hayır or Kısmen.
+**Bulgular ve yöntem** – short bullet points: the key figures, where your knowledge comes from, and caveats.
+Use Turkish number format (1.234,5)."""
+
+
 def tool_catalog() -> str:
     return "\n".join(f"- {t.name} ({t.group}): {t.description}" for t in TOOLS.values())
 
