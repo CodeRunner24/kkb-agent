@@ -6,7 +6,7 @@ from kkb_agent.agents.engine import ITERATIONS
 from kkb_agent.lakehouse.paths import CATALOG_PATH
 
 APP = "app/streamlit_app.py"
-PAGES = ["Sohbet", "Karşılaştırma", "Veri katmanları", "Genel bakış", "Tablolar", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
+PAGES = ["Sohbet", "Karşılaştırma", "Benchmark", "Veri katmanları", "Veri haritası", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
 
 
 @pytest.mark.parametrize("path", [".env", "../.env", "data/raw/../../.env", "C:/Windows/win.ini"])
@@ -112,7 +112,7 @@ def test_chat_offers_iterations_and_thinking_off_by_default(lakehouse):
     assert not app.exception
 
 
-@pytest.mark.parametrize("layer", ["Bronze", "Silver", "Gold"])
+@pytest.mark.parametrize("layer", ["Bronze", "Silver", "Gold", "Meta"])
 def test_every_layer_shows_charts_and_rows(lakehouse, layer):
     from streamlit.testing.v1 import AppTest
 

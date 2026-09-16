@@ -23,6 +23,7 @@ STATUS_STYLE = {
 KIND_ICON = {
     "question": "Soru", "plan": "Plan", "tool": "Tool", "answer": "Cevap", "review": "Kontrol",
     "revision": "Düzeltme", "error": "Hata", "llm": "Qwen", "verify": "Kod", "context": "Hafıza",
+    "sources": "Kaynak", "repair": "Tamamlama",
 }
 
 
@@ -52,6 +53,7 @@ TOOL_PALETTE: dict[str, tuple[str, str, str]] = {
     "tool_anomaly": ("#FFF7ED", "#EA580C", "#C2410C"),
     "tool_change": ("#FEF3C7", "#D97706", "#B45309"),
     "tool_causality": ("#FDF2F8", "#DB2777", "#BE185D"),
+    "tool_view_page": ("#F5F3FF", "#7C3AED", "#6D28D9"),
 }
 KIND_PALETTE: dict[str, tuple[str, str, str]] = {
     "question": ("#EFF6FF", "#4F9CF9", "#2563EB"),
@@ -71,6 +73,7 @@ TOOL_ID_TO_GROUP = {
     "tool_change": "Change Detection Tool",
     "tool_causality": "Causality Tool",
 }
+VISION_TOOL_ID = "tool_view_page"
 GROUP_TO_TOOL_ID = {group: tool_id for tool_id, group in TOOL_ID_TO_GROUP.items()}
 
 COLOR_LEGEND: tuple[tuple[str, str], ...] = (
@@ -79,6 +82,7 @@ COLOR_LEGEND: tuple[tuple[str, str], ...] = (
     ("#2563EB", "Mavi — Lakehouse (katalog · seri · SQL)"),
     ("#16A34A", "Yeşil — web arama"),
     ("#0891B2", "Camgöbeği — web URL okuyucu (PDF · Excel · OCR)"),
+    ("#7C3AED", "Menekşe — gözle oku (ekran görüntüsü · Qwen görsel)"),
     ("#EA580C", "Turuncu — anomali (STL · z-skoru)"),
     ("#D97706", "Kehribar — yapısal kırılma (ruptures)"),
     ("#DB2777", "Pembe — nedensellik (Toda–Yamamoto)"),
@@ -98,7 +102,7 @@ STATUS_LEGEND: tuple[tuple[str, str], ...] = (
 MANDATORY_TOOLS: tuple[tuple[str, str, str], ...] = (
     ("tool_lakehouse", "Lakehouse Tool", "Katalog arama · seri getir · DuckDB SQL"),
     ("tool_web_search", "Web Search Tool", "Güncel haber / resmi kaynak bul"),
-    ("tool_web_url", "Web URL Agent Tool", "PDF · Excel · HTML · OCR okuma"),
+    ("tool_web_url", "Web URL Agent Tool", "PDF · Excel · HTML · belge OCR · aylığa çevirme"),
     ("tool_anomaly", "Anomali Tool", "STL + robust z-skoru"),
     ("tool_change", "Change Detection Tool", "Yapısal kırılma · ruptures"),
     ("tool_causality", "Causality Tool", "Toda–Yamamoto Granger"),
@@ -109,7 +113,7 @@ def _step_status(enabled: bool) -> str:
     return "pending" if enabled else "skipped"
 
 
-def nodes_pipeline_template(iteration: int, thinking: bool = False) -> list[FlowNode]:
+def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool = False) -> list[FlowNode]:
     """The engine's steps for the selected iteration; disabled steps are greyed out."""
     from kkb_agent.agents.engine import ITERATIONS
 
@@ -125,9 +129,19 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False) -> list[Flow
     ]
     for tool_id, label, subtitle in MANDATORY_TOOLS:
         nodes.append(FlowNode(tool_id, label, subtitle, None, "pending", "tool", tool_id))
+    nodes.append(FlowNode(
+        "tool_view_page", "Gözle oku · view_page",
+        "Sayfayı tarayıcıda aç → ekran görüntüsü → Qwen 3.8 görsel" if vision
+        else "Kapalı · 'Gözle oku' anahtarı açılınca modele sunulur",
+        None, _step_status(vision), "tool", "tool_view_page"))
     nodes.extend([
         FlowNode("draft", "Qwen · Taslak cevap", "Tool çağırmayı bırakınca yazar · [R#] kaynak", None, "pending",
                  "llm", "llm"),
+        FlowNode("sources", "Kaynak kontrolü", "Kod · web + lakehouse sorularında: iki kaynak da kullanıldı mı, "
+                                               "birleştirildi mi, dönem korundu mu",
+                 None, "pending", "verify", "verify"),
+        FlowNode("repair", "Eksik kaynağı tamamla", f"Yalnız kaynak eksikse · tool döngüsüne dönüş{think}",
+                 None, _step_status(it.verify), "revision", "revision"),
         FlowNode("numbers", "Sayı doğrulama", "Kod · her iterasyonda · cevaptaki rakam tool çıktısında mı",
                  None, "pending", "verify", "verify"),
         FlowNode("review", "Qwen · İddia kontrolü", f"Desteklenmeyen iddialar{meta_think}",
@@ -140,9 +154,10 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False) -> list[Flow
 
 
 def pipeline_nodes(iteration: int, thinking: bool = False, result: RunResult | None = None,
-                   events: list[Event] | None = None, running: bool = False) -> list[FlowNode]:
+                   events: list[Event] | None = None, running: bool = False,
+                   vision: bool = False) -> list[FlowNode]:
     """Architecture layout with live/done status overlaid from the engine's events."""
-    base = nodes_pipeline_template(iteration, thinking)
+    base = nodes_pipeline_template(iteration, thinking, vision)
     if not events and result is None and not running:
         return base
     event_list = events if events is not None else (result.events if result else [])
@@ -196,6 +211,17 @@ def apply_run_status(nodes: list[FlowNode], result: RunResult | None, events: li
         elif key == "draft":
             if "answer" in kinds:
                 copy.status, copy.seconds = "done", _event_seconds(events, "answer")
+        elif key == "sources":
+            check = next((e for e in events if e.kind == "sources"), None)
+            if check:
+                copy.status, copy.seconds, copy.subtitle = "done", check.seconds, check.detail or copy.subtitle
+            elif finished:
+                copy.status, copy.subtitle = "not_needed", "Bu soruda web kaynağı yok"
+        elif key == "repair":
+            if "repair" in kinds:
+                copy.status, copy.seconds = "done", _event_seconds(events, "repair")
+            elif "sources" in kinds or finished or not running:
+                copy.status = "not_needed"   # the source check passed, so nothing to repair
         elif key == "numbers":
             verify = next((e for e in events if e.kind == "verify"), None)
             if verify:
@@ -248,7 +274,7 @@ def build_stages(nodes: list[FlowNode]) -> list[FlowStage]:
             continue
         if phase == "pool":
             phase = "post"
-        if node.node_id in ("draft", "numbers"):
+        if node.node_id in ("draft", "sources", "repair", "numbers"):
             mid.append(node)
         elif node.node_id in ("review", "revision"):
             verify.append(node)
