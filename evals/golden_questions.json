@@ -54,7 +54,7 @@
     "question": "2025 yılında ipotekli konut satışlarının toplam satışlar içindeki ortalama payı neydi?",
     "retrieval": [{"query": "ipotekli konut satışı payı", "expected": ["gold.housing_finance_monthly.mortgage_sales_share_pct", "evds:TP.AKONUTSAT2.KTRTOPLAM"]}],
     "expected_tools": ["Lakehouse Tool"],
-    "facts": [{"label": "İpotekli satış payı 2025 ortalaması (%)", "value": 15.52, "tolerance_pct": 1}]
+    "facts": [{"label": "İpotekli satış payı 2025, aylık payların ortalaması (%)", "value": 14.33, "tolerance_pct": 1}]
   },
   {
     "id": "pdf06",

@@ -213,7 +213,7 @@ Temiz ve hizalanmış veri. **Agent ve analizler bu şemayı kullanır.** Uygula
 ### bronze.bddk_weekly_items
 `item_id`, `table_id`, `table_title`, `item_order`, `item_name`, `display_text`, `terminated_on_text`
 
-- **Kalem adları benzersiz değildir** (31 ad tekrarlanır). Her zaman `item_id` ile birleştirin.
+- **Kalem adları benzersiz değildir** (201 kalemde 92 farklı ad; 44 ad birden fazla kalemde geçer, ör. "a) Konut"). Her zaman `item_id` ile birleştirin.
 - 22 kalem sonlandırılmıştır (`terminated_on_text`).
 
 ### bronze.bddk_weekly_cells

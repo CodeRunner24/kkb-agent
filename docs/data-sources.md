@@ -13,7 +13,7 @@ Sayfa 11: İlk örnek, 2021–2025 dönemindeki 60 aylık konut kredisi ve faiz 
 
 ## Tam kapsam indirmesi
 
-Ham arşiv: `data/raw/full_202101_202606/` (yaklaşık 1,085 GiB). Her kabul edilmiş kaynak yanıtının yanında URL, istek parametreleri, UTC indirme zamanı, HTTP durumu, bayt sayısı ve SHA-256 içeren `.metadata.json` dosyası bulunur.
+Ham arşiv: `data/raw/full_202101_202606/` (yaklaşık 1,09 GiB, metaveri dosyaları dahil). Her kabul edilmiş kaynak yanıtının yanında URL, istek parametreleri, UTC indirme zamanı, HTTP durumu, bayt sayısı ve SHA-256 içeren `.metadata.json` dosyası bulunur.
 
 - BDDK Aylık Bülten: 2021-01–2026-06 arasındaki 66 ay × 17 tablo = **1.122/1.122** ham JSON; 339.650 satır.
 - BDDK FinTürk - İllere Göre: kaynağın yayımladığı üç aylık 22 dönem × 7 tablo = **154/154** ham JSON; 84.484 satır. Aylık veri uydurulmadı; resmi yayımlama sıklığı korundu.
