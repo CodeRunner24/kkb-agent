@@ -1,6 +1,6 @@
 # Benchmark planı — İterasyon karşılaştırması
 
-**Durum:** plan (15 Eylül 2026). Kod henüz yazılmadı.
+**Durum:** onaylandı (15 Eylül 2026). Adım 2–3 yapıldı: set `evals/benchmark_v1/` (370 soru, 29 şablon), üretici `kkb_agent/benchmark/`, `scripts/49_build_benchmark.py`, uygulamada **Benchmark** sayfası. Koşum ve puanlama henüz yok.
 **Amaç:** Motorun iterasyonlarını (İter 0 = tool'suz Qwen, İter 1–4) aynı sorularda ölçüp hangisinin neden daha iyi olduğunu kanıtla göstermek.
 **Not:** Kick-off PDF'inde jürinin puanlama kriteri yok. Benchmark bizim karar aracımız ve jüriye "ölçerek geliştirdik" kanıtımız.
 
