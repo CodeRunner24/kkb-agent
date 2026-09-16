@@ -8,6 +8,7 @@ import streamlit as st
 from app import ui
 from kkb_agent.benchmark import build, metrics
 from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES
+from kkb_agent.tools import group_name
 
 QUESTION_COLUMNS = ["Soru ID", "Aile", "Şablon", "Bölüm", "Tur", "Soru", "Beklenen sayılar", "Cevapta geçmeli",
                     "Sinyal", "Beklenen tool", "Zorluk"]
@@ -163,7 +164,7 @@ def _detail(item: dict):
                 if turn["table"]:
                     st.markdown(f"**Tablo:** {build._table(turn['table'])}" + (" · grafik beklenir" if turn["chart"] else ""))
             with right:
-                st.markdown("**Beklenen tool:** " + ", ".join(turn["expected_tools"]))
+                st.markdown("**Beklenen tool:** " + ", ".join(group_name(g) for g in turn["expected_tools"]))
                 if turn["judge"]:
                     st.markdown("**Judge maddeleri**")
                     for rubric in turn["judge"]:

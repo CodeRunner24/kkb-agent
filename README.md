@@ -27,7 +27,7 @@ Kullanıcı sorusu
         ↓
   doğru tool’u seç ve çalıştır
         ↓
- Lakehouse / Web Search / Web URL / Anomaly / Change / Causality
+ Lakehouse / Web Search / Web URL Agent / Anomali / Change Detection / Causality
         ↓
   sonucu doğrula, kaynağı bağla
         ↓
@@ -170,7 +170,7 @@ Kick-off’ta agent’ın yönlendirmesi gereken tool’lar:
 | Lakehouse Tool | Veri havuzunda keşif, sorgulama, birleştirme, analiz |
 | Web Search Tool | İnternetten bilgi / veri bularak analizi zenginleştirme |
 | Web URL Agent Tool | Verilen URL’den Excel / PDF / resim / metin okuma (JavaScript sayfalarda tarayıcı, taranmış sayfa ve görselde OCR), `view_page` ile sayfayı görsel modele okutma, `to_monthly` ile web tablosunu lakehouse takvimine çevirme — [docs/web-url-tool.md](docs/web-url-tool.md) |
-| Anomaly Tool | Aykırı değer ve beklenen davranıştan sapma |
+| Anomali Tool | Aykırı değer ve beklenen davranıştan sapma |
 | Change Detection Tool | Trend, seviye, kırılma noktaları |
 | Causality Tool | İlişkinin neden–sonuç taşıyıp taşımadığını inceleme |
 

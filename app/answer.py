@@ -11,6 +11,7 @@ import streamlit as st
 
 from app import dataflow, engine_diagram, ui
 from app.labels import event_title, result_heading, result_label, result_subtitle
+from kkb_agent.tools import tool_name
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
 
@@ -303,7 +304,8 @@ def _plan(result) -> None:
                     else "Plan çıkarılamadı.")
         return
     st.markdown(f"**Anlaşılan soru:** {result.plan.understanding}")
-    st.dataframe(pd.DataFrame([{"adım": i, "tool": s.tool, "amaç": s.goal} for i, s in enumerate(result.plan.steps, 1)]),
+    st.dataframe(pd.DataFrame([{"adım": i, "tool": tool_name(s.tool), "amaç": s.goal}
+                               for i, s in enumerate(result.plan.steps, 1)]),
                  hide_index=True, width="stretch")
     if result.plan.checks:
         st.markdown("**Dikkat edilecekler:** " + "; ".join(result.plan.checks))
@@ -371,7 +373,7 @@ def _charts(result, key: str) -> None:
 
 
 def _sources(result) -> None:
-    rows = [{"sonuç": item.id, "ad": result_label(item), "tool": item.group,
+    rows = [{"sonuç": item.id, "ad": result_label(item), "tool": tool_name(item.tool),
              "kaynak": source.label, "ayrıntı": source.detail, "adres": source.url or ""}
             for item in result.workspace.results if item.output for source in item.output.sources]
     if not rows:

@@ -11,15 +11,13 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+from kkb_agent.tools import GROUPS, tool_name
 from kkb_agent.tools.base import Result
 
 MAX_ROWS = 12
 LAKE_TABLE = re.compile(r"\b(?:gold|silver|bronze|meta)\.\w+")
 TABLE_ID = re.compile(r"\b[RT]\d+\b")
-GROUP_COLORS = {
-    "Lakehouse Tool": "#2563EB", "Web Search Tool": "#16A34A", "Web URL Agent Tool": "#0891B2",
-    "Anomali Tool": "#EA580C", "Change Detection Tool": "#D97706", "Causality Tool": "#DB2777",
-}
+GROUP_COLORS = dict(zip(GROUPS, ("#2563EB", "#16A34A", "#0891B2", "#EA580C", "#D97706", "#DB2777")))
 SOURCE_COLOR, PRIOR_COLOR, ANSWER_COLOR, ERROR_COLOR = "#475569", "#7B5CFA", "#0D9488", "#C0392B"
 
 
@@ -102,7 +100,7 @@ def build(run, lake_columns=lambda name: [], show_errors: bool = False) -> tuple
             continue
         arguments = result.arguments or {}
         color = ERROR_COLOR if result.error else GROUP_COLORS.get(result.group, SOURCE_COLOR)
-        note = result.error.splitlines()[0][:70] if result.error else f"{result.group} · {result.id}"
+        note = result.error.splitlines()[0][:70] if result.error else f"{tool_name(result.tool)} · {result.id}"
         rows = _columns(result)
         if result.tool in ANALYSIS_TOOLS and result.output is not None:  # the finding matters, not its columns
             rows = [line.strip("- ")[:70] for line in result.output.summary.splitlines()[:4]]

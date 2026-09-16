@@ -1,6 +1,7 @@
 """Human-readable labels for tool results (R1, R2, …) shown in the UI."""
 import re
 
+from kkb_agent.tools import tool_name
 from kkb_agent.tools.base import Result
 
 
@@ -61,11 +62,11 @@ def result_label(result: Result) -> str:
 
 
 def result_subtitle(result: Result) -> str:
-    parts = [result.group, result.tool, f"{result.seconds} sn"]
+    parts = [tool_name(result.tool), f"{result.seconds} sn"]
     if result.output and result.output.table is not None and not result.output.table.empty:
         parts.append(f"{len(result.output.table)} satır")
     if result.error:
-        parts[0] = "HATA"
+        parts.insert(0, "HATA")
     return " · ".join(parts)
 
 
@@ -78,5 +79,5 @@ def event_title(event, results: list[Result]) -> str:
     if match:
         result = next((r for r in results if r.id == match.group(1)), None)
         if result:
-            return f"{result.id} · {result_label(result)}"
+            return f"{result.id} · {tool_name(result.tool)} — {result_label(result)}"
     return event.title

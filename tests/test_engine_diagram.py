@@ -59,3 +59,21 @@ def test_iteration_0_skips_every_tool_step():
     done = statuses(0, ["answer", "verify"], running=False, finished=True)
     assert done["select"] == done["tool_lakehouse"] == done["tool_causality"] == "skipped"
     assert done["plan"] == done["review"] == "skipped" and done["draft"] == done["numbers"] == "done"
+
+
+def test_every_screen_uses_the_brief_names_for_tools():
+    from app import dataflow, labels
+    from app.views.monitor import _duration_short
+    from kkb_agent.tools import GROUPS, TOOLS, group_name, tool_name
+    from kkb_agent.tools.base import Result, ToolOutput
+    assert {tool.group for tool in TOOLS.values()} == set(GROUPS)
+    assert [label for _, label, _ in engine_diagram.MANDATORY_TOOLS] == list(GROUPS)
+    assert set(dataflow.GROUP_COLORS) == set(GROUPS)
+    assert tool_name("read_url") == "Web URL Agent Tool · read_url" and tool_name("hayali_tool") == "hayali_tool"
+    assert group_name("Web URL Agent Tool").startswith("Web URL Agent Tool (read_url")
+    result = Result("R1", "read_url", "Web URL Agent Tool", {"url": "http://x/a.csv"}, 0.03, output=ToolOutput("özet"))
+    assert labels.result_subtitle(result).startswith("Web URL Agent Tool · read_url")
+    # the live feed and the finished answer show a tool call the same way
+    event = Event("tool", "R1 · Web URL Agent Tool · read_url", seconds=0.1)
+    assert labels.event_title(event, [result]).startswith(event.title)
+    assert _duration_short(0.03) == "30 ms" and _duration_short(2.5) == "2,5 sn" and _duration_short(0.0) == "<10 ms"

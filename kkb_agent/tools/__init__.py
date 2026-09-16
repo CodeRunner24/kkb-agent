@@ -13,6 +13,27 @@ from kkb_agent.tools.base import Result, Source, Tool, ToolError, ToolOutput, Wo
 
 TOOLS: dict[str, Tool] = {tool.name: tool for tool in [*lakehouse.TOOLS, *web.TOOLS, *analysis.TOOLS]}
 
+# The six tools as the kick-off brief names them, in its order. Every screen shows these names (tests check that
+# each function belongs to one of them); a single call is shown as "Group · function".
+GROUPS = ("Lakehouse Tool", "Web Search Tool", "Web URL Agent Tool", "Anomali Tool", "Change Detection Tool",
+          "Causality Tool")
+
+
+def functions_of(group: str) -> list[str]:
+    return [tool.name for tool in TOOLS.values() if tool.group == group]
+
+
+def tool_name(function: str) -> str:
+    """'read_url' -> 'Web URL Agent Tool · read_url'; a name the model made up stays as it is."""
+    tool = TOOLS.get(function)
+    return f"{tool.group} · {function}" if tool else function
+
+
+def group_name(group: str) -> str:
+    """'Web URL Agent Tool' -> 'Web URL Agent Tool (read_url, view_page, to_monthly)'."""
+    functions = functions_of(group)
+    return f"{group} ({', '.join(functions)})" if functions else group
+
 
 VISION_TOOLS = ("view_page",)   # offered only when the user turns on visual reading
 
@@ -21,4 +42,5 @@ def schemas(vision: bool = False) -> list[dict]:
     return [tool.schema() for tool in TOOLS.values() if vision or tool.name not in VISION_TOOLS]
 
 
-__all__ = ["TOOLS", "Result", "Source", "Tool", "ToolError", "ToolOutput", "Workspace", "schemas"]
+__all__ = ["GROUPS", "TOOLS", "Result", "Source", "Tool", "ToolError", "ToolOutput", "Workspace", "functions_of",
+           "group_name", "schemas", "tool_name"]

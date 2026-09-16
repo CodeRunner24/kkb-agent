@@ -9,6 +9,7 @@ import html
 from dataclasses import dataclass
 
 from app.labels import event_title
+from kkb_agent.tools import GROUPS
 from kkb_agent.agents.schemas import Event, RunResult
 from kkb_agent.tools.base import Result
 
@@ -64,14 +65,8 @@ KIND_PALETTE: dict[str, tuple[str, str, str]] = {
     "answer": ("#F0FDFA", "#14B8A6", "#0D9488"),
     "default": ("#FFFFFF", "#CBD5E1", "#64748B"),
 }
-TOOL_ID_TO_GROUP = {
-    "tool_lakehouse": "Lakehouse Tool",
-    "tool_web_search": "Web Search Tool",
-    "tool_web_url": "Web URL Agent Tool",
-    "tool_anomaly": "Anomali Tool",
-    "tool_change": "Change Detection Tool",
-    "tool_causality": "Causality Tool",
-}
+TOOL_ID_TO_GROUP = dict(zip(("tool_lakehouse", "tool_web_search", "tool_web_url", "tool_anomaly", "tool_change",
+                             "tool_causality"), GROUPS))   # names from kkb_agent.tools, never typed here
 VISION_TOOL_HOST = "tool_web_url"   # view_page belongs to the Web URL Agent Tool group
 GROUP_TO_TOOL_ID = {group: tool_id for tool_id, group in TOOL_ID_TO_GROUP.items()}
 
@@ -97,14 +92,15 @@ STATUS_LEGEND: tuple[tuple[str, str], ...] = (
 )
 
 # The six tools required by the kick-off brief.
-MANDATORY_TOOLS: tuple[tuple[str, str, str], ...] = (
-    ("tool_lakehouse", "Lakehouse Tool", "Katalog arama · seri getir · DuckDB SQL"),
-    ("tool_web_search", "Web Search Tool", "Güncel haber / resmi kaynak bul"),
-    ("tool_web_url", "Web URL Agent Tool", "PDF · Excel · HTML · OCR"),
-    ("tool_anomaly", "Anomali Tool", "STL + robust z-skoru"),
-    ("tool_change", "Change Detection Tool", "Yapısal kırılma · ruptures"),
-    ("tool_causality", "Causality Tool", "Toda–Yamamoto Granger"),
-)
+MANDATORY_TOOLS: tuple[tuple[str, str, str], ...] = tuple(
+    (tool_id, TOOL_ID_TO_GROUP[tool_id], subtitle) for tool_id, subtitle in (
+        ("tool_lakehouse", "Katalog arama · seri getir · DuckDB SQL"),
+        ("tool_web_search", "Güncel haber / resmi kaynak bul"),
+        ("tool_web_url", "PDF · Excel · HTML · OCR"),
+        ("tool_anomaly", "STL + robust z-skoru"),
+        ("tool_change", "Yapısal kırılma · ruptures"),
+        ("tool_causality", "Toda–Yamamoto Granger"),
+    ))
 
 
 def _step_status(enabled: bool) -> str:

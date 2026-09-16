@@ -19,6 +19,7 @@ from app import ui
 from kkb_agent.benchmark import progress, runner, scoring
 from kkb_agent.benchmark.build import OUTPUT
 from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES
+from kkb_agent.tools import group_name, tool_name
 
 REFRESH_SECONDS = 5
 COLORS = {0: "#E07A2F", 1: "#94A3B8", 2: "#4F9CF9", 3: "#7B5CFA", 4: "#14B8A6"}
@@ -587,7 +588,7 @@ def check_rows(turn: dict, runs: dict[int, dict | None], previous: dict[int, dic
     if turn.get("chart"):
         rows.append({"Kontrol": "Grafik", "Beklenen": "Grafik üretilmeli", **each(lambda it, run: bool(run.get("chart")))})
     for tool in turn.get("expected_tools") or []:
-        rows.append({"Kontrol": "Tool", "Beklenen": tool,
+        rows.append({"Kontrol": "Tool", "Beklenen": group_name(tool),
                      **each(lambda it, run, tool=tool: tool in (run.get("tool_groups") or []))})
     rows.append({"Kontrol": "SONUÇ", "Beklenen": "Hepsi geçmeli",
                  **each(lambda it, run: scoring.score_turn(run, turn, previous.get(it))["dogru_cevap"])})
@@ -642,7 +643,11 @@ def review_tab(folder: Path, scores: pd.DataFrame, records: list[dict], items: d
 
     question = next((r["question"] for r in runs.values() if r), turn.get("question", ""))
     ui.user_question_panel(question.split(runner.ATTACHMENT_NOTE)[0].strip())
-    if item.get("attachments"):
+    if runner.ATTACHMENT_NOTE in question:   # what the agent read after the question: the address of the attachment
+        st.caption("Ajanın gördüğü ek satırı: " + runner.ATTACHMENT_NOTE
+                   + question.split(runner.ATTACHMENT_NOTE, 1)[1].strip()
+                   + " · koşu süresince bu makinede açılan yerel sunucu; Web URL Agent Tool (read_url) ile okunur")
+    elif item.get("attachments"):
         st.caption("Ek dosya: " + ", ".join(item["attachments"]))
     if turn_index and turn_index > 0:
         st.caption("Bu, çok adımlı bir zincirin sonraki turu; önceki turun tablosu üzerine kurulur.")
@@ -676,6 +681,15 @@ def review_tab(folder: Path, scores: pd.DataFrame, records: list[dict], items: d
 
 def _value(value) -> str:
     return ui.number(value) if float(value).is_integer() else ui.decimal(value, 4).rstrip("0").rstrip(",")
+
+
+def _duration_short(seconds) -> str:
+    """A local file is read in milliseconds; '0,0 sn' looked like nothing happened."""
+    if seconds is None:
+        return "—"
+    if seconds < 0.01:   # durations are recorded to 10 ms
+        return "<10 ms"
+    return f"{int(round(seconds * 1000))} ms" if seconds < 1 else f"{ui.decimal(seconds, 1)} sn"
 
 
 def _as_bool(value):
@@ -716,12 +730,13 @@ def _review_side(folder: Path, item_id: str, turn: int, iteration: int, run: dic
             st.caption("⚠️ = tool sonuçlarında bulunamayan sayı")
         if run.get("plan_steps"):
             with st.expander(f"Plan ({len(run['plan_steps'])} adım)"):
-                ui.table(pd.DataFrame(run["plan_steps"]).rename(columns={"tool": "Tool", "goal": "Amaç", "source": "Kaynak"}))
+                steps = pd.DataFrame(run["plan_steps"]).assign(tool=lambda f: f["tool"].map(tool_name))
+                ui.table(steps.rename(columns={"tool": "Tool", "goal": "Amaç", "source": "Kaynak"}))
         calls = run.get("tool_calls") or []
         if calls:
             with st.expander(f"Tool çağrıları ({len(calls)})", expanded=True):
                 for call in calls:
-                    head = f"**{call['id']}** · {call['tool']} · {ui.decimal(call.get('seconds'), 1)} sn"
+                    head = f"**{call['id']}** · {tool_name(call['tool'])} · {_duration_short(call.get('seconds'))}"
                     st.markdown(head + (f" · ❗ {call['error'][:160]}" if call.get("error") else ""))
                     arguments = call.get("arguments")
                     if arguments and arguments.get("sql"):
