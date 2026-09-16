@@ -6,6 +6,7 @@ console.log for the log. The live part refreshes itself every few seconds.
 """
 import html
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -152,7 +153,7 @@ def style(figure: go.Figure, height: int = 340) -> go.Figure:
 def render():
     st.html(CSS)
     ui.heading("Benchmark izleme", "Koşunun canlı ilerlemesi ve şimdiye kadarki sonuçları. Sayfa yalnızca "
-               "koşunun yazdığı dosyaları okur; hiçbir model çağrısı yapmaz.", "KKB / CANLI KOŞU")
+               "koşunun yazdığı dosyaları okur (yalnız İnceleme etiketlerini kaydeder); hiçbir model çağrısı yapmaz.", "KKB / CANLI KOŞU")
     folders = run_dirs()
     if not folders:
         st.info("Henüz koşu yok. PC'de başlatmak için: "
@@ -190,13 +191,13 @@ def body(folder: Path):
         current_block(status)
     kpis(status, scores, records)
 
-    tabs = st.tabs(["Karne", "Grafikler", "Cevaplar", "Hatalar ve yeniden denemeler", "Testler", "Günlük"])
+    tabs = st.tabs(["Karne", "Grafikler", "İnceleme", "Hatalar ve yeniden denemeler", "Testler", "Günlük"])
     with tabs[0]:
         scorecard_tab(scores, items)
     with tabs[1]:
         charts_tab(scores, records)
     with tabs[2]:
-        answers_tab(scores, records, items)
+        review_tab(folder, scores, records, items)
     with tabs[3]:
         errors_tab(folder, records)
     with tabs[4]:
@@ -307,6 +308,8 @@ def kpis(status: dict, scores: pd.DataFrame, records: list[dict]):
                     ("Yeniden deneme", str(status.get("retries", 0)), "model uç noktası", None)])
         return
     summary = scoring.summary(scores).set_index("İterasyon")
+    # An iteration that has only started (a few turns) is not "the best" yet.
+    summary = summary[summary["Tur"] >= summary["Tur"].max() / 2]
     best = pd.to_numeric(summary["Doğru cevap"], errors="coerce").dropna()
     best_label = (f"%{ui.decimal(100 * best.max(), 1)}", f"en iyi: İter {best.idxmax()}") if len(best) else ("—", "")
     tokens = sum((r.get("prompt_tokens") or 0) + (r.get("completion_tokens") or 0) for r in records)
@@ -490,103 +493,251 @@ def charts_tab(scores: pd.DataFrame, records: list[dict]):
         st.plotly_chart(style(figure, 300), width="stretch", key="mon_timeline")
 
 
-def answers_tab(scores: pd.DataFrame, records: list[dict], items: dict):
+REVIEW_FILTERS = {"hepsi": "Hepsi", "bozulan": "Solda doğru → sağda yanlış", "duzelen": "Solda yanlış → sağda doğru",
+                  "ikisi_yanlis": "İkisinde de yanlış", "hata": "Hata ile biten"}
+LABEL_CATEGORIES = ["—", "Yanlış seri / dönem", "Yanlış hesap / yorum", "Plan saptırdı", "Gereksiz web / yanlış tool",
+                    "Tool hatası", "Veri eksik / hatalı", "Set hatası (beklenen yanlış)", "Uç nokta / altyapı", "Diğer"]
+LABELS_FILE = "review_labels.jsonl"
+MARK = {True: "✅", False: "❌", None: "—"}
+
+
+def load_labels(folder: Path) -> dict[tuple, dict]:
+    """The latest label per (item, turn, iteration); earlier ones stay in the file as history."""
+    labels = {}
+    for row in read_jsonl(folder / LABELS_FILE):
+        labels[(row["item"], row["turn"], row["iteration"])] = row
+    return labels
+
+
+def save_label(folder: Path, item: str, turn: int, iteration: int, category: str, note: str) -> None:
+    runner.append_jsonl(folder / LABELS_FILE, [{"item": item, "turn": int(turn), "iteration": int(iteration),
+                                               "category": category, "note": note.strip(), "at": progress.now()}])
+
+
+def outcome(scores: pd.DataFrame, item: str, turn: int, iteration: int):
+    """True / False / None (not scored or not run yet), and whether the turn ended in an error."""
+    row = scores[(scores["item"] == item) & (scores["turn"] == turn) & (scores["iteration"] == iteration)]
+    if row.empty:
+        return None, False
+    value = row["dogru_cevap"].iloc[0]
+    return (None if value is None or pd.isna(value) else bool(value)), bool(row["hata"].iloc[0])
+
+
+def review_pairs(scores: pd.DataFrame, left: int, right: int, mode: str) -> pd.DataFrame:
+    """(item, turn) rows with both sides' outcome, filtered by the chosen comparison."""
+    keyed = scores.pivot_table(index=["item", "turn"], columns="iteration", values="dogru_cevap", aggfunc="first")
+    errors = scores[scores["iteration"].isin([left, right])].groupby(["item", "turn"])["hata"].any()
+    frame = pd.DataFrame(index=keyed.index)
+    frame["sol"] = keyed[left] if left in keyed else None
+    frame["sag"] = keyed[right] if right in keyed else None
+    frame["hata"] = errors.reindex(frame.index, fill_value=False).astype(bool)
+    frame = frame.reset_index()
+    ok_left = frame["sol"].map(lambda v: v is True or v == 1.0)
+    ok_right = frame["sag"].map(lambda v: v is True or v == 1.0)
+    bad_left = frame["sol"].map(lambda v: v is False or v == 0.0)
+    bad_right = frame["sag"].map(lambda v: v is False or v == 0.0)
+    if mode == "bozulan":
+        frame = frame[ok_left & bad_right]
+    elif mode == "duzelen":
+        frame = frame[bad_left & ok_right]
+    elif mode == "ikisi_yanlis":
+        frame = frame[bad_left & bad_right]
+    elif mode == "hata":
+        frame = frame[frame["hata"]]
+    return frame
+
+
+def check_rows(turn: dict, runs: dict[int, dict | None], previous: dict[int, dict | None]) -> pd.DataFrame:
+    """One row per thing the set checks, with a mark for each side."""
+    from kkb_agent.benchmark.build import _signal, _table
+    from kkb_agent.evaluation import fact_found
+
+    def each(test):
+        return {f"İter {it}": ("—" if run is None else MARK[test(it, run)]) for it, run in runs.items()}
+
+    rows = []
+    for fact in turn.get("facts") or []:
+        rows.append({"Kontrol": "Sayı", "Beklenen": f"{fact['label']}: {_value(fact['value'])} {fact['unit']} "
+                                                    f"(±%{fact.get('tolerance_pct', 0.5)})",
+                     **each(lambda it, run, fact=fact: fact_found(run.get("answer") or "", fact))})
+    for group in turn.get("answer_contains") or []:
+        rows.append({"Kontrol": "Cevapta geçmeli", "Beklenen": group.replace("|", " / "),
+                     **each(lambda it, run, group=group: scoring.contains_found(run.get("answer") or "", group))})
+    if turn.get("abstain"):
+        rows.append({"Kontrol": "Veri yok", "Beklenen": "Verinin olmadığını söylemeli, sayı üretmemeli",
+                     **each(lambda it, run: scoring.score_turn(run, turn)["veri_yok"])})
+    if turn.get("signal"):
+        rows.append({"Kontrol": "Sinyal", "Beklenen": _signal(turn["signal"]),
+                     **each(lambda it, run: scoring.signal_ok(run.get("answer") or "", turn["signal"]))})
+    if turn.get("table"):
+        rows.append({"Kontrol": "Tablo", "Beklenen": _table(turn["table"]),
+                     **each(lambda it, run: scoring.table_ok(run, turn["table"], previous.get(it)))})
+    if turn.get("chart"):
+        rows.append({"Kontrol": "Grafik", "Beklenen": "Grafik üretilmeli", **each(lambda it, run: bool(run.get("chart")))})
+    for tool in turn.get("expected_tools") or []:
+        rows.append({"Kontrol": "Tool", "Beklenen": tool,
+                     **each(lambda it, run, tool=tool: tool in (run.get("tool_groups") or []))})
+    rows.append({"Kontrol": "SONUÇ", "Beklenen": "Hepsi geçmeli",
+                 **each(lambda it, run: scoring.score_turn(run, turn, previous.get(it))["dogru_cevap"])})
+    return pd.DataFrame(rows)
+
+
+def review_tab(folder: Path, scores: pd.DataFrame, records: list[dict], items: dict):
     if scores.empty:
-        st.info("Bitmiş cevaplar burada listelenir.")
+        st.info("Bitmiş cevaplar geldikçe burada iterasyonları yan yana inceleyebilirsin.")
         return
-    first, second, third, fourth = st.columns([1, 1.3, 1, 1.4])
-    iterations = first.multiselect("İterasyon", sorted(scores["iteration"].unique()), key="mon_it",
-                                   placeholder="Hepsi", format_func=lambda i: f"İter {i}")
-    families = second.multiselect("Aile", sorted(scores["family"].unique()), key="mon_fam", placeholder="Hepsi",
-                                  format_func=lambda f: FAMILIES.get(f, f))
-    outcome = third.selectbox("Sonuç", ["hepsi", "yanlış", "doğru", "hata"], key="mon_outcome")
-    text = fourth.text_input("Ara (soru veya madde)", key="mon_text", placeholder="ör. L01, konut")
-
-    shown = scores
-    if iterations:
-        shown = shown[shown["iteration"].isin(iterations)]
-    if families:
-        shown = shown[shown["family"].isin(families)]
-    if outcome == "yanlış":
-        shown = shown[shown["dogru_cevap"] == False]  # noqa: E712
-    elif outcome == "doğru":
-        shown = shown[shown["dogru_cevap"] == True]  # noqa: E712
-    elif outcome == "hata":
-        shown = shown[shown["hata"]]
-    questions = {(r["item"], r["turn"]): r["question"].split(runner.ATTACHMENT_NOTE)[0] for r in records}
-    shown = shown.assign(soru=[questions.get((i, t), "") for i, t in zip(shown["item"], shown["turn"])])
-    if text:
-        shown = shown[shown["soru"].str.contains(text, case=False, regex=False)
-                      | shown["item"].str.contains(text, case=False, regex=False)]
-
-    if shown.empty:
-        st.caption("Filtreye uyan tur yok.")
+    iterations = sorted(int(i) for i in scores["iteration"].unique())
+    top = st.columns([1, 1, 1.6])
+    left = top[0].selectbox("Sol", iterations, index=0, key="rev_left", format_func=lambda i: f"İter {i}")
+    right = top[1].selectbox("Sağ", iterations, index=min(1, len(iterations) - 1), key="rev_right",
+                             format_func=lambda i: f"İter {i}")
+    mode = top[2].radio("Göster", list(REVIEW_FILTERS), format_func=REVIEW_FILTERS.get, horizontal=True,
+                        key="rev_mode")
+    pairs = review_pairs(scores, left, right, mode)
+    if pairs.empty:
+        st.caption("Bu filtreye uyan soru yok.")
         return
-    table = pd.DataFrame({
-        "Madde": shown["item"], "Tur": shown["turn"] + 1, "İter": shown["iteration"],
-        "Aile": shown["family"].map(lambda f: FAMILIES.get(f, f)),
-        "Sonuç": shown.apply(lambda r: "⚠️ hata" if r["hata"] else {True: "✅", False: "❌"}.get(r["dogru_cevap"], "—"),
-                             axis=1),
-        "Uydurma sayı": shown["uydurma_sayi"].map(pct), "Süre (sn)": shown["sure_sn"].round(1),
-        "Soru": shown["soru"].str.slice(0, 140)}).reset_index(drop=True)
-    st.caption(f"{ui.number(len(table))} tur · satıra tıklayınca bütün iterasyonların cevabı yan yana açılır")
-    selection = st.dataframe(table, hide_index=True, width="stretch", height=360, on_select="rerun",
-                             selection_mode="single-row", key="mon_answers")
-    rows = selection.selection.rows if selection and selection.selection else []
-    if rows:
-        picked = table.iloc[rows[0]]
-        answer_detail(picked["Madde"], int(picked["Tur"]) - 1, records, items)
+    pairs["family"] = pairs["item"].map(lambda i: items.get(i, {}).get("family", ""))
+    pairs["template"] = pairs["item"].map(lambda i: items.get(i, {}).get("template", ""))
 
+    pick = st.columns([1, 1, 2.4])
+    families = sorted(pairs["family"].unique())
+    family = pick[0].selectbox("Aile", families, key="rev_family", format_func=lambda f: FAMILIES.get(f, f))
+    in_family = pairs[pairs["family"] == family]
+    templates = sorted(in_family["template"].unique())
+    template = pick[1].selectbox("Şablon", templates, key="rev_template", format_func=lambda t: _template_title(t))
+    in_template = in_family[in_family["template"] == template].sort_values(["item", "turn"])
+    # Options are stable keys, so the selection does not jump when a side's result arrives during the run.
+    marks = {f"{r.item}|{r.turn}": (_as_bool(r.sol), _as_bool(r.sag)) for r in in_template.itertuples()}
+    labels = load_labels(folder)
 
-def answer_detail(item_id: str, turn: int, records: list[dict], items: dict):
+    def question_label(key: str) -> str:
+        item, turn = key.split("|")
+        left_mark, right_mark = marks[key]
+        tagged = any((item, int(turn), it) in labels for it in (left, right))
+        return f"{item} · tur {int(turn) + 1} · {MARK[left_mark]} → {MARK[right_mark]}" + (" · 🏷" if tagged else "")
+
+    chosen = pick[2].selectbox("Soru", list(marks), key="rev_question", format_func=question_label)
+    item_id, turn_index = chosen.split("|")[0], int(chosen.split("|")[1])
+    st.caption(f"{ui.number(len(pairs))} soru bu filtrede · {FAMILIES.get(family, family)}: {len(in_family)} · "
+               f"bu şablonda: {len(in_template)}")
+
     item = items.get(item_id, {})
-    expected = item.get("turns", [{}] * (turn + 1))[turn] if item else {}
-    runs = sorted([r for r in records if r["item"] == item_id and r["turn"] == turn], key=lambda r: r["iteration"])
-    with ui.panel(f"{item_id} · tur {turn + 1}", FAMILIES.get(item.get("family"), ""), item.get("template", "")):
-        if runs:
-            ui.user_question_panel(runs[0]["question"])
-        facts = expected.get("facts") or []
-        lines = [f"- **{f['label']}**: {f['value']} {f['unit']} (±%{f['tolerance_pct']})" for f in facts]
-        if expected.get("answer_contains"):
-            lines.append("- Cevapta geçmeli: " + " · ".join(f"`{c}`" for c in expected["answer_contains"]))
-        if expected.get("abstain"):
-            lines.append("- Beklenen: veri olmadığını söylemek, sayı üretmemek")
-        if expected.get("signal"):
-            lines.append(f"- Sinyal: `{json.dumps(expected['signal'], ensure_ascii=False)}`")
-        if expected.get("expected_tools"):
-            lines.append("- Beklenen tool: " + ", ".join(expected["expected_tools"]))
-        if lines:
-            st.markdown("**Beklenen**\n" + "\n".join(lines))
+    turn = item.get("turns", [{}] * (turn_index + 1))[turn_index]
+    by_key = {(r["item"], r["turn"], r["iteration"]): r for r in records}
+    runs = {it: by_key.get((item_id, turn_index, it)) for it in (left, right)}
+    previous = {it: by_key.get((item_id, turn_index - 1, it)) for it in (left, right)}
+
+    question = next((r["question"] for r in runs.values() if r), turn.get("question", ""))
+    ui.user_question_panel(question.split(runner.ATTACHMENT_NOTE)[0].strip())
+    if item.get("attachments"):
+        st.caption("Ek dosya: " + ", ".join(item["attachments"]))
+    if turn_index and turn_index > 0:
+        st.caption("Bu, çok adımlı bir zincirin sonraki turu; önceki turun tablosu üzerine kurulur.")
+
+    sides = [left] if left == right else [left, right]
+    if left == right:
+        st.caption("Sol ve sağ aynı iterasyon; karşılaştırmak için sağda başka bir iterasyon seçin.")
+    for column, it in zip(st.columns(len(sides)), sides):
+        with column:
+            _review_side(folder, item_id, turn_index, it, runs[it], labels.get((item_id, turn_index, it)))
+
+    with ui.panel("Beklenen", "Setin kodla kontrol ettiği her şey; iki taraf için ayrı ayrı"):
+        ui.table(check_rows(turn, runs, previous))
         if item.get("truth"):
             st.caption(f"Doğru cevap nasıl hesaplandı: {item['truth']}")
-        if not runs:
-            return
-        for tab, run in zip(st.tabs([f"İter {r['iteration']}" for r in runs]), runs):
-            with tab:
-                numbers = run.get("numbers") or {}
-                st.caption(f"{ui.decimal(run.get('seconds'), 1)} sn · {run.get('llm_calls')} LLM çağrısı · "
-                           f"{numbers.get('verified', 0)}/{numbers.get('total', 0)} sayı doğrulandı"
-                           + (" · cevap düzeltildi" if run.get("revised") else ""))
-                if run.get("error"):
-                    st.error(run["error"])
-                st.markdown(run.get("answer") or "_(cevap yok)_")
-                if numbers.get("unverified_texts"):
-                    st.warning("Kaynağı bulunamayan sayılar: " + ", ".join(numbers["unverified_texts"]))
-                if run.get("plan_steps"):
-                    with st.expander("Plan"):
-                        ui.table(pd.DataFrame(run["plan_steps"]).rename(
-                            columns={"tool": "Tool", "goal": "Amaç", "source": "Kaynak"}))
-                if run.get("tool_calls"):
-                    with st.expander(f"Tool çağrıları ({len(run['tool_calls'])})", expanded=True):
-                        ui.table(pd.DataFrame(run["tool_calls"]).rename(
-                            columns={"id": "Sonuç", "tool": "Tool", "group": "Grup", "error": "Hata", "seconds": "sn"}))
-                sources = run.get("sources") or {}
-                if sources.get("problems") or sources.get("period_problems"):
-                    st.warning("Kaynak kontrolü: " + " · ".join(sources.get("problems", []) +
-                                                                sources.get("period_problems", [])))
-                if run.get("revised") and run.get("draft_answer"):
-                    with st.expander("Düzeltmeden önceki taslak"):
-                        st.markdown(run["draft_answer"])
+        if turn.get("judge"):
+            st.caption("Hakem maddeleri: " + " · ".join(turn["judge"]))
+
+    if labels:
+        with st.expander(f"Etiket özeti ({len(labels)} etiket)"):
+            frame = pd.DataFrame(labels.values())
+            frame = frame[frame["category"] != "—"]
+            if not frame.empty:
+                summary = frame.pivot_table(index="category", columns="iteration", values="item", aggfunc="count",
+                                            fill_value=0).rename(columns=lambda c: f"İter {c}")
+                ui.table(summary.reset_index(names="Etiket"))
+                ui.table(frame[["item", "turn", "iteration", "category", "note", "at"]].rename(
+                    columns={"item": "Madde", "turn": "Tur", "iteration": "İter", "category": "Etiket", "note": "Not",
+                             "at": "Zaman"}))
+
+
+def _value(value) -> str:
+    return ui.number(value) if float(value).is_integer() else ui.decimal(value, 4).rstrip("0").rstrip(",")
+
+
+def _as_bool(value):
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    return bool(value)
+
+
+@st.cache_data(show_spinner=False)
+def _template_titles() -> dict[str, str]:
+    from kkb_agent.benchmark.build import TEMPLATES
+    return {t.id: t.title for t in TEMPLATES}
+
+
+def _template_title(template: str) -> str:
+    return f"{template} · {_template_titles().get(template, '')}"
+
+
+def _review_side(folder: Path, item_id: str, turn: int, iteration: int, run: dict | None, label: dict | None):
+    if run is None:
+        with ui.panel(f"İter {iteration}", "Bu iterasyon bu soruyu henüz koşmadı"):
+            st.caption("—")
+        return
+    numbers = run.get("numbers") or {}
+    ok = scoring.score_turn(run, {"facts": [], "answer_contains": [], "expected_tools": []})   # cost fields only
+    verdict = "⚠️ hata" if run.get("error") else ""
+    subtitle = (f"{ui.decimal(run.get('seconds'), 1)} sn · {run.get('llm_calls')} LLM çağrısı · "
+                f"{len(run.get('tool_calls') or [])} tool · {numbers.get('verified', 0)}/{numbers.get('total', 0)} "
+                f"sayı doğrulandı" + (" · düzeltildi" if run.get("revised") else ""))
+    with ui.panel(f"İter {iteration}", subtitle, verdict or f"{ui.number(ok['token'])} token"):
+        if run.get("error"):
+            st.error(run["error"])
+        answer = run.get("answer") or "_(cevap yok)_"
+        for text in sorted(set(numbers.get("unverified_texts") or []), key=len, reverse=True):
+            answer = re.sub(rf"(?<![\w.,]){re.escape(text)}(?![\d])", f"⚠️{text}", answer)
+        st.markdown(answer)
+        if numbers.get("unverified_texts"):
+            st.caption("⚠️ = tool sonuçlarında bulunamayan sayı")
+        if run.get("plan_steps"):
+            with st.expander(f"Plan ({len(run['plan_steps'])} adım)"):
+                ui.table(pd.DataFrame(run["plan_steps"]).rename(columns={"tool": "Tool", "goal": "Amaç", "source": "Kaynak"}))
+        calls = run.get("tool_calls") or []
+        if calls:
+            with st.expander(f"Tool çağrıları ({len(calls)})", expanded=True):
+                for call in calls:
+                    head = f"**{call['id']}** · {call['tool']} · {ui.decimal(call.get('seconds'), 1)} sn"
+                    st.markdown(head + (f" · ❗ {call['error'][:160]}" if call.get("error") else ""))
+                    arguments = call.get("arguments")
+                    if arguments and arguments.get("sql"):
+                        st.code(arguments["sql"], language="sql")
+                    elif arguments:
+                        st.code(json.dumps(arguments, ensure_ascii=False)[:600], language="json")
+                if not any("arguments" in c for c in calls):
+                    st.caption("Bu koşu tool argümanlarını (SQL vb.) kaydetmiyordu; sonraki koşularda görünür.")
+        if run.get("evidence"):
+            with st.expander("Tool çıktıları (modelin gördüğü)"):
+                st.text(run["evidence"][:6000])
+        sources = run.get("sources") or {}
+        if sources.get("problems") or sources.get("period_problems"):
+            st.warning("Kaynak kontrolü: " + " · ".join(sources.get("problems", []) + sources.get("period_problems", [])))
+        if run.get("revised") and run.get("draft_answer"):
+            with st.expander("Düzeltmeden önceki taslak"):
+                st.markdown(run["draft_answer"])
+        with st.form(f"rev_label_{item_id}_{turn}_{iteration}", border=False):
+            current = (label or {}).get("category", "—")
+            category = st.selectbox("Etiket", LABEL_CATEGORIES, index=LABEL_CATEGORIES.index(current)
+                                    if current in LABEL_CATEGORIES else 0, key=f"rev_cat_{item_id}_{turn}_{iteration}")
+            note = st.text_input("Not", value=(label or {}).get("note", ""), key=f"rev_note_{item_id}_{turn}_{iteration}",
+                                 placeholder="ör. yanlış banka grubu seçti")
+            if st.form_submit_button("Etiketi kaydet", icon=":material/label:"):
+                save_label(folder, item_id, turn, iteration, category, note)
+                st.toast(f"Kaydedildi: İter {iteration} · {category}")
+        if label:
+            st.caption(f"Son etiket: {label['category']} · {local_time(label.get('at'), '%d.%m %H:%M')}")
 
 
 def errors_tab(folder: Path, records: list[dict]):

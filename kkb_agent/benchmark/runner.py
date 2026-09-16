@@ -39,6 +39,7 @@ ENDPOINT_ERRORS = ("APIConnectionError", "APITimeoutError", "RateLimitError", "I
 BACKOFF_SECONDS = (15, 30, 60, 120, 300)
 MAX_WAIT_SECONDS = 2 * 3600
 EVIDENCE_CHARS = 12_000
+ARGUMENT_CHARS = 3000
 
 
 class EndpointUnavailable(RuntimeError):
@@ -116,8 +117,8 @@ def record(item: dict, turn_index: int, iteration: int, question: str, run) -> d
         "difficulty": item["difficulty"], "iteration": iteration, "turn": turn_index, "question": question,
         "answer": run.answer, "draft_answer": run.draft_answer, "error": run.error,
         "tool_groups": sorted({r.group for r in run.workspace.results if not r.error}),
-        "tool_calls": [{"id": r.id, "tool": r.tool, "group": r.group, "error": r.error, "seconds": r.seconds}
-                       for r in run.workspace.results],
+        "tool_calls": [{"id": r.id, "tool": r.tool, "group": r.group, "error": r.error, "seconds": r.seconds,
+                        "arguments": _arguments(r.arguments)} for r in run.workspace.results],
         "numbers": {"total": len(run.number_checks),
                     "verified": sum(c.verified for c in run.number_checks),
                     "cited": sum(c.cited_match for c in run.number_checks),
@@ -316,6 +317,11 @@ def _replace(source: Path, target: Path, attempts: int = 40) -> None:
             if attempt == attempts - 1:
                 raise
             time.sleep(0.05)
+
+
+def _arguments(arguments: dict) -> dict:
+    """What the model asked the tool for (the SQL, the series, the URL), long texts shortened."""
+    return {key: (value[:ARGUMENT_CHARS] if isinstance(value, str) else value) for key, value in (arguments or {}).items()}
 
 
 def _evidence(workspace) -> str:

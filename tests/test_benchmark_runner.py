@@ -363,3 +363,63 @@ def test_monitor_page_shows_a_real_run(tmp_path, no_server, monkeypatch, live):
     assert not app.exception, app.exception
     assert any("Karne" in tab.label for tab in app.tabs)
     assert any("İter 1 → İter 2" in str(frame.value.to_dict()) for frame in app.dataframe)
+
+
+# --- İnceleme (side-by-side review) ----------------------------------------------------------------------
+
+def test_records_keep_the_tool_arguments():
+    question = item()
+    run = fake_run("Değer 1,0 [R1].")
+    run.workspace.results[0].arguments = {"sql": "SELECT 1 " + "x" * 5000, "purpose": "deneme"}
+    call = turn_record(question, run)["tool_calls"][0]
+    assert call["arguments"]["purpose"] == "deneme" and len(call["arguments"]["sql"]) == runner.ARGUMENT_CHARS
+
+
+def test_review_filters_and_checks_compare_two_iterations(tmp_path):
+    from app.views import monitor
+    question = item(facts=[{"label": "x", "value": 1.0, "unit": "", "tolerance_pct": 0.5}],
+                    expected_tools=["Lakehouse Tool"])
+    other = {**item(facts=[{"label": "x", "value": 1.0, "unit": "", "tolerance_pct": 0.5}]), "id": "X01-002"}
+    records = [turn_record(question, fake_run("Değer 1,0 [R1].")),
+               {**turn_record(question, fake_run("Değer 9,0 [R1].")), "iteration": 2},
+               {**turn_record(other, fake_run("Değer 9,0 [R1].")), "item": "X01-002"},
+               {**turn_record(other, fake_run("Değer 1,0 [R1].")), "item": "X01-002", "iteration": 2}]
+    scores = scoring.score(records, [question, other])
+    assert list(monitor.review_pairs(scores, 1, 2, "bozulan")["item"]) == ["X01-001"]
+    assert list(monitor.review_pairs(scores, 1, 2, "duzelen")["item"]) == ["X01-002"]
+    assert len(monitor.review_pairs(scores, 1, 2, "hepsi")) == 2
+    assert monitor.review_pairs(scores, 1, 2, "ikisi_yanlis").empty
+
+    checks = monitor.check_rows(question["turns"][0], {1: records[0], 2: records[1], 3: None}, {})
+    by_kind = checks.set_index("Kontrol")
+    assert by_kind.loc["Sayı", "İter 1"] == "✅" and by_kind.loc["Sayı", "İter 2"] == "❌"
+    assert by_kind.loc["Tool", "İter 2"] == "✅" and by_kind.loc["SONUÇ", "İter 3"] == "—"
+
+    monitor.save_label(tmp_path, "X01-001", 0, 2, "Yanlış seri / dönem", "ilk")
+    monitor.save_label(tmp_path, "X01-001", 0, 2, "Yanlış hesap / yorum", " ikinci ")
+    labels = monitor.load_labels(tmp_path)
+    assert labels[("X01-001", 0, 2)]["category"] == "Yanlış hesap / yorum" and labels[("X01-001", 0, 2)]["note"] == "ikinci"
+    assert len(runner.read_records(tmp_path / monitor.LABELS_FILE)) == 2   # history kept
+
+
+@built
+def test_review_tab_shows_both_sides_and_saves_a_label(tmp_path, no_server, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    items = [i for i in runner.questions() if i["split"] == "dev"][:3]
+    folder = tmp_path / "dev_demo"
+    runner.run(items, [1, 2], folder, engine=ScriptedEngine(), sleep=lambda s: None)
+    monkeypatch.setattr(runner, "RUNS", tmp_path)
+    app = AppTest.from_file(str(runner.ROOT / "app" / "monitor_app.py"), default_timeout=120)
+    app.session_state["monitor_live"] = False
+    app.run()
+    assert not app.exception, app.exception
+    assert any(tab.label == "İnceleme" for tab in app.tabs)
+    assert app.selectbox(key="rev_left").value == 1 and app.selectbox(key="rev_right").value == 2
+    chosen = app.selectbox(key="rev_question").value
+    item_id, turn = chosen.split("|")
+    assert any("Değer 1,0" in m.value for m in app.markdown)
+    app.selectbox(key=f"rev_cat_{item_id}_{turn}_2").set_value("Plan saptırdı")
+    app.button[[b.label for b in app.button].index("Etiketi kaydet") + 1].click().run()
+    assert not app.exception, app.exception
+    from app.views import monitor
+    assert monitor.load_labels(folder)[(item_id, int(turn), 2)]["category"] == "Plan saptırdı"
