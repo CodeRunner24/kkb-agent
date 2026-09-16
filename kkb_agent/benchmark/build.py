@@ -137,7 +137,7 @@ def write(items: list[Item], files: dict[str, bytes], output: Path = OUTPUT) -> 
         path.write_bytes(content)
     records = [item.to_dict() for item in items]
     (output / "questions.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records),
-                                            encoding="utf-8")
+                                            encoding="utf-8", newline="\n")
 
     turns = turns_frame(records)
     golden = golden_check.check()
@@ -159,7 +159,8 @@ def write(items: list[Item], files: dict[str, bytes], output: Path = OUTPUT) -> 
         "questions_sha256": _sha((output / "questions.jsonl").read_bytes()),
         "files": {relative: _sha(content) for relative, content in sorted(files.items())},
     }
-    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8",
+                                          newline="\n")
     _excel(output / f"{VERSION}.xlsx", turns, templates_frame(records), golden, manifest)
     return manifest
 

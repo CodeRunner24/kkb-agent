@@ -223,6 +223,21 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 | Kaynak ve dönüşüm | Kaynakta yazan değer ↔ temiz değer, uygulanan kural, özgün kaynak dosya |
 | Konut analizi | Gold senaryo tablosu: Türkçe göstergeler, grafikler, hesap ve kaynak sözlüğü |
 
+### Gözetimsiz benchmark (uzak PC)
+
+Uzun koşular Windows PC'de Görev Zamanlayıcısı ile çalışır; başlatan bilgisayar kapansa da sürer, PC yeniden
+başlarsa oturum açılınca aynı klasörden devam eder. Model uç noktasına ulaşılamazsa madde beklenip baştan
+koşulur ve puanlanmaz; kesinti 2 saati geçerse koşu temiz durur. İlerleme `status.json`'da, izleme sayfası
+Tailscale adresinde (`http://<pc>:8501`): canlı ilerleme çubuğu, tahmini bitiş, karne, iterasyonlar arası fark,
+grafikler ve cevapların iterasyonlar arasında yan yana karşılaştırması.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action setup      # bağımlılıklar + güvenlik duvarı (yalnız Tailscale)
+powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action monitor
+powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action benchmark -RunName dev_v1
+powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action status
+```
+
 Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
 
 Sohbet önceki adımları hatırlar (PDF senaryosu 01 → 02 → 03): her cevabın ana tablosu T1, T2 … olarak saklanır; "tabloyu bozmadan" isteğinde `extend_table` yalnız sütun ekler, satırların ve mevcut sütunların değişmediğini kod kontrol eder. Soru tablo/dönem/grafik istiyorsa grafik ve tablo cevabın en üstünde gösterilir. Qwen basit bir oran veya yüzde değişim yazarsa hesabı açık yazar (ör. `1.716.481,8 ÷ 615.081,7 ≈ 2,79`); kod işlenenleri tool sonuçlarında bulur ve hesabı yeniden yapar ("hesap tekrar yapıldı").
@@ -235,6 +250,8 @@ python scripts/49_build_benchmark.py        # benchmark v1 setini üretir (evals
 python scripts/51_run_benchmark.py --dry-run             # ne koşacağını yazar, hiçbir şey çağırmaz
 python scripts/51_run_benchmark.py --split dev --iterations 1 2 3 4   # geliştirme seti (kilitli test için --confirm-test)
 python scripts/51_run_benchmark.py --score outputs/benchmark/<run>    # bitmiş koşuyu puanlar
+python scripts/52_remote_run.py --run-dir outputs/benchmark/dev_v1     # gözetimsiz: testler → benchmark → rapor
+python scripts/54_monitor.py                                          # canlı izleme sayfası (Tailscale adresinde)
 python scripts/60_verify_data.py            # ham → bronze → silver → gold her değeri doğrular (--offline: kaynak örneklemi yok)
 python scripts/50_evaluate.py retrieval     # katalog araması skoru
 python scripts/50_evaluate.py engine        # 4 iterasyon × golden sorular
@@ -373,6 +390,9 @@ KKB/
 │   ├── 49_build_benchmark.py     # benchmark v1: şablon soruları + scriptle doğru cevaplar
 │   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
 │   ├── 51_run_benchmark.py       # benchmark v1: koşma (dry-run / dev / kilitli test) ve puanlama
+│   ├── 52_remote_run.py          # gözetimsiz koşu: testler, benchmark, raporlar; kesintiden sonra devam eder
+│   ├── 54_monitor.py             # benchmark izleme sayfasını başlatır (app/monitor_app.py)
+│   ├── windows/kkb_tasks.ps1     # Windows görevleri: setup, tests, benchmark, monitor, stop, status
 │   ├── 60_verify_data.py         # ham → bronze → silver → gold bütün değerlerin doğrulaması
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
 ├── tests/                        # otomatik testler (`pytest`; canlı web testleri için `pytest -m live`)
@@ -415,7 +435,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **215 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **227 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 

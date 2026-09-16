@@ -1,0 +1,2 @@
+# The benchmark set is frozen by SHA-256, so git must never rewrite its line endings.
+evals/benchmark_v1/** -text

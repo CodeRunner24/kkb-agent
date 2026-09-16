@@ -41,14 +41,9 @@ def score_run(run_dir: Path) -> None:
     records = runner.read_records(run_dir / "records.jsonl")
     if not records:
         raise SystemExit(f"Kayıt yok: {run_dir}/records.jsonl")
-    items = runner.questions()
-    scores = scoring.score(records, items)
-    scores.to_csv(run_dir / "scores.csv", index=False, encoding="utf-8-sig")
-    summary = scoring.summary(scores)
-    summary.to_csv(run_dir / "summary.csv", index=False, encoding="utf-8-sig")
-    scoring.by_family(scores).to_csv(run_dir / "by_family.csv", index=False, encoding="utf-8-sig")
-    show(summary, "Ana metrikler")
-    show(scoring.by_family(scores), "Aileye göre")
+    frames = scoring.write_reports(run_dir, records, runner.questions())
+    show(frames["summary"], "Ana metrikler")
+    show(frames["by_family"], "Aileye göre")
     print(f"\nYazıldı: {run_dir}/scores.csv, summary.csv, by_family.csv")
 
 
@@ -75,8 +70,12 @@ def main() -> None:
         done["n"] += 1
         print(f"  [{done['n']}/{len(items) * len(args.iterations)}] iter {iteration} · {item['id']}", flush=True)
 
-    print(f"\nÇalışıyor → {run_dir}")
-    runner.run(items, args.iterations, run_dir, thinking=args.thinking, on_item=progress)
+    print(f"\nÇalışıyor → {run_dir}  (canlı durum: {run_dir / 'status.json'})")
+    try:
+        runner.run(items, args.iterations, run_dir, thinking=args.thinking, on_item=progress,
+                   meta={"split": args.split, "phase": "benchmark"})
+    except runner.EndpointUnavailable as error:
+        raise SystemExit(f"\n{error}\nAynı komutu --run-dir {run_dir} ile tekrar verince kaldığı yerden devam eder.")
     score_run(run_dir)
 
 

@@ -1,12 +1,15 @@
 """Data explorer tests: safe read paths, filters that match real data, and every page renders."""
+from pathlib import Path
+
 import pytest
 
 from kkb_agent import explorer
 from kkb_agent.agents.engine import ITERATIONS
 from kkb_agent.lakehouse.paths import CATALOG_PATH
 
-APP = "app/streamlit_app.py"
-PAGES = ["Sohbet", "Karşılaştırma", "Benchmark", "Veri katmanları", "Veri haritası", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
+# Absolute: newer Streamlit resolves a relative AppTest path against this file, not the project root.
+APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
+PAGES = ["Sohbet", "Karşılaştırma", "Benchmark", "Canlı koşu", "Veri katmanları", "Veri haritası", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
 
 
 @pytest.mark.parametrize("path", [".env", "../.env", "data/raw/../../.env", "C:/Windows/win.ini"])

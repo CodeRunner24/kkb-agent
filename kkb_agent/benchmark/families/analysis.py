@@ -34,7 +34,7 @@ def _base(generator: np.random.Generator, level: float) -> np.ndarray:
 
 def _csv(frame: pd.DataFrame) -> bytes:
     buffer = io.StringIO()
-    frame.to_csv(buffer, index=False, float_format="%.4f")
+    frame.to_csv(buffer, index=False, float_format="%.4f", lineterminator="\n")  # LF everywhere: the hashes are frozen
     return buffer.getvalue().encode("utf-8")
 
 

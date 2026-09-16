@@ -6,7 +6,8 @@ matplotlib
 numpy
 openai
 openpyxl
-pandas
+orjson
+pandas<3
 pdfplumber
 pillow
 playwright
@@ -19,6 +20,7 @@ python-dotenv
 reportlab
 requests
 ruptures
+sqlglot
 statsmodels
 streamlit>=1.49,<2
 tqdm

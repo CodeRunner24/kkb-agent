@@ -164,6 +164,17 @@ def by_family(scores: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def write_reports(run_dir, records: list[dict], items: list[dict]) -> dict[str, pd.DataFrame]:
+    """scores.csv, summary.csv and by_family.csv next to the records (Excel-friendly UTF-8)."""
+    from pathlib import Path
+    run_dir = Path(run_dir)
+    scores = score(records, items)
+    frames = {"scores": scores, "summary": summary(scores), "by_family": by_family(scores)}
+    for name, frame in frames.items():
+        frame.to_csv(run_dir / f"{name}.csv", index=False, encoding="utf-8-sig", lineterminator="\n")
+    return frames
+
+
 def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
     """95% interval for a ratio; small benchmarks need it (Bowyer et al., ICML 2025)."""
     if not total:

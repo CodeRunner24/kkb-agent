@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from kkb_agent.agents.schemas import Event, Iteration, NumberCheck, RunResult
-from kkb_agent.benchmark import runner, scoring
+from kkb_agent.benchmark import progress, runner, scoring
 from kkb_agent.benchmark.build import OUTPUT
 from kkb_agent.tools import TOOLS, ToolOutput, Workspace
 from kkb_agent.tools.base import Result
@@ -174,7 +174,7 @@ def test_a_run_is_resumable_and_records_every_turn(tmp_path, monkeypatch):
 
     class FakeEngine:
         @staticmethod
-        def run(text, iteration=1, thinking=False, session=None):
+        def run(text, iteration=1, thinking=False, session=None, on_event=None):
             calls["n"] += 1
             return fake_run("Değer 1,0 [R1].")
 
@@ -193,3 +193,173 @@ def _no_server():
     def nothing():
         yield "http://127.0.0.1:0"
     return nothing()
+
+
+# --- unattended runs: partial lines, endpoint outages, status -------------------------------------------
+
+def _two_turn_item(item_id: str = "X01-001") -> dict:
+    base = item(facts=[{"label": "x", "value": 1.0, "unit": "", "tolerance_pct": 0.5}])
+    return {**base, "id": item_id, "turns": base["turns"] * 2}
+
+
+class ScriptedEngine:
+    """Answers correctly, except for the calls listed in `failures` (call number -> error text)."""
+
+    def __init__(self, failures: dict[int, str] | None = None):
+        self.failures = failures or {}
+        self.calls = 0
+
+    def run(self, text, iteration=1, thinking=False, session=None, on_event=None):
+        self.calls += 1
+        if on_event:
+            on_event(Event("tool", "R1 · Lakehouse Tool · run_sql", seconds=0.1))
+        state = fake_run("Değer 1,0 [R1].")
+        state.error = self.failures.get(self.calls)
+        return state
+
+
+@pytest.fixture
+def no_server(monkeypatch):
+    monkeypatch.setattr(runner, "serve_attachments", lambda directory=None: _no_server())
+
+
+def test_a_line_being_written_is_not_read(tmp_path):
+    path = tmp_path / "records.jsonl"
+    path.write_text('{"item": "A", "iteration": 1}\n{"item": "B", "itera', encoding="utf-8")
+    assert [r["item"] for r in runner.read_records(path)] == ["A"]
+
+
+def test_endpoint_errors_are_told_apart_from_agent_errors():
+    assert runner.endpoint_error("APIConnectionError: Connection error.")
+    assert runner.endpoint_error(None, ["Tool çalışırken beklenmeyen hata: RateLimitError: 429"])
+    assert not runner.endpoint_error("ValueError: plan yok")
+    assert not runner.endpoint_error(None, ["HATA: ConnectionError: site kapalı"])   # a web site, not the model
+
+
+def test_repair_keeps_finished_items_and_drops_what_must_run_again(tmp_path):
+    items = [_two_turn_item("A"), _two_turn_item("B"), _two_turn_item("C"), _two_turn_item("D")]
+    rows = [
+        {"item": "A", "iteration": 1, "turn": 0}, {"item": "A", "iteration": 1, "turn": 1},          # finished
+        {"item": "B", "iteration": 1, "turn": 0},                                                     # cut short
+        {"item": "C", "iteration": 1, "turn": 0, "error": "ValueError: bozuk"},                        # agent error
+        {"item": "D", "iteration": 1, "turn": 0, "error": "APITimeoutError: Request timed out."},    # endpoint
+        {"item": "Z", "iteration": 1, "turn": 0},                                                     # other selection
+    ]
+    path, errors = tmp_path / "records.jsonl", tmp_path / "errors.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows) + '{"item": "A", "iter', encoding="utf-8")
+    done = runner.repair(path, items, errors)
+    assert done == {("A", 1), ("C", 1), ("Z", 1)}
+    assert [r["item"] for r in runner.read_records(path)] == ["A", "A", "C", "Z"]
+    assert path.read_bytes().endswith(b"\n")
+    assert {r["item"] for r in runner.read_records(errors)} == {"B", "D"}
+
+
+def test_an_endpoint_outage_is_waited_out_and_never_scored(tmp_path, no_server):
+    engine = ScriptedEngine({2: "APIConnectionError: Connection error."})   # second turn of the first attempt
+    pauses = []
+    path = runner.run([_two_turn_item()], [1], tmp_path, engine=engine, sleep=pauses.append)
+    records = runner.read_records(path)
+    assert engine.calls == 4 and pauses == [runner.BACKOFF_SECONDS[0]]
+    assert len(records) == 2 and not any(r["error"] or r["endpoint_error"] for r in records)
+    assert all(r["finished_at"] for r in records)
+    assert len(runner.read_records(tmp_path / "errors.jsonl")) == 2
+    status = progress.read_status(tmp_path)
+    assert status["state"] == "finished" and status["retries"] == 1 and status["percent"] == 100.0
+    assert status["turns_done"] == status["turns_total"] == 2 and status["current"] is None
+
+
+def test_a_long_outage_stops_the_run_and_the_next_start_continues(tmp_path, no_server):
+    items = [_two_turn_item("A"), _two_turn_item("B")]
+    down = ScriptedEngine({n: "InternalServerError: 502 Bad Gateway" for n in range(3, 100)})
+    with pytest.raises(runner.EndpointUnavailable):
+        runner.run(items, [1], tmp_path, engine=down, sleep=lambda s: None, max_wait=60)
+    status = progress.read_status(tmp_path)
+    assert status["state"] == "stopped" and "kaldığı yerden" in status["message"]
+    assert [r["item"] for r in runner.read_records(tmp_path / "records.jsonl")] == ["A", "A"]
+
+    back = ScriptedEngine()
+    runner.run(items, [1], tmp_path, engine=back, sleep=lambda s: None)
+    assert back.calls == 2   # only B
+    assert [r["item"] for r in runner.read_records(tmp_path / "records.jsonl")] == ["A", "A", "B", "B"]
+    assert progress.read_status(tmp_path)["state"] == "finished"
+
+
+def test_an_agent_error_is_kept_as_a_result(tmp_path, no_server):
+    engine = ScriptedEngine({1: "ValueError: plan okunamadı"})
+    path = runner.run([_two_turn_item()], [1], tmp_path, engine=engine, sleep=lambda s: None)
+    records = runner.read_records(path)
+    assert engine.calls == 1 and len(records) == 1 and records[0]["error"].startswith("ValueError")
+    assert progress.read_status(tmp_path)["errors"] == 1
+    runner.run([_two_turn_item()], [1], tmp_path, engine=ScriptedEngine(), sleep=lambda s: None)
+    assert len(runner.read_records(path)) == 1   # not run again: the agent really failed
+
+
+def test_status_shows_the_running_turn_and_its_steps(tmp_path, no_server):
+    seen = []
+
+    class Watching(ScriptedEngine):
+        def run(self, text, **kwargs):
+            reply = super().run(text, **kwargs)
+            seen.append(progress.read_status(tmp_path))
+            return reply
+
+    runner.run([_two_turn_item()], [1, 2], tmp_path, engine=Watching(), sleep=lambda s: None)
+    first = seen[0]
+    assert first["state"] == "running" and first["current"]["item"] == "X01-001"
+    assert first["current"]["turn"] == 1 and first["current"]["steps"][0]["kind"] == "tool"
+    assert first["iterations"]["1"] == {"done": 0, "total": 2, "seconds_per_turn": None}
+    later = seen[-1]
+    assert later["iterations"]["1"]["done"] == 2 and later["eta_seconds"] is not None
+
+
+def test_a_status_that_stopped_updating_is_stale():
+    from datetime import datetime, timedelta, timezone
+    at = datetime(2026, 9, 16, 12, 0, tzinfo=timezone.utc)
+    fresh = {"state": "running", "updated_at": (at - timedelta(seconds=5)).isoformat()}
+    old = {"state": "running", "updated_at": (at - timedelta(minutes=5)).isoformat()}
+    assert not progress.is_stale(fresh, at) and progress.is_stale(old, at)
+    assert not progress.is_stale({**old, "state": "finished"}, at)
+
+
+def test_remote_script_reads_junit_and_guards_its_folder(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("remote_run", runner.ROOT / "scripts" / "52_remote_run.py")
+    remote = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(remote)
+    junit = tmp_path / "junit.xml"
+    junit.write_text('<testsuites><testsuite tests="3" failures="1" errors="0" skipped="1" time="2.5">'
+                     '<testcase classname="tests.a" name="ok"/><testcase classname="tests.a" name="bad">'
+                     '<failure message="assert 1 == 2"/></testcase><testcase classname="tests.a" name="skip">'
+                     '<skipped/></testcase></testsuite></testsuites>', encoding="utf-8")
+    summary = remote.junit_summary(junit)
+    assert (summary["passed"], summary["failures"], summary["skipped"]) == (1, 1, 1)
+    assert summary["failed"] == [{"test": "tests.a::bad", "message": "assert 1 == 2"}]
+
+    assert remote.take_lock(tmp_path) is not None                     # free
+    progress.write_json(tmp_path / progress.STATUS_FILE, {"state": "running", "updated_at": progress.now()})
+    assert remote.take_lock(tmp_path) is None                         # someone is running here
+    progress.write_json(tmp_path / progress.STATUS_FILE, {"state": "running", "updated_at": "2026-01-01T00:00:00+00:00"})
+    assert remote.take_lock(tmp_path) is not None                     # that process is gone
+
+
+@built
+@pytest.mark.parametrize("live", [False, True])
+def test_monitor_page_shows_a_real_run(tmp_path, no_server, monkeypatch, live):
+    from streamlit.testing.v1 import AppTest
+    items = [i for i in runner.questions() if i["split"] == "dev"][:3]
+    right = ScriptedEngine()
+    folder = tmp_path / "dev_demo"
+    runner.run(items, [1, 2], folder, engine=right, sleep=lambda s: None,
+               meta={"phase": "benchmark", "split": "dev",
+                     "tests": {"state": "passed", "tests": 5, "passed": 5, "failures": 0, "errors": 0,
+                               "skipped": 0, "seconds": 1.0, "failed": []}})
+    runner.append_jsonl(folder / runner.ERRORS_FILE, [{"item": items[0]["id"], "iteration": 1, "attempt": 1,
+                                                       "reason": "endpoint", "logged_at": progress.now(),
+                                                       "error": "APIConnectionError: x", "tool_calls": []}])
+    monkeypatch.setattr(runner, "RUNS", tmp_path)
+    app = AppTest.from_file(str(runner.ROOT / "app" / "monitor_app.py"), default_timeout=120)
+    app.session_state["monitor_live"] = live
+    app.run()
+    assert not app.exception, app.exception
+    assert any("Karne" in tab.label for tab in app.tabs)
+    assert any("İter 1 → İter 2" in str(frame.value.to_dict()) for frame in app.dataframe)

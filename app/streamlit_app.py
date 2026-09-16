@@ -13,12 +13,13 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from app import data, reload_guard, ui  # noqa: E402
-from app.views import benchmark, chat, compare, datamap, housing, lakehouse, series, source_trace  # noqa: E402
+from app.views import benchmark, chat, compare, datamap, housing, lakehouse, monitor, series, source_trace  # noqa: E402
 
 PAGES = {
     "Sohbet": chat.render,
     "Karşılaştırma": compare.render,
     "Benchmark": benchmark.render,
+    "Canlı koşu": monitor.render,
     "Veri katmanları": lakehouse.render,
     "Veri haritası": datamap.render,
     "Seri keşfi": series.render,
@@ -30,6 +31,7 @@ NAV_LABELS = {
     "Sohbet": "💬  Sohbet",
     "Karşılaştırma": "📊  Karşılaştırma",
     "Benchmark": "🎯  Benchmark",
+    "Canlı koşu": "⏱️  Canlı koşu",
     "Veri katmanları": "🧱  Veri katmanları",
     "Veri haritası": "🗺️  Veri haritası",
     "Seri keşfi": "🔍  Seri keşfi",
