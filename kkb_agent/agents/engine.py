@@ -8,6 +8,9 @@ on the same questions (app "Karşılaştırma" screen, scripts/50_evaluate.py):
   3  + verifier: numbers checked by code, claims reviewed by Qwen, one revision if needed
   4  = 3 with thinking always on for planning and review
 
+Questions that mix a web document and the lakehouse get a source check (kkb_agent.agents.hybrid) in every
+iteration; in iterations 3–4 a missing source or a missing join sends the engine back to the tools once.
+
 The `thinking` switch (UI) applies to the tool loop and the revision; iteration 4 also turns it on
 for the planner and reviewer. Numbers are checked in every iteration so the comparison is fair,
 but only iterations 3–4 act on the result.
@@ -17,7 +20,7 @@ import time
 from typing import Callable
 
 from kkb_agent import llm_client
-from kkb_agent.agents import output, prompts, verifier
+from kkb_agent.agents import hybrid, output, prompts, verifier
 from kkb_agent.agents.schemas import Event, Iteration, Plan, Review, RunResult, parse_model_json
 from kkb_agent.agents.session import Session, main_result
 from kkb_agent.tools import TOOLS, Workspace, schemas
@@ -32,13 +35,19 @@ ITERATIONS = {
                  plan=True, verify=True, meta_thinking=True),
 }
 MAX_TOOL_ROUNDS = 10
+VISION_TOOLS = ("view_page",)
+REPAIR_ROUNDS = 4
 CHAT = llm_client.chat  # replaced in tests
 
 
 def run(question: str, iteration: int = 1, thinking: bool = False,
-        on_event: Callable[[Event], None] | None = None, session: Session | None = None) -> RunResult:
-    """Answer one question. With a session, earlier turns and their tables (T1, T2 …) are available."""
-    state = RunResult(question=question, iteration=ITERATIONS[iteration], thinking=thinking,
+        on_event: Callable[[Event], None] | None = None, session: Session | None = None,
+        vision: bool = False) -> RunResult:
+    """Answer one question. With a session, earlier turns and their tables (T1, T2 …) are available.
+
+    vision: offer view_page, which reads a page's screenshot with the vision model. Off by default, so a
+    normal question never spends a screenshot call; the chat page has a toggle."""
+    state = RunResult(question=question, iteration=ITERATIONS[iteration], thinking=thinking, vision=vision,
                       workspace=Workspace(prior=session.tables if session else None))
     start = time.perf_counter()
 
@@ -58,7 +67,11 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
     try:
         if state.iteration.plan:
             state.plan = make_plan(state, meta_thinking, emit)
-        state.answer = tool_loop(state, thinking, emit)
+        state.answer, messages = tool_loop(state, thinking, emit)
+        check_sources(state, emit)
+        if state.iteration.verify and state.sources_check.problems:
+            state.answer = repair_sources(state, messages, thinking, emit)
+            check_sources(state, emit)
         state.number_checks = verifier.check_numbers(state.answer, state.workspace, state.known_numbers)
         unverified = sum(not check.verified for check in state.number_checks)
         emit("verify", "Sayı kontrolü", f"{len(state.number_checks)} sayı, {unverified} doğrulanamadı")
@@ -105,25 +118,33 @@ def make_plan(state: RunResult, thinking: bool, emit) -> Plan | None:
     return None
 
 
-def tool_loop(state: RunResult, thinking: bool, emit) -> str:
-    system = prompts.system_prompt()
-    if state.context:
-        system += "\n\n" + state.context
-    if state.plan:  # one system message only: the Qwen chat template rejects a second one
-        system += "\n\nFollow this plan, adapting it if a step fails:\n" + state.plan.model_dump_json(indent=1)
-    messages = [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
+def tool_loop(state: RunResult, thinking: bool, emit, messages: list[dict] | None = None,
+              rounds: int = MAX_TOOL_ROUNDS) -> tuple[str, list[dict]]:
+    """Qwen calls tools until it answers. Returns the answer and the conversation, so a repair can continue it."""
+    if messages is None:
+        system = prompts.system_prompt(vision=state.vision)
+        if state.context:
+            system += "\n\n" + state.context
+        if state.plan:  # one system message only: the Qwen chat template rejects a second one
+            system += "\n\nFollow this plan, adapting it if a step fails:\n" + state.plan.model_dump_json(indent=1)
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
 
-    for _ in range(MAX_TOOL_ROUNDS):
-        reply = _chat(state, messages, tools=schemas(), thinking=thinking)
+    for _ in range(rounds):
+        reply = _chat(state, messages, tools=schemas(state.vision), thinking=thinking)
         if not reply.tool_calls:
             emit("answer", "Taslak cevap", f"{reply.seconds} sn")
-            return reply.content
+            messages.append({"role": "assistant", "content": reply.content})
+            return reply.content, messages
         messages.append(reply.as_message())
         for call in reply.tool_calls:
             tool = TOOLS.get(call.name)
             if tool is None:
                 content = f"HATA: '{call.name}' diye bir tool yok. Mevcut: {', '.join(TOOLS)}"
                 emit("error", f"Bilinmeyen tool: {call.name}")
+            elif tool.name in VISION_TOOLS and not state.vision:
+                content = ("HATA: Görsel okuma kapalı. Sayfayı read_url ile oku; gerekiyorsa kullanıcı "
+                           "'Gözle oku' anahtarını açabilir.")
+                emit("error", "Görsel okuma kapalı", tool.name)
             else:
                 result = state.workspace.run(tool, call.arguments)
                 content = result.model_text()
@@ -135,7 +156,25 @@ def tool_loop(state: RunResult, thinking: bool, emit) -> str:
     messages.append({"role": "user", "content": "Tool call limit reached. Write the final answer with the results you have."})
     reply = _chat(state, messages, thinking=thinking)
     emit("answer", "Taslak cevap (adım sınırında)")
-    return reply.content
+    messages.append({"role": "assistant", "content": reply.content})
+    return reply.content, messages
+
+
+def check_sources(state: RunResult, emit) -> None:
+    from kkb_agent.agents.session import main_result
+    state.sources_check = hybrid.check(state.question, state.plan, state.workspace, state.answer, main_result(state))
+    if "web" in state.sources_check.required:   # lakehouse-only questions have nothing to reconcile
+        emit("sources", "Kaynak kontrolü", state.sources_check.summary())
+
+
+def repair_sources(state: RunResult, messages: list[dict], thinking: bool, emit) -> str:
+    """One more short tool loop when a needed source was not used or web and lakehouse were not joined."""
+    problems = "\n".join(f"- {p}" for p in state.sources_check.problems)
+    messages.append({"role": "user", "content": "Source check before the answer is accepted:\n" + problems +
+                     "\nFix this with tool calls, then write the complete final answer again."})
+    emit("repair", "Eksik kaynak tamamlanıyor", problems)
+    answer, _ = tool_loop(state, thinking, emit, messages=messages, rounds=REPAIR_ROUNDS)
+    return answer
 
 
 def review_and_revise(state: RunResult, thinking: bool, meta_thinking: bool, emit) -> None:
@@ -148,7 +187,7 @@ def review_and_revise(state: RunResult, thinking: bool, meta_thinking: bool, emi
         state.review = None
         emit("error", "İddia kontrolü okunamadı; yalnızca sayı kontrolü uygulanıyor")
 
-    problems = []
+    problems = [f"- {p}" for p in (state.sources_check.period_problems if state.sources_check else [])]
     if unverified := verifier.unverified_summary(state.number_checks):
         problems.append(f"- These numbers do not appear in any tool result: {unverified}")
     for claim in state.review.unsupported if state.review else []:

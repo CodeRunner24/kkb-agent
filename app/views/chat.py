@@ -1,7 +1,7 @@
 """Sohbet: question box on top, the engine diagram lighting up live under it, then the answer."""
 import streamlit as st
 
-from app import answer, flow, ui
+from app import answer, engine_diagram, ui
 from kkb_agent.agents import engine
 from kkb_agent.agents.schemas import Event, RunResult
 from kkb_agent.agents.session import Session
@@ -13,8 +13,8 @@ EXAMPLES = [
 ]
 
 
-def controls(prefix: str) -> tuple[int, bool]:
-    iteration_column, thinking_column = st.columns([3, 1])
+def controls(prefix: str) -> tuple[int, bool, bool]:
+    iteration_column, thinking_column, vision_column = st.columns([3, 1, 1])
     iteration = iteration_column.selectbox(
         "İterasyon", list(engine.ITERATIONS), index=0, key=f"{prefix}_iteration",
         format_func=lambda n: f"{engine.ITERATIONS[n].name} — {engine.ITERATIONS[n].description}")
@@ -22,13 +22,19 @@ def controls(prefix: str) -> tuple[int, bool]:
         "Thinking", key=f"{prefix}_thinking", value=False,
         help="Açık: Qwen cevaptan önce düşünür; daha yavaş ama akıl yürütmede daha iyi. "
              "Kapalı: hızlı. Her iki modda da sayılar tool'lardan gelir.")
-    return iteration, thinking
+    vision = vision_column.toggle(
+        "Gözle oku", key=f"{prefix}_vision", value=False,
+        help="Açık: bir adres verildiğinde agent sayfayı tarayıcıda açıp EKRAN GÖRÜNTÜSÜNÜ görsel modele "
+             "okutabilir (view_page). Veri grafik içindeyse veya sayfa HTML'de tablo vermiyorsa işe yarar; "
+             "rakamlar görselden okunduğu için daha yavaş ve kaynaktan doğrulanmalı.")
+    return iteration, thinking, vision
 
 
-def _draw_agent_panels(flow_slot, activity_slot, *, iteration: int, thinking: bool,
+def _draw_agent_panels(flow_slot, activity_slot, *, iteration: int, thinking: bool, vision: bool = False,
                        events: list[Event] | None = None, running: bool = False,
                        result: RunResult | None = None) -> None:
-    nodes = flow.pipeline_nodes(iteration, thinking, result=result, events=events, running=running)
+    nodes = engine_diagram.pipeline_nodes(iteration, thinking, result=result, events=events, running=running,
+                                          vision=vision)
     if running:
         badge = "Çalışıyor"
     elif result is not None:
@@ -38,20 +44,20 @@ def _draw_agent_panels(flow_slot, activity_slot, *, iteration: int, thinking: bo
 
     with flow_slot.container():
         with ui.panel("Agent motoru", "Gri adımlar seçili iterasyonda kapalı", badge=badge):
-            flow.render_flow_panel(nodes, title="")
+            engine_diagram.render_flow_panel(nodes, title="")
 
     if not (running and events):  # after the run the events are in the answer's Özet tab
         activity_slot.empty()
         return
     with activity_slot.container():
         with ui.panel("Canlı akış", badge="Canlı"):
-            items = flow.activity_items_from_events(events, running=True)
+            items = engine_diagram.activity_items_from_events(events, running=True)
             st.markdown(ui.activity_feed_html(items), unsafe_allow_html=True)
 
 
 def render():
     ui.dash_header("Agentic analiz", "Soruyu yazın; motorun adımları aşağıda canlı yanar.")
-    iteration, thinking = controls("chat")
+    iteration, thinking, vision = controls("chat")
 
     with st.form("question_form", clear_on_submit=True, border=False):
         search_col, btn_col = st.columns([6, 1])
@@ -73,7 +79,8 @@ def render():
     activity_slot = st.empty()
     shown = None if question else last_run
     _draw_agent_panels(flow_slot, activity_slot, iteration=shown.iteration.number if shown else iteration,
-                       thinking=shown.thinking if shown else thinking, result=shown)
+                       thinking=shown.thinking if shown else thinking,
+                       vision=shown.vision if shown else vision, result=shown)
 
     if question:
         messages.append({"role": "user", "content": question})
@@ -81,14 +88,15 @@ def render():
 
         def on_event(event: Event) -> None:
             live_events.append(event)
-            _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking,
+            _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking, vision=vision,
                                events=live_events, running=True)
 
-        _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking, events=[], running=True)
+        _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking, vision=vision,
+                           events=[], running=True)
         with st.spinner("Motor çalışıyor…"):
             run = engine.run(question, iteration=iteration, thinking=thinking, on_event=on_event,
-                             session=st.session_state.setdefault("chat_session", Session()))
-        _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking,
+                             session=st.session_state.setdefault("chat_session", Session()), vision=vision)
+        _draw_agent_panels(flow_slot, activity_slot, iteration=iteration, thinking=thinking, vision=vision,
                            events=run.events, result=run)
         answer.render(run, key=f"chat_{len(messages)}")
         messages.append({"role": "assistant", "run": run})

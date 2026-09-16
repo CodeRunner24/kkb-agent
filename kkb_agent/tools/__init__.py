@@ -14,8 +14,11 @@ from kkb_agent.tools.base import Result, Source, Tool, ToolError, ToolOutput, Wo
 TOOLS: dict[str, Tool] = {tool.name: tool for tool in [*lakehouse.TOOLS, *web.TOOLS, *analysis.TOOLS]}
 
 
-def schemas() -> list[dict]:
-    return [tool.schema() for tool in TOOLS.values()]
+VISION_TOOLS = ("view_page",)   # offered only when the user turns on visual reading
+
+
+def schemas(vision: bool = False) -> list[dict]:
+    return [tool.schema() for tool in TOOLS.values() if vision or tool.name not in VISION_TOOLS]
 
 
 __all__ = ["TOOLS", "Result", "Source", "Tool", "ToolError", "ToolOutput", "Workspace", "schemas"]

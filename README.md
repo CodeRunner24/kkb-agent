@@ -169,7 +169,7 @@ Kick-off’ta agent’ın yönlendirmesi gereken tool’lar:
 | --- | --- |
 | Lakehouse Tool | Veri havuzunda keşif, sorgulama, birleştirme, analiz |
 | Web Search Tool | İnternetten bilgi / veri bularak analizi zenginleştirme |
-| Web URL Agent Tool | Verilen URL’den Excel / PDF / resim / metin okuma |
+| Web URL Agent Tool | Verilen URL’den Excel / PDF / resim / metin okuma (JavaScript sayfalarda tarayıcı, taranmış sayfa ve görselde OCR), `view_page` ile sayfayı görsel modele okutma, `to_monthly` ile web tablosunu lakehouse takvimine çevirme — [docs/web-url-tool.md](docs/web-url-tool.md) |
 | Anomaly Tool | Aykırı değer ve beklenen davranıştan sapma |
 | Change Detection Tool | Trend, seviye, kırılma noktaları |
 | Causality Tool | İlişkinin neden–sonuç taşıyıp taşımadığını inceleme |
@@ -216,9 +216,9 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 | --- | --- |
 | Sohbet | Üstte soru kutusu, iterasyon ve thinking; altında agent motoru şeması canlı yanar; cevap sekmeleri: Özet (brifing, kaynak rozetleri) · Analiz · Plan · Tablolar · Grafik · Kaynaklar · Doğrulama · Adımlar |
 | Karşılaştırma | Aynı soru seçilen iterasyonlarda yan yana; test seti skorları |
-| Veri katmanları | Bronze / Silver / Gold seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablolar |
-| Genel bakış | Raw → Bronze → Silver → Gold yolculuğu, bütün tablolar ve boyutları |
-| Tablolar | Herhangi bir tabloyu sayfa sayfa gezme; metin/aralık filtresi, sıralama, sütun sözlüğü, CSV |
+| Veri haritası | Ham dosya → Bronze → Silver → Gold ve kural dosyaları, koddan otomatik çıkarılır; doğrulanmış geçişler yeşil oklarla; bir sütunun ham dosyaya kadar izi; benchmark sorusunun her beklenen rakamının katman katman izi |
+| Benchmark | 370 soruluk v1 seti: aile/bölüm özeti, filtrelenebilir sorular ve beklenen cevaplar, ek dosya önizleme, şablonlar, karne ve metrikler, golden kontrol, Excel indirme |
+| Veri katmanları | Raw → Bronze → Silver → Gold yolculuğu ve bütün tablolar; katman seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablo gezgini (metin/aralık filtresi, sıralama, sütun sözlüğü, CSV) |
 | Seri keşfi | Gösterge arama; banka grubu/il/tarih seçimi, grafik, veri |
 | Kaynak ve dönüşüm | Kaynakta yazan değer ↔ temiz değer, uygulanan kural, özgün kaynak dosya |
 | Konut analizi | Gold senaryo tablosu: Türkçe göstergeler, grafikler, hesap ve kaynak sözlüğü |
@@ -231,6 +231,11 @@ Değerlendirme:
 
 ```powershell
 python scripts/40_build_search_index.py   # vektör indeksi (ilk kurulum)
+python scripts/49_build_benchmark.py        # benchmark v1 setini üretir (evals/benchmark_v1/), motoru çalıştırmaz
+python scripts/51_run_benchmark.py --dry-run             # ne koşacağını yazar, hiçbir şey çağırmaz
+python scripts/51_run_benchmark.py --split dev --iterations 1 2 3 4   # geliştirme seti (kilitli test için --confirm-test)
+python scripts/51_run_benchmark.py --score outputs/benchmark/<run>    # bitmiş koşuyu puanlar
+python scripts/60_verify_data.py            # ham → bronze → silver → gold her değeri doğrular (--offline: kaynak örneklemi yok)
 python scripts/50_evaluate.py retrieval     # katalog araması skoru
 python scripts/50_evaluate.py engine        # 4 iterasyon × golden sorular
 ```
@@ -314,9 +319,9 @@ KKB/
 │   ├── data.py                   # önbellekli veri erişimi (kkb_agent/explorer.py üzerinden)
 │   ├── ui.py                     # dashboard teması, KPI kartları, panel bileşenleri
 │   ├── answer.py                 # bir cevabın ekranı: cevap, tablolar ve grafikler, kaynak ve doğrulama
-│   ├── flow.py                   # motorun gerçek adımları, olaylarla canlı
+│   ├── engine_diagram.py         # motorun gerçek adımları, olaylarla canlı
 │   ├── labels.py                 # R1/R2… için anlaşılır tool başlıkları
-│   └── views/                    # chat, compare, lakehouse (Bronze/Silver/Gold), overview, tables, series, lineage, housing
+│   └── views/                    # chat, compare, lakehouse (yolculuk + Bronze/Silver/Gold + tablolar), series, source_trace, housing
 ├── config/
 │   ├── llm.json                  # Qwen ve MIA ayarları
 │   ├── glossary.csv              # gösterge sözlüğü
@@ -354,9 +359,11 @@ KKB/
 │   ├── 20_build_silver.py        # silver: temizleme + hizalama + denetim
 │   ├── 30_build_gold.py          # gold: senaryo tablosu (konut kredisi × faiz × KFE)
 │   ├── 40_build_search_index.py  # Qwen embedding → data/index/
+│   ├── 49_build_benchmark.py     # benchmark v1: şablon soruları + scriptle doğru cevaplar
 │   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
+│   ├── 51_run_benchmark.py       # benchmark v1: koşma (dry-run / dev / kilitli test) ve puanlama
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
-├── tests/                        # otomatik testler (126 test)
+├── tests/                        # otomatik testler (`pytest`; canlı web testleri için `pytest -m live`)
 ├── .env                          # Git’e girmez
 ├── .env.example
 ├── .gitignore
@@ -396,7 +403,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, golden-set değerlendirme ve Streamlit arayüzü (veri gezgini + sohbet) tamamlandı. **126 test** geçiyor. İterasyon değerlendirmesi henüz yalnızca 3 PDF sorusu × İter 1 ile denendi; 30 soru × 4 iterasyon koşusu yapılmadı. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **209 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 

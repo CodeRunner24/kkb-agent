@@ -29,7 +29,14 @@ def gold_schema() -> str:
     return f"gold.housing_finance_monthly (one row per month, {first:%Y-%m} … {last:%Y-%m}):\n{columns}"
 
 
-def system_prompt() -> str:
+VISION_RULE = """
+11. Visual reading is ON: view_page opens a page in a browser and reads its SCREENSHOT with the vision model.
+   Use it when read_url returns no table, when the numbers are drawn in a chart/canvas, or when the question is
+   about how the page looks. Prefer read_url first (its numbers come from the document itself); say in the answer
+   that a number was read from a screenshot and should be confirmed at the source."""
+
+
+def system_prompt(vision: bool = False) -> str:
     return f"""You are the analytics engine of a Turkish financial data lakehouse (KKB Hackathon 2026).
 Data: BDDK bank bulletins (weekly, monthly, FinTürk by province) and TCMB EVDS series, 2021-01 … 2026-06.
 
@@ -54,6 +61,14 @@ Rules:
    so the table can be shown; do not reduce it to a few summary numbers. That table holds only the columns the
    question asks for (e.g. month, loans, rate); extra analysis (real values, changes) goes in separate queries,
    so a later "add a column" request can extend it.
+10. Web + lakehouse questions (a URL or document plus our data, e.g. "altın fiyatını enflasyondan arındır"):
+   read the document with read_url; if its table is daily/weekly or has a date column, call to_monthly (mean for
+   prices/rates over the month, last for end-of-month levels, sum for volumes); fetch the lakehouse side with
+   run_sql/get_series for the SAME months; join them in ONE run_sql (FROM R3 w JOIN gold.housing_finance_monthly g
+   USING (month)) or extend_table, and compute there. Check units on both sides (USD vs TL, bin vs milyon) and
+   say which numbers come from the web [R#] and which from the lakehouse [R#]. If a page lists PDF/Excel links,
+   read the linked file.
+{VISION_RULE if vision else ""}
 
 {ANSWER_FORMAT}"""
 
@@ -71,11 +86,18 @@ Scenario table available for housing finance questions:
 
 Return only a JSON object:
 {{"understanding": "indicators, period, and what exactly is asked",
-  "steps": [{{"tool": "tool name", "goal": "what this step finds or computes"}}],
+  "steps": [{{"tool": "tool name", "goal": "what this step finds or computes",
+             "source": "lakehouse | web | analysis | combine"}}],
   "checks": ["pitfalls to watch, e.g. nominal vs real, units, weekly vs monthly"],
-  "output": "text | table | chart | both (what the answer should lead with)"}}
+  "output": "text | table | chart | both (what the answer should lead with)",
+  "start": "YYYY-MM or null (first month the question asks about)",
+  "end": "YYYY-MM or null (last month the question asks about)"}}
 Use at most 8 steps. Prefer the scenario table when it has the needed columns. For follow-ups, restate the request
-as a standalone one in "understanding" (period, series, which earlier table T# it builds on)."""
+as a standalone one in "understanding" (period, series, which earlier table T# it builds on).
+Mark every step's source: "web" (read_url, web_search, to_monthly on a web table), "lakehouse" (search_catalog,
+get_series, run_sql on gold/silver), "analysis" (anomaly/change/causality on earlier results), "combine" (a run_sql
+or extend_table that joins a web table with lakehouse data). A question with a URL or document that also needs our
+data must have web steps, lakehouse steps and a combine step; the lakehouse steps keep the question's period."""
 
 REVIEWER = """You check an analytics answer against the tool results it was based on.
 Split the answer into its factual claims (numbers, directions like "increased", comparisons, causal statements).

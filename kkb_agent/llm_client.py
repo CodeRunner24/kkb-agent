@@ -107,14 +107,38 @@ def split_reasoning(message) -> tuple[str, str]:
     return reasoning, content.strip()
 
 
+# Unlimited-OCR (baidu/Unlimited-OCR, DeepSeek-OCR prompt vocabulary), settings from the vLLM recipe
+# (recipes.vllm.ai/baidu/Unlimited-OCR). Measured on Kloudeks: with the default skip_special_tokens=True the
+# <tr>/<td> tags vanish, so table cells run together ("2.487,351.284,6") or the output is empty; free-form
+# Turkish prompts made the model echo the prompt in a loop.
+OCR_PROMPT = "<image>document parsing."
+OCR_OPTIONS = {"skip_special_tokens": False, "vllm_xargs": {"ngram_size": 35, "window_size": 128}}
+
+
 def ocr(image: bytes, mime: str = "image/png") -> str:
-    """Text (tables as markdown when possible) from one image via Unlimited-OCR."""
+    """Raw Unlimited-OCR output for one image: text with grounding tags, tables as HTML, formulas as LaTeX.
+
+    Clean it with kkb_agent.tools.documents.parse_ocr."""
     cfg = load_llm_config()
     data_url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
     response = get_client().chat.completions.create(model=cfg["ocr_model"], messages=[{"role": "user", "content": [
-        {"type": "text", "text": "Bu görseldeki tüm metni çıkar. Tabloları markdown tablo olarak yaz."},
         {"type": "image_url", "image_url": {"url": data_url}},
-    ]}], temperature=0)
+        {"type": "text", "text": OCR_PROMPT},
+    ]}], temperature=0, max_tokens=8192, extra_body=OCR_OPTIONS)
+    return response.choices[0].message.content or ""
+
+
+def look(image: bytes, prompt: str, mime: str = "image/png", max_tokens: int = 2000) -> str:
+    """Ask the chat model about an image. Qwen3.8-27B on Kloudeks reads screenshots and table images.
+
+    OCR (`ocr`) transcribes a document; this one answers questions about what a page looks like — charts,
+    layout, which figure belongs to which label."""
+    cfg = load_llm_config()
+    data_url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
+    response = get_client().chat.completions.create(model=cfg["chat_model"], messages=[{"role": "user", "content": [
+        {"type": "image_url", "image_url": {"url": data_url}},
+        {"type": "text", "text": prompt},
+    ]}], temperature=0, max_tokens=max_tokens)
     return (response.choices[0].message.content or "").strip()
 
 

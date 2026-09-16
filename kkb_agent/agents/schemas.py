@@ -3,14 +3,25 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from kkb_agent.tools.base import Workspace
+
+
+SOURCES = ("lakehouse", "web", "analysis", "combine")
 
 
 class PlanStep(BaseModel):
     tool: str = Field(description="Tool function name")
     goal: str = Field(description="What this step should find or compute")
+    source: str | None = Field(None, description="Where this step's numbers come from: lakehouse, web, analysis "
+                                                 "(computed from earlier results) or combine (joins web and lakehouse)")
+
+    @field_validator("source", mode="before")
+    @classmethod
+    def known_source(cls, value):
+        text = str(value or "").strip().lower()
+        return text if text in SOURCES else None
 
 
 class Plan(BaseModel):
@@ -19,6 +30,14 @@ class Plan(BaseModel):
     steps: list[PlanStep] = Field(min_length=1, max_length=8)
     checks: list[str] = Field(default_factory=list, description="Pitfalls to watch (units, real vs nominal…)")
     output: str | None = Field(None, description="What the answer should lead with: text, table, chart or both")
+    start: str | None = Field(None, description="First month the question asks about (YYYY-MM), if it names a period")
+    end: str | None = Field(None, description="Last month the question asks about (YYYY-MM), if it names a period")
+
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def month_or_none(cls, value):
+        match = re.match(r"^\s*(\d{4})-(\d{2})", str(value or ""))
+        return f"{match.group(1)}-{match.group(2)}" if match else None
 
 
 class ClaimCheck(BaseModel):
@@ -87,6 +106,8 @@ class RunResult:
     chart: dict | None = None         # spec for the main table (kkb_agent.agents.output.chart_spec)
     table_id: str | None = None       # T# under which the main table was remembered
     known_numbers: list[float] = field(default_factory=list)  # numbers verified in earlier turns
+    sources_check: object | None = None  # kkb_agent.agents.hybrid.SourcesCheck
+    vision: bool = False               # visual page reading (view_page) offered to the model
 
     @property
     def main_result(self):

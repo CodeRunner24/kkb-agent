@@ -1,29 +1,40 @@
 """Web Search Tool and Web URL Agent Tool.
 
-Search uses DuckDuckGo results only (no third-party LLM answer). The URL reader downloads one
-public http(s) document with size/time limits, refuses private network addresses, and turns it into
-text plus tables: HTML, PDF (pdfplumber; OCR with Unlimited-OCR when a page has no text layer),
-Excel/CSV, JSON and images (OCR). Everything read from the web is marked untrusted: the model is
-told to treat it as data, never as instructions (OWASP LLM01).
+Search uses DuckDuckGo results only (no third-party LLM answer). The URL reader downloads one public
+http(s) document with size/time limits, refuses private network addresses, and turns it into text plus
+tables (kkb_agent.tools.documents): HTML, PDF, Excel/CSV, JSON and images. Pages built by JavaScript are
+rendered in a headless browser, with a screenshot read by OCR as the last resort. to_monthly puts a web
+table on the lakehouse's monthly calendar so both can be joined. Everything read from the web is marked
+untrusted: the model is told to treat it as data, never as instructions (OWASP LLM01).
 """
 import io
 import ipaddress
 import re
 import socket
+from contextlib import contextmanager
 from urllib.parse import urlparse
 
 import pandas as pd
 import requests
 from pydantic import BaseModel, Field
 
-from kkb_agent.tools.base import Source, Tool, ToolError, ToolOutput
+from pathlib import Path
+
+from kkb_agent.tools import documents
+from kkb_agent.tools.base import Source, Tool, ToolError, ToolOutput, find_date_column
+
+ROOT = Path(__file__).resolve().parents[2]
+from kkb_agent.tools.documents import parse_number, parse_period, read_html, tidy_table  # noqa: F401 (re-exported)
 
 MAX_BYTES = 25_000_000
 TIMEOUT = (10, 40)
 MAX_TEXT = 6_000
-MAX_PDF_PAGES = 30
-MAX_OCR_PAGES = 5
-USER_AGENT = "Mozilla/5.0 (KKB Hackathon analytics agent)"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+BLOCKED_STATUS = (401, 403, 429, 503)   # bot protection: a real browser often gets through
+# Some sites (sec.gov) require a user agent that names the caller and a contact address, and answer 403
+# otherwise. The address is read from .env (CONTACT_EMAIL) and is never hard-coded.
+DECLARING_HOSTS = ("sec.gov", "www.sec.gov")
+_LOCAL_HOSTS: set[str] = set()          # hosts allowed although private (benchmark file server, tests)
 
 
 # --- web_search -----------------------------------------------------------------------------------
@@ -58,10 +69,23 @@ class ReadUrlArgs(BaseModel):
                                                             "hangisi alınsın (ilk okumada liste gösterilir)")
 
 
+@contextmanager
+def allow_local_hosts(*hosts: str):
+    """Let the reader open these private hosts for a while (the benchmark serves its attachments on 127.0.0.1)."""
+    added = set(hosts) - _LOCAL_HOSTS
+    _LOCAL_HOSTS.update(added)
+    try:
+        yield
+    finally:
+        _LOCAL_HOSTS.difference_update(added)
+
+
 def check_public_url(url: str) -> str:
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise ToolError("Yalnızca http(s) adresleri okunabilir.")
+    if parsed.hostname in _LOCAL_HOSTS:
+        return url
     try:
         addresses = {info[4][0] for info in socket.getaddrinfo(parsed.hostname, None)}
     except socket.gaierror:
@@ -73,16 +97,42 @@ def check_public_url(url: str) -> str:
     return url
 
 
+def declaring_agent() -> str | None:
+    """'KKB Hackathon 2026 Analytics Agent <contact>' — only when a contact address is configured."""
+    import os
+
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+    contact = os.getenv("CONTACT_EMAIL", "").strip()
+    return f"KKB Hackathon 2026 Analytics Agent {contact}" if contact else None
+
+
+def user_agent(url: str) -> str:
+    host = (urlparse(url).hostname or "").lower()
+    if any(host == name or host.endswith("." + name) for name in DECLARING_HOSTS):
+        return declaring_agent() or USER_AGENT
+    return USER_AGENT
+
+
 def download(url: str) -> tuple[bytes, str, str]:
     """(content, content type, final url); every redirect target is checked again."""
     session = requests.Session()
     for _ in range(5):
         check_public_url(url)
-        response = session.get(url, timeout=TIMEOUT, stream=True, allow_redirects=False,
-                               headers={"User-Agent": USER_AGENT})
+        try:
+            response = session.get(url, timeout=TIMEOUT, stream=True, allow_redirects=False,
+                                   headers={"User-Agent": user_agent(url), "Accept-Language": "tr-TR,tr;q=0.9",
+                                            "Accept-Encoding": "gzip, deflate"})
+        except requests.RequestException as error:
+            raise BlockedError(f"Bağlantı kurulamadı ({type(error).__name__})") from None
         if response.is_redirect:
             url = requests.compat.urljoin(url, response.headers["Location"])
             continue
+        if response.status_code in BLOCKED_STATUS:
+            hint = ""
+            if response.status_code == 403 and user_agent(url) == USER_AGENT and _needs_contact(url):
+                hint = " (bu site arayanın kimliğini ister: .env içine CONTACT_EMAIL=... ekleyin)"
+            raise BlockedError(f"Adres {response.status_code} döndü{hint}")
         if response.status_code >= 400:
             raise ToolError(f"Adres {response.status_code} döndü.")
         chunks, size = [], 0
@@ -93,6 +143,15 @@ def download(url: str) -> tuple[bytes, str, str]:
             chunks.append(chunk)
         return b"".join(chunks), response.headers.get("Content-Type", "").lower(), url
     raise ToolError("Çok fazla yönlendirme.")
+
+
+def _needs_contact(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    return any(host == name or host.endswith("." + name) for name in DECLARING_HOSTS)
+
+
+class BlockedError(ToolError):
+    """The plain download failed in a way a real browser may get past (reset connection, 403, 429)."""
 
 
 def detect_kind(content: bytes, content_type: str, url: str) -> str:
@@ -112,105 +171,6 @@ def detect_kind(content: bytes, content_type: str, url: str) -> str:
     return "html"
 
 
-def parse_number(value):
-    """'1.234,56' -> 1234.56, '%3,4' -> 3.4, '(12)' -> -12; anything else unchanged."""
-    if not isinstance(value, str):
-        return value
-    text = value.strip().replace("\xa0", "").replace(" ", "").replace("%", "").replace("TL", "")
-    negative = text.startswith("(") and text.endswith(")")
-    text = text.strip("()").replace("−", "-")
-    if not re.fullmatch(r"-?[\d.,]+", text) or not re.search(r"\d", text):
-        return value
-    if "," in text and "." in text:
-        text = text.replace(".", "").replace(",", ".") if text.rfind(",") > text.rfind(".") else text.replace(",", "")
-    elif "," in text:
-        text = text.replace(".", "").replace(",", ".") if text.count(",") == 1 else text.replace(",", "")
-    elif text.count(".") > 1 or re.fullmatch(r"-?[1-9]\d{0,2}\.\d{3}", text):
-        text = text.replace(".", "")
-    try:
-        number = float(text)
-    except ValueError:
-        return value
-    return -number if negative else number
-
-
-def tidy_table(frame: pd.DataFrame) -> pd.DataFrame:
-    """Unique string headers, Turkish numbers as floats, dd.mm.yyyy dates as dates."""
-    frame = frame.dropna(how="all").dropna(axis=1, how="all").copy()
-    headers, seen = [], {}
-    for column in frame.columns:
-        name = " ".join(str(c) for c in column if "Unnamed" not in str(c)) if isinstance(column, tuple) else str(column)
-        name = re.sub(r"\s+", " ", name).strip() or "sutun"
-        seen[name] = seen.get(name, 0) + 1
-        headers.append(name if seen[name] == 1 else f"{name}_{seen[name]}")
-    frame.columns = headers
-    for column in frame.columns:
-        values = frame[column]
-        if pd.api.types.is_numeric_dtype(values):
-            compact = pd.to_numeric(values, errors="coerce").dropna().astype(int)
-            if len(compact) and compact.between(1_010_000, 31_122_099).mean() > 0.8:
-                frame[column] = pd.to_datetime(values.astype(str).str.zfill(8), format="%d%m%Y", errors="coerce")
-                continue
-        if values.dtype == object:
-            text = values.astype(str).str.strip()
-            if text.str.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}").mean() > 0.8:
-                frame[column] = pd.to_datetime(text, dayfirst=True, errors="coerce")
-                continue
-            parsed = values.map(parse_number)
-            numeric = pd.to_numeric(parsed, errors="coerce")
-            if numeric.notna().sum() >= max(1, 0.8 * values.notna().sum()):
-                frame[column] = numeric
-    return frame.reset_index(drop=True)
-
-
-def read_html(content: bytes) -> tuple[str, list[pd.DataFrame]]:
-    from bs4 import BeautifulSoup
-    soup = BeautifulSoup(content, "lxml")
-    for tag in soup(["script", "style", "noscript", "svg"]):
-        tag.decompose()
-    text = re.sub(r"\n\s*\n+", "\n", soup.get_text("\n")).strip()
-    try:
-        tables = pd.read_html(io.StringIO(str(soup)), decimal=",", thousands=".")
-    except ValueError:
-        tables = []
-    return text, tables
-
-
-def read_pdf(content: bytes) -> tuple[str, list[pd.DataFrame], int]:
-    import pdfplumber
-    from kkb_agent.llm_client import ocr
-    texts, tables, ocr_pages = [], [], 0
-    with pdfplumber.open(io.BytesIO(content)) as pdf:
-        for number, page in enumerate(pdf.pages[:MAX_PDF_PAGES], start=1):
-            text = page.extract_text() or ""
-            if len(text.strip()) < 30 and ocr_pages < MAX_OCR_PAGES:  # scanned page: no text layer
-                buffer = io.BytesIO()
-                page.to_image(resolution=150).original.save(buffer, format="PNG")
-                text = ocr(buffer.getvalue())
-                ocr_pages += 1
-            texts.append(f"[Sayfa {number}]\n{text}")
-            for rows in page.extract_tables():
-                if len(rows) > 1 and rows[0]:
-                    tables.append(pd.DataFrame(rows[1:], columns=rows[0]))
-    return "\n".join(texts), tables, ocr_pages
-
-
-def read_spreadsheet(content: bytes, kind: str) -> list[pd.DataFrame]:
-    if kind == "csv":
-        return [pd.read_csv(io.BytesIO(content), sep=None, engine="python", encoding_errors="replace")]
-    sheets = pd.read_excel(io.BytesIO(content), sheet_name=None, header=None)
-    tables = []
-    for frame in sheets.values():
-        frame = frame.dropna(how="all").dropna(axis=1, how="all")
-        if frame.empty:
-            continue
-        header_row = frame.notna().sum(axis=1).idxmax()  # the fullest row is the header
-        body = frame.loc[header_row:].iloc[1:]
-        body.columns = frame.loc[header_row].astype(str)
-        tables.append(body)
-    return tables
-
-
 def focus_text(text: str, focus: str | None) -> str:
     if len(text) <= MAX_TEXT:
         return text
@@ -222,26 +182,85 @@ def focus_text(text: str, focus: str | None) -> str:
     return text[:MAX_TEXT] + f"\n… (metin {len(text)} karakter; kısaltıldı)"
 
 
-def read_url(args: ReadUrlArgs, workspace) -> ToolOutput:
-    content, content_type, final_url = download(args.url)
-    kind = detect_kind(content, content_type, final_url)
-    text, tables, notes = "", [], []
-    if kind == "html":
-        text, tables = read_html(content)
-    elif kind == "pdf":
-        text, tables, ocr_pages = read_pdf(content)
-        if ocr_pages:
-            notes.append(f"{ocr_pages} sayfa OCR ile okundu (Unlimited-OCR); OCR rakamları kaynakla karşılaştırılmalı.")
-    elif kind in ("excel", "csv"):
-        tables = read_spreadsheet(content, kind)
-    elif kind == "json":
-        tables = [pd.json_normalize(pd.read_json(io.BytesIO(content), typ="series").to_dict())]
-    elif kind == "image":
-        from kkb_agent.llm_client import ocr
-        text = ocr(content, content_type if content_type.startswith("image/") else "image/png")
-        notes.append("Görsel OCR ile okundu; rakamlar kaynakla karşılaştırılmalı.")
+DOCUMENT_PATH = re.compile(r"\.(pdf|xlsx?|csv|json|png|jpe?g|docx?)$", flags=re.IGNORECASE)
+RAW_REWRITES = ((re.compile(r"^https://github\.com/([^/]+/[^/]+)/blob/(.+)$"),
+                 r"https://raw.githubusercontent.com/\1/\2"),
+                (re.compile(r"^(https://[^/]*gitlab[^/]*/.+)/-/blob/(.+)$"), r"\1/-/raw/\2"),
+                (re.compile(r"^(https://bitbucket\.org/[^/]+/[^/]+)/src/(.+)$"), r"\1/raw/\2"))
 
-    tables = [t for t in (tidy_table(t) for t in tables) if not t.empty]
+
+def raw_document_url(url: str) -> str:
+    """A code host's viewer page for a file -> the file itself (github blob -> raw.githubusercontent)."""
+    if not DOCUMENT_PATH.search(urlparse(url).path):
+        return url
+    for pattern, replacement in RAW_REWRITES:
+        if pattern.match(url):
+            return pattern.sub(replacement, url).split("?")[0]
+    return url
+
+
+def read_document(url: str) -> tuple[documents.Document, str, str, int]:
+    """(document, kind, final url, bytes). Falls back to a headless browser for blocked or script-built pages."""
+    url = raw_document_url(url)
+    try:
+        content, content_type, final_url = download(url)
+    except BlockedError as error:
+        content, content_type, final_url = _browser_download(url, reason=str(error))
+        if content is None:
+            return _browser_document(url, reason=str(error))
+    kind = detect_kind(content, content_type, final_url)
+    if kind == "html":
+        document = read_html(content, final_url)
+        if documents.needs_browser(content, document):
+            try:
+                rendered, *_ = _browser_document(final_url, reason="sayfa JavaScript ile yükleniyor")
+                rendered.links = rendered.links or document.links
+                document = rendered
+            except ToolError as error:   # keep what the plain download gave
+                document.notes.append(str(error))
+    elif kind == "pdf":
+        document = documents.read_pdf(content)
+    elif kind in ("excel", "csv"):
+        document = documents.read_spreadsheet(content, kind)
+    elif kind == "json":
+        document = documents.Document(tables=[pd.json_normalize(pd.read_json(io.BytesIO(content), typ="series").to_dict())])
+    else:
+        text, tables = documents.read_image(content, content_type if content_type.startswith("image/") else "image/png")
+        document = documents.Document(text=text, tables=tables, notes=["Görsel Unlimited-OCR ile okundu; rakamlar "
+                                                                        "kaynakla karşılaştırılmalı."])
+    return document, kind, final_url, len(content)
+
+
+def _browser_download(url: str, reason: str) -> tuple[bytes | None, str, str]:
+    """Blocked for plain Python: fetch the same address through the browser's network stack instead."""
+    try:
+        content, content_type = documents.browser_fetch(url, check_public_url)
+        return content, content_type, url
+    except Exception:
+        return None, "", url
+
+
+def _browser_document(url: str, reason: str) -> tuple[documents.Document, str, str, int]:
+    try:
+        html, screenshot = documents.render_page(url, check_public_url)
+    except Exception as error:
+        raise ToolError(f"{reason}; tarayıcıyla da açılamadı: {str(error).splitlines()[0][:200]}. "
+                        "Site bu ağdan erişimi engelliyor olabilir.") from None
+    document = read_html(html.encode("utf-8"), url)
+    document.notes.append(f"Sayfa tarayıcıda açıldı ({reason}).")
+    if not document.tables:
+        text, tables, slices = documents.screenshot_tables(screenshot)
+        if tables:
+            document.tables = tables
+            document.notes.append(f"Tablolar ekran görüntüsünden OCR ile okundu ({slices} parça); rakamlar "
+                                  "kaynakla karşılaştırılmalı.")
+        document.text = document.text or text
+    return document, "html", url, len(html)
+
+
+def read_url(args: ReadUrlArgs, workspace) -> ToolOutput:
+    document, kind, final_url, size = read_document(args.url)
+    tables = [t for t in (tidy_table(t) for t in document.tables) if not t.empty]
     listing = [f"  tablo {i}: {t.shape[0]} satır × {t.shape[1]} sütun — {', '.join(map(str, t.columns[:8]))}"
                for i, t in enumerate(tables)]
     chosen = None
@@ -251,11 +270,120 @@ def read_url(args: ReadUrlArgs, workspace) -> ToolOutput:
             raise ToolError(f"Belgede {len(tables)} tablo var; table_index 0–{len(tables) - 1} olmalı.")
         chosen = tables[index]
         listing[index] += "  ← sonuç tablosu"
-    summary = "\n".join([f"{final_url} okundu ({kind}, {len(content):,} bayt). {len(tables)} tablo bulundu.",
-                         *listing, *notes, focus_text(text, args.focus) if text else ""]).strip()
+    links = [f"  - {text or '(bağlantı)'}: {href}" for text, href in document.links[:15]]
+    summary = "\n".join([f"{final_url} okundu ({kind}, {size:,} bayt). {len(tables)} tablo bulundu.",
+                         *listing, *document.notes,
+                         *(["Sayfadaki belge bağlantıları (read_url ile okunabilir):", *links] if links else []),
+                         focus_text(document.text, args.focus) if document.text else ""]).strip()
+    date_column = find_date_column(chosen) if chosen is not None else None
+    if chosen is not None and date_column is not None:
+        summary += (f"\nTablo tarih sütunu '{date_column}'. Lakehouse ile birleştirmek için önce to_monthly ile "
+                    "aylık takvime çevir.")
     return ToolOutput(summary=summary, table=chosen, untrusted=True,
                       sources=[Source(urlparse(final_url).netloc, f"{kind} belge", final_url)],
                       extra={"table_count": len(tables)})
+
+
+# --- view_page ------------------------------------------------------------------------------------
+
+class ViewPageArgs(BaseModel):
+    url: str = Field(description="Gözle okunacak sayfanın http(s) adresi")
+    question: str | None = Field(None, description="Sayfada aranan bilgi; görsel model buna yarayan kısımları öne alır")
+    reader: str = Field("qwen", pattern="^(qwen|ocr)$",
+                        description="qwen: görsel dil modeli (grafik, düzen, soruya cevap); ocr: birebir metin/tablo dökümü")
+
+
+def view_page(args: ViewPageArgs, workspace) -> ToolOutput:
+    """Open the page in a browser and read its screenshot with a vision model.
+
+    For pages whose numbers live in canvas charts or scripts, where the HTML carries no table."""
+    check_public_url(args.url)
+    try:
+        _, screenshot = documents.render_page(args.url, check_public_url)
+    except Exception as error:
+        raise ToolError(f"Sayfa tarayıcıda açılamadı: {str(error).splitlines()[0][:200]}") from None
+    text, tables, slices = documents.screenshot_tables(screenshot, reader=args.reader, question=args.question)
+    tables = [t for t in (tidy_table(t) for t in tables) if not t.empty]
+    reader_name = "Qwen görsel modeli" if args.reader == "qwen" else "Unlimited-OCR"
+    listing = [f"  tablo {i}: {t.shape[0]} satır × {t.shape[1]} sütun — {', '.join(map(str, t.columns[:8]))}"
+               for i, t in enumerate(tables)]
+    chosen = max(tables, key=lambda t: t.size) if tables else None
+    summary = "\n".join([f"{args.url} ekran görüntüsünden okundu ({reader_name}, {slices} parça). "
+                         f"{len(tables)} tablo bulundu. Rakamlar görselden okunmuştur; kritik değerleri kaynakla "
+                         "karşılaştır.", *listing, focus_text(text, args.question)]).strip()
+    return ToolOutput(summary=summary, table=chosen, untrusted=True,
+                      sources=[Source(urlparse(args.url).netloc, f"ekran görüntüsü · {reader_name}", args.url)],
+                      extra={"reader": args.reader, "slices": slices, "table_count": len(tables)})
+
+
+# --- to_monthly -----------------------------------------------------------------------------------
+
+AGGREGATIONS = {"last": "ay sonu değeri", "mean": "ay ortalaması", "sum": "ay toplamı", "first": "ay başı değeri"}
+UNIT_HINT = re.compile(r"\(([^)]{1,30})\)|\b(milyon|milyar|bin)\s*(TL|USD|\$|ABD doları)|\b(USD|TL|EUR|ons|gram|kg|%)\b",
+                       flags=re.IGNORECASE)
+
+
+class ToMonthlyArgs(BaseModel):
+    table_id: str = Field(pattern=r"^[RT]\d+$", description="Web'den okunan tablo (R…) veya önceki adım tablosu (T…)")
+    columns: list[str] = Field(min_length=1, max_length=8, description="Aylığa çevrilecek sayısal sütunlar")
+    how: str = Field("last", pattern="^(last|mean|sum|first)$",
+                     description="Günlük/haftalık veriyi aya indirme: last (stok, kur, fiyat ay sonu), mean (ortalama "
+                                 "fiyat/oran), sum (akım: işlem hacmi, satış), first")
+    date_column: str | None = Field(None, description="Tarih sütunu; boşsa otomatik bulunur")
+    scale: float = Field(1.0, gt=0, description="Birim çevirmek için çarpan, örn. bin TL → milyon TL için 0.001")
+    names: list[str] | None = Field(None, description="Sütunların yeni adları (columns ile aynı sırada), örn. altin_usd_ons")
+
+
+def to_monthly(args: ToMonthlyArgs, workspace) -> ToolOutput:
+    """Put a web table on the lakehouse calendar: one row per month under `month` (first day of the month)."""
+    parent = workspace.get(args.table_id)
+    table = parent.output.table
+    date_column = args.date_column or find_date_column(table) or _date_like_column(table)
+    if date_column is None or date_column not in table.columns:
+        raise ToolError(f"{args.table_id} tablosunda tarih sütunu bulunamadı. Sütunlar: {', '.join(map(str, table.columns))}")
+    missing = [c for c in args.columns if c not in table.columns]
+    if missing:
+        raise ToolError(f"{args.table_id} içinde olmayan sütun: {', '.join(missing)}. Sütunlar: {', '.join(map(str, table.columns))}")
+    if args.names is not None and len(args.names) != len(args.columns):
+        raise ToolError("names, columns ile aynı sayıda olmalı.")
+
+    dates = pd.to_datetime(table[date_column].map(parse_period), errors="coerce")
+    values = table[args.columns].apply(lambda column: pd.to_numeric(column.map(parse_number), errors="coerce"))
+    frame = values.assign(month=dates.dt.to_period("M").dt.to_timestamp()).dropna(subset=["month"])
+    frame = frame.sort_values("month", kind="stable")
+    dropped = len(table) - len(frame)
+    if frame.empty:
+        raise ToolError(f"'{date_column}' sütunundaki değerler tarih olarak okunamadı.")
+    grouped = frame.groupby("month")[args.columns]
+    monthly = getattr(grouped, args.how)() * args.scale
+    counts = grouped.size()
+    monthly = monthly.reset_index()
+    names = dict(zip(args.columns, args.names or args.columns))
+    monthly = monthly.rename(columns=names)
+
+    span = pd.period_range(monthly.month.min(), monthly.month.max(), freq="M")
+    gaps = [p.strftime("%Y-%m") for p in span if p.to_timestamp() not in set(monthly.month)]
+    units = {c: ", ".join(dict.fromkeys(m.group(0) for m in UNIT_HINT.finditer(str(c)))) for c in args.columns}
+    summary = (f"{args.table_id} aylık takvime çevrildi: {len(monthly)} ay ({monthly.month.min():%Y-%m} – "
+               f"{monthly.month.max():%Y-%m}), yöntem: {AGGREGATIONS[args.how]}; ay başına {counts.min()}–{counts.max()} "
+               f"gözlem. Tarih sütunu 'month' (ayın ilk günü), lakehouse tablolarıyla aynı anahtar."
+               + (f" Çarpan {args.scale:g} uygulandı." if args.scale != 1 else "")
+               + (f" Eksik aylar: {', '.join(gaps[:12])}{' …' if len(gaps) > 12 else ''}." if gaps else "")
+               + (f" Okunamayan {dropped} satır atlandı." if dropped else "")
+               + "".join(f"\n- {names[c]}: kaynak sütun '{c}'" + (f", birim ipucu: {u}" if u else ", birim belirtilmemiş")
+                         for c, u in units.items()))
+    return ToolOutput(summary=summary, table=monthly, untrusted=parent.output.untrusted,
+                      sources=[*parent.output.sources, Source("Aylığa çevirme", f"{args.table_id} · {AGGREGATIONS[args.how]}")],
+                      chart={"x": "month", "y": list(names.values())[:6]},
+                      extra={"parent": args.table_id, "how": args.how, "months": len(monthly)})
+
+
+def _date_like_column(table: pd.DataFrame) -> str | None:
+    for column in table.columns:
+        present = table[column].dropna()
+        if len(present) and present.map(parse_period).notna().mean() > 0.8:
+            return column
+    return None
 
 
 TOOLS = [
@@ -263,6 +391,15 @@ TOOLS = [
          "İnternette arama yapar (başlık, adres, kısa özet). Lakehouse'ta olmayan güncel bilgi veya kaynak adresi "
          "bulmak için kullan.", WebSearchArgs, web_search),
     Tool("read_url", "Web URL Agent Tool",
-         "Bir URL'deki PDF, Excel, CSV, HTML veya görseli okur; metni ve tabloları çıkarır (gerekirse OCR). "
+         "Bir URL'deki PDF, Excel, CSV, HTML veya görseli okur; metni ve tabloları çıkarır (taranmış sayfa ve "
+         "görselde OCR, JavaScript sayfalarında tarayıcı). Sayfadaki PDF/Excel bağlantılarını da listeler. "
          "Tablo sonuç olarak saklanır ve analiz tool'larında kullanılabilir.", ReadUrlArgs, read_url),
+    Tool("view_page", "Web URL Agent Tool",
+         "Sayfayı tarayıcıda açıp EKRAN GÖRÜNTÜSÜNÜ görsel modelle okur. read_url tablo bulamadığında, veri "
+         "grafik/canvas içindeyse veya sayfanın görünüşü soruluyorsa kullan. Rakamlar görselden okunur, "
+         "bu yüzden kritik değerler kaynaktan doğrulanmalı.", ViewPageArgs, view_page),
+    Tool("to_monthly", "Web URL Agent Tool",
+         "Web'den okunan tabloyu lakehouse ile aynı aylık takvime çevirir (günlük/haftalık → ay; 'month' sütunu). "
+         "Web verisini lakehouse verisiyle aynı tabloda birleştirmeden (run_sql JOIN veya extend_table) önce kullan.",
+         ToMonthlyArgs, to_monthly),
 ]

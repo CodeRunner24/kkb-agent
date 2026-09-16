@@ -115,11 +115,11 @@ def test_url_reader_refuses_local_and_private_addresses(url):
 def test_documents_are_detected_and_html_tables_parsed():
     assert detect_kind(b"%PDF-1.7", "application/octet-stream", "https://x.org/a") == "pdf"
     assert detect_kind(b"PK\x03\x04", "", "https://x.org/data.xlsx") == "excel"
-    text, tables = read_html("<html><script>ignore()</script><p>Altın işlemleri</p><table><tr><th>Tarih</th>"
-                             "<th>Hacim</th></tr><tr><td>02.01.2026</td><td>1.234,5</td></tr>"
-                             "<tr><td>05.01.2026</td><td>987,25</td></tr></table></html>".encode())
-    table = tidy_table(tables[0])
-    assert "ignore" not in text and "Altın işlemleri" in text
+    document = read_html("<html><script>ignore()</script><p>Altın işlemleri</p><table><tr><th>Tarih</th>"
+                         "<th>Hacim</th></tr><tr><td>02.01.2026</td><td>1.234,5</td></tr>"
+                         "<tr><td>05.01.2026</td><td>987,25</td></tr></table></html>".encode())
+    table = tidy_table(document.tables[0])
+    assert "ignore" not in document.text and "Altın işlemleri" in document.text
     assert table.Hacim.tolist() == [1234.5, 987.25] and str(table.Tarih.dtype).startswith("datetime")
 
 

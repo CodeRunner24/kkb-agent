@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from app import dataflow, flow, ui
+from app import dataflow, engine_diagram, ui
 from app.labels import event_title, result_heading, result_label, result_subtitle
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
@@ -17,7 +17,7 @@ from kkb_agent.agents.engine import ITERATIONS
 TABS = ["Özet", "Veri akışı", "Analiz", "Plan", "Tablolar", "Grafik", "Kaynaklar", "Doğrulama", "Adımlar"]
 COLORS = ["#087F8C", "#E07A2F", "#5B6BBF", "#8A9A2B", "#B04A78", "#3E7CB1"]
 EVENT_ICONS = {"context": "🧠", "plan": "🗺️", "tool": "🔧", "answer": "✍️", "verify": "🔢", "review": "🔎", "revision": "♻️",
-               "error": "⚠️", "llm": "💬"}
+               "error": "⚠️", "llm": "💬", "sources": "🧩", "repair": "🛠️"}
 BRIEF_KEYS = ["Özet (doğal dil)", "Özet"]
 TECH_KEYS = ["Kısa cevap", "Bulgular", "Bulgular ve yöntem", "Kaynak", "Yöntem ve sınırlar"]
 CITE_RE = re.compile(r"\[([RT]\d+)\]")
@@ -256,7 +256,7 @@ def _brief(result, key: str) -> None:
             render_cited_text(result, brief_text(result), f"{key}_brief")
     with feed_col:
         with ui.panel("Agent olayları", "Son adımlar", badge="Tamamlandı"):
-            items = flow.activity_items(result)
+            items = engine_diagram.activity_items(result)
             if items:
                 st.markdown(ui.activity_feed_html(items), unsafe_allow_html=True)
             else:
