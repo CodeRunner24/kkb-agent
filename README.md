@@ -216,6 +216,7 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 | --- | --- |
 | Sohbet | Üstte soru kutusu, iterasyon ve thinking; altında agent motoru şeması canlı yanar; cevap sekmeleri: Özet (brifing, kaynak rozetleri) · Analiz · Plan · Tablolar · Grafik · Kaynaklar · Doğrulama · Adımlar |
 | Karşılaştırma | Aynı soru seçilen iterasyonlarda yan yana; test seti skorları |
+| Canlı koşu | Benchmark koşusunun canlı ilerlemesi, karnesi, grafikleri ve cevapların iterasyonlar arası karşılaştırması |
 | Veri haritası | Ham dosya → Bronze → Silver → Gold ve kural dosyaları, koddan otomatik çıkarılır; doğrulanmış geçişler yeşil oklarla; bir sütunun ham dosyaya kadar izi; benchmark sorusunun her beklenen rakamının katman katman izi |
 | Benchmark | 370 soruluk v1 seti: aile/bölüm özeti, filtrelenebilir sorular ve beklenen cevaplar, ek dosya önizleme, şablonlar, karne ve metrikler, golden kontrol, Excel indirme |
 | Veri katmanları | Raw → Bronze → Silver → Gold yolculuğu ve bütün tablolar; katman seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablo gezgini (metin/aralık filtresi, sıralama, sütun sözlüğü, CSV) |
@@ -237,6 +238,16 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action m
 powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action benchmark -RunName dev_v1
 powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action status
 ```
+
+Motor iterasyonları (aynı sorularda karşılaştırılır):
+
+| İterasyon | Ne yapar |
+| --- | --- |
+| İter 0 | Taban çizgisi: aynı model veri ve tool olmadan, tek çağrıda cevaplar |
+| İter 1 | Tool döngüsü: Qwen tool çağırır ve cevaplar |
+| İter 2 | Önce JSON plan, sonra tool döngüsü |
+| İter 3 | İter 2 + sayılar kodla, iddialar Qwen ile kontrol edilir; sorun varsa bir kez düzeltilir |
+| İter 4 | İter 3 + planlama ve kontrolde thinking açık |
 
 Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
 
@@ -437,7 +448,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **241 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum (16 Eylül 2026):** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (İter 0 taban çizgisi + 4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru), çalıştırıcı ve kod puanlayıcı, gözetimsiz koşu ve canlı izleme, LLM judge ve kör kalibrasyon, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **244 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). İlk tam benchmark koşusu (dev seti, İter 1–4, 396 tur) Windows PC'de sürüyor; ardından İter 0 ve judge koşulacak. Kalan: hata analizi ve düzeltmeler, kilitli test seti, canlı deploy (deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir).
 
 ---
 
