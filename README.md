@@ -320,8 +320,12 @@ KKB/
 │   ├── ui.py                     # dashboard teması, KPI kartları, panel bileşenleri
 │   ├── answer.py                 # bir cevabın ekranı: cevap, tablolar ve grafikler, kaynak ve doğrulama
 │   ├── engine_diagram.py         # motorun gerçek adımları, olaylarla canlı
+│   ├── datamap.py                # veri haritası çizimleri (Graphviz DOT)
+│   ├── graph_view.py             # haritayı tarayıcıda yakınlaştırılabilir çizen görünüm
+│   ├── static/vendor/            # viz.js + svg-pan-zoom (çevrimdışı çalışsın diye)
+│   ├── reload_guard.py           # yarı yenilenmiş uygulamayı yakalar
 │   ├── labels.py                 # R1/R2… için anlaşılır tool başlıkları
-│   └── views/                    # chat, compare, lakehouse (yolculuk + Bronze/Silver/Gold + tablolar), series, source_trace, housing
+│   └── views/                    # chat, compare, benchmark, lakehouse, datamap, series, source_trace, housing
 ├── config/
 │   ├── llm.json                  # Qwen ve MIA ayarları
 │   ├── glossary.csv              # gösterge sözlüğü
@@ -333,18 +337,25 @@ KKB/
 ├── docs/
 │   ├── api-usage.md              # API kullanım rehberi
 │   ├── data-sources.md           # veri kaynakları ve kapsam
+│   ├── benchmark-spec.md         # benchmark v1 tasarımı ve ölçütleri
+│   ├── web-url-tool.md           # URL okuma, OCR ve görsel okuma kararları
+│   ├── sota-2026-ozet.md         # 2026 literatür taraması
 │   └── lakehouse/                # tablo sözlüğü ve veri kuralları
 ├── evals/
-│   └── golden_questions.json     # motor ve retrieval değerlendirme soruları
+│   ├── golden_questions.json     # motor ve retrieval değerlendirme soruları
+│   └── benchmark_v1/             # 370 soruluk set: questions.jsonl, Excel, ek dosyalar, manifest
 ├── kkb_agent/
-│   ├── agents/                   # engine, prompts, verifier, schemas
+│   ├── agents/                   # engine, prompts, verifier, schemas, hybrid (kaynak kontrolü)
+│   ├── benchmark/                # set üretimi, çalıştırıcı ve puanlayıcı
+│   ├── verification/             # ham veriden Gold'a bağımsız doğrulama
+│   ├── lineage.py                # veri haritasının koddan çıkarılması
 │   ├── data_collection/          # HTTP yardımcıları (indirme script’leri)
 │   ├── lakehouse/                # DuckLake: bronze / silver / gold / meta
 │   ├── retrieval/                # embedding indeksi ve semantik katalog araması
 │   │   ├── documents.py          # seri ve gold sütun metin şablonları
 │   │   ├── index.py              # indeks kurulumu (data/index/)
 │   │   └── search.py             # vektör arama
-│   ├── tools/                    # 6 zorunlu tool (lakehouse, web, analysis)
+│   ├── tools/                    # 6 zorunlu tool (lakehouse, web, analysis) + documents (okuma)
 │   ├── evaluation.py             # golden-set skorları (engine + retrieval)
 │   ├── explorer.py               # veri gezgininin salt okunur sorguları
 │   └── llm_client.py             # MIA istemcisi
@@ -362,6 +373,7 @@ KKB/
 │   ├── 49_build_benchmark.py     # benchmark v1: şablon soruları + scriptle doğru cevaplar
 │   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
 │   ├── 51_run_benchmark.py       # benchmark v1: koşma (dry-run / dev / kilitli test) ve puanlama
+│   ├── 60_verify_data.py         # ham → bronze → silver → gold bütün değerlerin doğrulaması
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
 ├── tests/                        # otomatik testler (`pytest`; canlı web testleri için `pytest -m live`)
 ├── .env                          # Git’e girmez
@@ -403,7 +415,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **209 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **215 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 
