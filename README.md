@@ -252,6 +252,7 @@ python scripts/51_run_benchmark.py --split dev --iterations 1 2 3 4   # gelişti
 python scripts/51_run_benchmark.py --score outputs/benchmark/<run>    # bitmiş koşuyu puanlar
 python scripts/52_remote_run.py --run-dir outputs/benchmark/dev_v1     # gözetimsiz: testler → benchmark → rapor
 python scripts/54_monitor.py                                          # canlı izleme sayfası (Tailscale adresinde)
+python scripts/55_judge.py --run-dir outputs/benchmark/dev_v1 --dry-run   # LLM judge (rubrik maddeleri), kalibrasyon, rapor
 python scripts/60_verify_data.py            # ham → bronze → silver → gold her değeri doğrular (--offline: kaynak örneklemi yok)
 python scripts/50_evaluate.py retrieval     # katalog araması skoru
 python scripts/50_evaluate.py engine        # 4 iterasyon × golden sorular
@@ -392,6 +393,7 @@ KKB/
 │   ├── 51_run_benchmark.py       # benchmark v1: koşma (dry-run / dev / kilitli test) ve puanlama
 │   ├── 52_remote_run.py          # gözetimsiz koşu: testler, benchmark, raporlar; kesintiden sonra devam eder
 │   ├── 54_monitor.py             # benchmark izleme sayfasını başlatır (app/monitor_app.py)
+│   ├── 55_judge.py               # LLM judge: rubrik maddeleri, kör kalibrasyon, kappa, rapor
 │   ├── windows/kkb_tasks.ps1     # Windows görevleri: setup, tests, benchmark, monitor, stop, status
 │   ├── 60_verify_data.py         # ham → bronze → silver → gold bütün değerlerin doğrulaması
 │   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
@@ -435,7 +437,7 @@ Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
 11. Anomaly + change detection + causality
 12. Test, deploy, demo prova (URL’li yeni girdi dahil)
 
-**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **227 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
+**Mevcut durum:** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru) + çalıştırıcı ve puanlayıcı, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **241 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). Benchmark henüz **koşulmadı**: `51_run_benchmark.py --dry-run` ile planı görülebilir. Deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir.
 
 ---
 

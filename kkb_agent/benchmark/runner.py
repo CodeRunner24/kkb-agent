@@ -38,6 +38,7 @@ ATTACHMENT_NOTE = "Ek dosya (bu adresten oku): "
 ENDPOINT_ERRORS = ("APIConnectionError", "APITimeoutError", "RateLimitError", "InternalServerError")
 BACKOFF_SECONDS = (15, 30, 60, 120, 300)
 MAX_WAIT_SECONDS = 2 * 3600
+EVIDENCE_CHARS = 12_000
 
 
 class EndpointUnavailable(RuntimeError):
@@ -129,6 +130,7 @@ def record(item: dict, turn_index: int, iteration: int, question: str, run) -> d
                      "problems": check.problems, "period_problems": check.period_problems} if check else None),
         "revised": run.draft_answer is not None,
         "endpoint_error": endpoint_error(run.error, [r.error for r in run.workspace.results]),
+        "evidence": _evidence(run.workspace),
         "seconds": run.seconds, "llm_calls": run.llm_calls, "finished_at": _now(),
         "prompt_tokens": run.prompt_tokens, "completion_tokens": run.completion_tokens,
     }
@@ -286,6 +288,19 @@ def read_records(path: Path) -> list[dict]:
     return [json.loads(line) for line in complete.splitlines() if line.strip()]
 
 
+def repair_tail(path: Path) -> None:
+    """Cut a last line left half-written by a stop, so the next append starts on a fresh line."""
+    path = Path(path)
+    if not path.exists():
+        return
+    raw = path.read_bytes()
+    complete = raw[:raw.rfind(b"\n") + 1]
+    if complete != raw:
+        temporary = path.with_name(f".{path.name}.tmp")
+        temporary.write_bytes(complete)
+        _replace(temporary, path)
+
+
 def append_jsonl(path: Path, rows: list[dict]) -> None:
     if rows:
         with Path(path).open("a", encoding="utf-8", newline="\n") as out:
@@ -301,6 +316,12 @@ def _replace(source: Path, target: Path, attempts: int = 40) -> None:
             if attempt == attempts - 1:
                 raise
             time.sleep(0.05)
+
+
+def _evidence(workspace) -> str:
+    """The tool results as the model read them, for the judge (kkb_agent.benchmark.judge); bounded in size."""
+    from kkb_agent.agents.verifier import evidence_text
+    return evidence_text(workspace, limit=1500)[:EVIDENCE_CHARS]
 
 
 def _now() -> str:

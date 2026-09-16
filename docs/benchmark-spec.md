@@ -1,6 +1,6 @@
 # Benchmark planı — İterasyon karşılaştırması
 
-**Durum:** onaylandı (15 Eylül 2026). Adım 2–3 yapıldı: set `evals/benchmark_v1/` (370 soru, 29 şablon), üretici `kkb_agent/benchmark/`, `scripts/49_build_benchmark.py`, uygulamada **Benchmark** sayfası. Koşum ve puanlama henüz yok.
+**Durum:** onaylandı (15 Eylül 2026). Adım 2–5 yapıldı: set `evals/benchmark_v1/` (370 soru, 29 şablon), üretici `kkb_agent/benchmark/`, `scripts/49_build_benchmark.py`; koşucu ve kod puanlayıcı (`scripts/51_run_benchmark.py`, gözetimsiz koşu `scripts/52_remote_run.py`, canlı izleme); judge ve kalibrasyon (`kkb_agent/benchmark/judge.py`, `scripts/55_judge.py`). İlk tam koşu: dev seti, 16 Eylül 2026.
 **Amaç:** Motorun iterasyonlarını (İter 0 = tool'suz Qwen, İter 1–4) aynı sorularda ölçüp hangisinin neden daha iyi olduğunu kanıtla göstermek.
 **Not:** Kick-off PDF'inde jürinin puanlama kriteri yok. Benchmark bizim karar aracımız ve jüriye "ölçerek geliştirdik" kanıtımız.
 
@@ -49,6 +49,20 @@ Sorular elle tek tek yazılmaz; şablondan üretilir. Doğru cevap her zaman ver
   - İterasyon etiketleri gizli; mutlak skor değil iterasyonlar arası fark raporlanır.
 - **Kalibrasyon:** insan ~50 (cevap, madde) çiftini etiketler; judge–insan uyumu (Cohen's kappa) ≥ 0,6 olmayan maddede judge kullanılmaz.
 - 3× oylama yalnız kararsız maddelerde (gürültüyü azaltır, taraflılığı azaltmaz).
+
+**Uygulama (`kkb_agent/benchmark/judge.py`):**
+
+| Karar | Nasıl |
+|---|---|
+| Girdi | Soru, setin scriptle hesapladığı referans (beklenen sayılar, doğru cevabın nasıl hesaplandığı), koşunun kaydettiği tool çıktıları (`evidence`), cevap. `evidence` alanı 16 Eylül'den önce başlayan koşularda yok; o koşular referans ve cevapla puanlanır. |
+| Çıktı | `{"reasoning", "quote", "verdict"}`; PASS/FAIL/UNKNOWN → GEÇTİ/KALDI/BİLİNMİYOR |
+| Alıntı | GEÇTİ için zorunlu; kod cevapta arar (büyük/küçük harf, markdown, [R#] atıfları ve boşluk farkı yok sayılır, "…" ile parçalar sırayla). Bulunamazsa oy BİLİNMİYOR olur. |
+| Oylama | İlk oy GEÇTİ/KALDI ise o kalır; değilse 3 oy, çoğunluk; çoğunluk yoksa BİLİNMİYOR |
+| Körlük | Prompt iterasyonu içermez; çağrılar karışık sırayla yapılır (uç noktadaki zaman kayması tek iterasyona denk gelmesin) |
+| Hata ile biten tur | Model çağrılmadan KALDI |
+| Kalibrasyon | `--calibration 50`: madde ve karara göre dengeli, kör CSV (hakem kararı ve iterasyon yok). İnsan `insan_karari` sütununu doldurur; `--kappa` madde bazında Cohen's kappa hesaplar. Sayısı yalnız farklı olan maddeler ("… 11 ayı …") tek madde sayılır. |
+| Rapor | `--report`: kalibrasyon varsa yalnız kappa ≥ 0,6 ve en az 5 çifti olan maddeler; iterasyon başına geçme oranı (Wilson), madde × iterasyon, eşleştirilmiş fark (işaret testi) |
+| Sürdürme | `judgments.jsonl`; aynı cevap + madde + prompt sürümü tekrar puanlanmaz, cevap değişirse yeniden puanlanır |
 
 ## 4. Koşum ve istatistik
 
