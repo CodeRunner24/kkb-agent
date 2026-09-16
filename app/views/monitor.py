@@ -366,13 +366,25 @@ def scorecard_tab(scores: pd.DataFrame, items: dict):
         st.caption("3. satır doğru tool oranını, 5. satır uydurma olmayan sayı oranını, 6. satır istenen tablo/grafiğin "
                    "üretilmesini ölçer; diğerleri doğru cevap oranıdır. 7. yetenek yalnızca kilitli test setinde ölçülür.")
 
-    with ui.panel("Aileye göre doğru cevap"):
-        family = scores.pivot_table(index="family", columns="iteration", values="dogru_cevap", aggfunc="mean")
-        counts = scores.groupby("family").size()
-        family = family.map(pct).rename(columns=lambda c: f"İter {c}")
-        family.insert(0, "Tur", counts)
-        family.index = [FAMILIES.get(f, f) for f in family.index]
-        ui.table(family.reset_index(names="Aile"))
+    with ui.panel("Aileye göre doğru cevap", "Tur: ailenin iterasyon başına tur sayısı; hücrede n: o yüzdenin "
+                  "kaç puanlanmış turdan hesaplandığı (koşu sürerken tur sayısından az olabilir)"):
+        ui.table(family_table(scores, items, iterations))
+
+
+def family_table(scores: pd.DataFrame, items: dict, iterations: list[int]) -> pd.DataFrame:
+    """Correct-answer rate per family and iteration, each cell with the number of turns it rests on."""
+    turns = {}
+    for item in items.values():
+        if item.get("split") in set(scores["split"]):
+            turns[item["family"]] = turns.get(item["family"], 0) + len(item["turns"])
+    rows = []
+    for family in sorted(set(scores["family"])):
+        row = {"Aile": FAMILIES.get(family, family), "Tur": turns.get(family, 0)}
+        for iteration in iterations:
+            values = scores.loc[(scores["family"] == family) & (scores["iteration"] == iteration), "dogru_cevap"].dropna()
+            row[f"İter {iteration}"] = f"{pct(values.astype(float).mean())} (n={len(values)})" if len(values) else "—"
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def paired_differences(scores: pd.DataFrame, iterations: list[int]) -> pd.DataFrame:

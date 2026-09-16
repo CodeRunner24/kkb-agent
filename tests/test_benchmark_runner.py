@@ -423,3 +423,16 @@ def test_review_tab_shows_both_sides_and_saves_a_label(tmp_path, no_server, monk
     assert not app.exception, app.exception
     from app.views import monitor
     assert monitor.load_labels(folder)[(item_id, int(turn), 2)]["category"] == "Plan saptırdı"
+
+
+def test_family_table_counts_turns_per_iteration_and_shows_n():
+    from app.views import monitor
+    first = item(facts=[{"label": "x", "value": 1.0, "unit": "", "tolerance_pct": 0.5}])
+    second = {**first, "id": "X01-002"}
+    records = [turn_record(first, fake_run("Değer 1,0 [R1].")), {**turn_record(second, fake_run("Değer 9,0 [R1].")),
+                                                                  "item": "X01-002"},
+               {**turn_record(first, fake_run("Değer 1,0 [R1].")), "iteration": 2}]
+    scores = scoring.score(records, [first, second])
+    table = monitor.family_table(scores, {"X01-001": first, "X01-002": second}, [1, 2]).iloc[0]
+    assert table["Tur"] == 2   # the family has two turns per iteration, not three records in total
+    assert table["İter 1"] == "%50,0 (n=2)" and table["İter 2"] == "%100,0 (n=1)"
