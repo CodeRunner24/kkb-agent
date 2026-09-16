@@ -18,7 +18,7 @@ CSS = """<style>
 html, body, [class*="css"] {font-family: "Segoe UI", Inter, system-ui, sans-serif !important;}
 .stApp {background:#F4F6FB; color:#1E293B;}
 header[data-testid="stHeader"] {background:transparent;}
-.block-container {padding-top:1rem; max-width:1480px; padding-bottom:2.5rem;}
+.block-container {padding-top:1rem; max-width:1760px; padding-bottom:2.5rem;}
 footer, #MainMenu {visibility:hidden;}
 
 /* ── Sidebar (synexis light) ── */
