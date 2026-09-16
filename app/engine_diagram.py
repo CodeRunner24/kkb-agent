@@ -53,7 +53,6 @@ TOOL_PALETTE: dict[str, tuple[str, str, str]] = {
     "tool_anomaly": ("#FFF7ED", "#EA580C", "#C2410C"),
     "tool_change": ("#FEF3C7", "#D97706", "#B45309"),
     "tool_causality": ("#FDF2F8", "#DB2777", "#BE185D"),
-    "tool_view_page": ("#F5F3FF", "#7C3AED", "#6D28D9"),
 }
 KIND_PALETTE: dict[str, tuple[str, str, str]] = {
     "question": ("#EFF6FF", "#4F9CF9", "#2563EB"),
@@ -73,7 +72,7 @@ TOOL_ID_TO_GROUP = {
     "tool_change": "Change Detection Tool",
     "tool_causality": "Causality Tool",
 }
-VISION_TOOL_ID = "tool_view_page"
+VISION_TOOL_HOST = "tool_web_url"   # view_page belongs to the Web URL Agent Tool group
 GROUP_TO_TOOL_ID = {group: tool_id for tool_id, group in TOOL_ID_TO_GROUP.items()}
 
 COLOR_LEGEND: tuple[tuple[str, str], ...] = (
@@ -82,7 +81,6 @@ COLOR_LEGEND: tuple[tuple[str, str], ...] = (
     ("#2563EB", "Mavi — Lakehouse (katalog · seri · SQL)"),
     ("#16A34A", "Yeşil — web arama"),
     ("#0891B2", "Camgöbeği — web URL okuyucu (PDF · Excel · OCR)"),
-    ("#7C3AED", "Menekşe — gözle oku (ekran görüntüsü · Qwen görsel)"),
     ("#EA580C", "Turuncu — anomali (STL · z-skoru)"),
     ("#D97706", "Kehribar — yapısal kırılma (ruptures)"),
     ("#DB2777", "Pembe — nedensellik (Toda–Yamamoto)"),
@@ -102,7 +100,7 @@ STATUS_LEGEND: tuple[tuple[str, str], ...] = (
 MANDATORY_TOOLS: tuple[tuple[str, str, str], ...] = (
     ("tool_lakehouse", "Lakehouse Tool", "Katalog arama · seri getir · DuckDB SQL"),
     ("tool_web_search", "Web Search Tool", "Güncel haber / resmi kaynak bul"),
-    ("tool_web_url", "Web URL Agent Tool", "PDF · Excel · HTML · belge OCR · aylığa çevirme"),
+    ("tool_web_url", "Web URL Agent Tool", "PDF · Excel · HTML · OCR"),
     ("tool_anomaly", "Anomali Tool", "STL + robust z-skoru"),
     ("tool_change", "Change Detection Tool", "Yapısal kırılma · ruptures"),
     ("tool_causality", "Causality Tool", "Toda–Yamamoto Granger"),
@@ -128,12 +126,10 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
         FlowNode("select", "Qwen · Tool seçimi", f"Döngü · en fazla 10 tur{think}", None, "pending", "llm", "llm"),
     ]
     for tool_id, label, subtitle in MANDATORY_TOOLS:
+        # Visual reading is part of the brief's Web URL tool, so it is a line on that card, not a seventh one.
+        if tool_id == VISION_TOOL_HOST:
+            subtitle += " · gözle oku: AÇIK (Qwen görsel)" if vision else " · gözle oku: kapalı"
         nodes.append(FlowNode(tool_id, label, subtitle, None, "pending", "tool", tool_id))
-    nodes.append(FlowNode(
-        "tool_view_page", "Gözle oku · view_page",
-        "Sayfayı tarayıcıda aç → ekran görüntüsü → Qwen 3.8 görsel" if vision
-        else "Kapalı · 'Gözle oku' anahtarı açılınca modele sunulur",
-        None, _step_status(vision), "tool", "tool_view_page"))
     nodes.extend([
         FlowNode("draft", "Qwen · Taslak cevap", "Tool çağırmayı bırakınca yazar · [R#] kaynak", None, "pending",
                  "llm", "llm"),

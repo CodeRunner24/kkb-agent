@@ -137,7 +137,7 @@ footer, #MainMenu {visibility:hidden;}
 .flow-verify-branch {border-color:#FECDD3; background:linear-gradient(180deg,#FFF1F2,#FFFFFF);}
 .flow-verify-row {display:flex; flex-direction:row; align-items:center; gap:8px;}
 
-.flow-parallel-wrap {flex-shrink:0; min-width:340px; background:#F8FAFC;
+.flow-parallel-wrap {flex-shrink:0; min-width:340px; max-width:800px; background:#F8FAFC;
                       border:1px dashed #CBD5E1; border-radius:14px; padding:10px 12px 8px;}
 .flow-in-loop {align-self:stretch; display:flex; flex-direction:column; justify-content:center;}
 .flow-parallel-grid {display:grid; grid-template-columns:repeat(2, minmax(160px, 1fr)); gap:8px;}

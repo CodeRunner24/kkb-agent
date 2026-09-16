@@ -14,17 +14,20 @@ def statuses(iteration, kinds, running, finished=False):
 def test_steps_match_the_engine():
     ids = [node.node_id for node in engine_diagram.nodes_pipeline_template(1)]
     assert ids == ["question", "plan", "select", *[t[0] for t in engine_diagram.MANDATORY_TOOLS],
-                   engine_diagram.VISION_TOOL_ID,
                    "draft", "sources", "repair", "numbers", "review", "revision", "answer"]
 
 
-def test_the_vision_tool_is_greyed_out_until_the_toggle_is_on():
-    off = {n.node_id: n for n in engine_diagram.nodes_pipeline_template(1, vision=False)}
-    on = {n.node_id: n for n in engine_diagram.nodes_pipeline_template(1, vision=True)}
-    assert off[engine_diagram.VISION_TOOL_ID].status == "skipped"
-    assert "anahtarı açılınca" in off[engine_diagram.VISION_TOOL_ID].subtitle
-    assert on[engine_diagram.VISION_TOOL_ID].status == "pending"
-    assert "Qwen 3.8" in on[engine_diagram.VISION_TOOL_ID].subtitle
+def test_visual_reading_is_a_line_on_the_web_url_card_not_a_seventh_tool():
+    """The pool keeps the brief's six tools, so the toggle never changes the diagram's shape."""
+    off = engine_diagram.nodes_pipeline_template(1, vision=False)
+    on = engine_diagram.nodes_pipeline_template(1, vision=True)
+    assert [n.node_id for n in off] == [n.node_id for n in on]
+    tools_off = [n for n in off if n.node_id.startswith("tool_")]
+    assert len(tools_off) == len(engine_diagram.MANDATORY_TOOLS) == 6
+    web_off = next(n for n in off if n.node_id == engine_diagram.VISION_TOOL_HOST)
+    web_on = next(n for n in on if n.node_id == engine_diagram.VISION_TOOL_HOST)
+    assert "gözle oku: kapalı" in web_off.subtitle
+    assert "gözle oku: AÇIK" in web_on.subtitle and "Qwen" in web_on.subtitle
 
 
 def test_the_source_check_lights_up_only_on_web_questions():
