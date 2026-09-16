@@ -113,9 +113,9 @@ footer, #MainMenu {visibility:hidden;}
 .flow-legend-item i {width:11px; height:11px; border-radius:3px; flex-shrink:0; display:inline-block;}
 .flow-legend-status i {border-radius:999px;}
 
-.flow-pipeline {display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; gap:14px 8px;
+.flow-pipeline {display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; gap:12px 4px;
                width:100%; padding:4px 2px 14px;}
-.flow-row {display:flex; flex-direction:row; align-items:center; gap:8px; flex-shrink:0;}
+.flow-row {display:flex; flex-direction:row; align-items:center; gap:4px; flex-shrink:0;}
 .flow-arrow-wrap {display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0;}
 .flow-arrow-wrap svg {display:block;}
 .flow-edge-label {font-size:11px; font-weight:600; color:#D97706; white-space:nowrap; line-height:1.2;}
@@ -135,14 +135,14 @@ footer, #MainMenu {visibility:hidden;}
 .flow-return-label {display:block; text-align:center; font-size:12px; font-weight:600; color:#7B5CFA; margin-top:2px;}
 
 .flow-verify-branch {border-color:#FECDD3; background:linear-gradient(180deg,#FFF1F2,#FFFFFF);}
-.flow-verify-row {display:flex; flex-direction:row; align-items:center; gap:8px;}
+.flow-verify-row {display:flex; flex-direction:row; align-items:center; gap:4px;}
 
 .flow-parallel-wrap {flex-shrink:0; min-width:320px; max-width:640px; background:#F8FAFC;
                       border:1px dashed #CBD5E1; border-radius:14px; padding:10px 12px 8px;}
 .flow-in-loop {align-self:stretch; display:flex; flex-direction:column; justify-content:center;}
 /* Fixed column width: a longer subtitle wraps inside the card instead of widening the drawing. */
 .flow-parallel-grid {display:grid; grid-template-columns:repeat(2, minmax(150px, 285px)); gap:8px;}
-.flow-card {min-width:150px; max-width:185px; flex-shrink:0; border:1px solid #E8ECF4; border-radius:14px;
+.flow-card {min-width:150px; max-width:182px; flex-shrink:0; border:1px solid #E8ECF4; border-radius:14px;
             padding:12px 14px; background:white; box-shadow:0 2px 12px rgba(15,23,42,.04);}
 .flow-parallel-grid .flow-card {min-width:0; max-width:none; width:100%;}
 .flow-kind {font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase;}
