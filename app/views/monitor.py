@@ -181,6 +181,9 @@ def body(folder: Path):
     scores = load_scores(str(records_path), _stamp(records_path), items_stamp)
 
     banner(status, folder)
+    if status.get("tests_only") or (status and not status.get("turns_total")):
+        tests_tab(status, folder)
+        return
     if status:
         progress_block(status)
         iteration_bars(status)

@@ -169,7 +169,9 @@ def main() -> int:
 
     try:
         done = runner.repair(run_dir / runner.RECORDS_FILE, items, run_dir / runner.ERRORS_FILE)
-        tracker = progress.Progress(run_dir, items, args.iterations, done, {**meta, "phase": "tests"})
+        # A tests-only run has no questions to count; the monitor then shows only the test phase.
+        tracker = progress.Progress(run_dir, [] if args.tests_only else items, [] if args.tests_only else args.iterations,
+                                    done, {**meta, "phase": "tests", "tests_only": args.tests_only})
         previous = tracker.meta.get("tests") or {}
         already = previous.get("state") == "passed" and previous.get("commit") == commit and commit
         if not args.skip_tests and not already:
