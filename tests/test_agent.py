@@ -210,3 +210,29 @@ def test_iteration_0_is_one_call_without_tools_and_its_numbers_are_unsupported(m
 def test_iteration_0_is_offered_last():
     assert list(engine.ITERATIONS) == [1, 2, 3, 4, 0]
     assert not engine.ITERATIONS[0].tools and all(engine.ITERATIONS[n].tools for n in (1, 2, 3, 4))
+
+
+def test_thinking_calls_wait_longer_and_are_not_retried_silently(monkeypatch):
+    from types import SimpleNamespace
+    from kkb_agent import llm_client
+    seen = []
+
+    class Client:
+        def __init__(self, **options):
+            self.options = options
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+        def with_options(self, **options):
+            return Client(**options)
+
+        def create(self, **request):
+            seen.append(self.options)
+            message = SimpleNamespace(content="tamam", tool_calls=None, model_extra={})
+            return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="stop")], usage=None)
+
+    monkeypatch.setattr(llm_client, "get_client", lambda: Client())
+    llm_client.chat([{"role": "user", "content": "x"}], thinking=False)
+    llm_client.chat([{"role": "user", "content": "x"}], thinking=True)
+    config = llm_client.load_llm_config()
+    assert seen == [{}, {"timeout": config["thinking_timeout_seconds"], "max_retries": 0}]
+    assert config["thinking_timeout_seconds"] > config["timeout_seconds"]

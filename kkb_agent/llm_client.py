@@ -78,9 +78,15 @@ def chat(messages: list[dict], tools: list[dict] | None = None, thinking: bool =
         options["response_format"] = {"type": "json_object"}
     body = {"chat_template_kwargs": {"enable_thinking": thinking}, "top_k": sampling["top_k"]}
 
+    client = get_client()
+    if thinking:
+        # A thinking call can take minutes on a busy endpoint (live: the claim review of iteration 4 passed 180 s
+        # every time). It gets a longer limit and no silent retries: three hidden 180 s attempts looked like an
+        # outage; a caller that wants to try again (the benchmark runner) decides that itself.
+        client = client.with_options(timeout=cfg.get("thinking_timeout_seconds", 600), max_retries=0)
     start = time.perf_counter()
-    response = get_client().chat.completions.create(model=cfg["chat_model"], messages=messages,
-                                                    extra_body=body, **options)
+    response = client.chat.completions.create(model=cfg["chat_model"], messages=messages,
+                                              extra_body=body, **options)
     choice = response.choices[0]
     reasoning, content = split_reasoning(choice.message)
     usage = response.usage

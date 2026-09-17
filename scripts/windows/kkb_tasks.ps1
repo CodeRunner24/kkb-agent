@@ -11,10 +11,11 @@ aynı klasörde kaldığı yerden devam eder.
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action benchmark -RunName dev_v1
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action benchmark -RunName dev_v1 -Iterations "0 1 2 3 4"
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action status
+  powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action sync      # GitHub'dan güncelle
   powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action stop -Task benchmark
 #>
 param(
-    [ValidateSet("setup", "tests", "benchmark", "monitor", "stop", "status", "remove")]
+    [ValidateSet("setup", "tests", "benchmark", "monitor", "stop", "status", "remove", "sync")]
     [string]$Action = "status",
     [string]$RunName = "",
     [ValidateSet("dev", "test", "all")]
@@ -34,7 +35,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Runs = Join-Path $Root "outputs\benchmark"
 $Prefix = "KKB"
-$Names = @{ benchmark = "$Prefix Benchmark"; tests = "$Prefix Tests"; monitor = "$Prefix Monitor" }
+$Names = @{ benchmark = "$Prefix Benchmark"; tests = "$Prefix Tests"; monitor = "$Prefix Monitor"; sync = "$Prefix Sync" }
 $FirewallRule = "KKB Monitor (Tailscale)"
 $TailscaleRange = "100.64.0.0/10"
 $User = [Security.Principal.WindowsIdentity]::GetCurrent().Name
@@ -168,6 +169,19 @@ switch ($Action) {
                 Write-Output "Kaldırıldı: $($Names[$key])"
             }
         }
+    }
+    "sync" {
+        # Git'in kimlik kasası yalnız oturum açmış kullanıcının oturumunda açık (SSH'ta değil); güncellemeyi o yapar.
+        Register-KkbTask sync "`"$Root\scripts\56_sync.py`""
+        $log = Join-Path $Root "outputs\sync.log"
+        $started = Get-Date
+        do {
+            Start-Sleep -Seconds 2
+            $state = (Get-ScheduledTask -TaskName $Names.sync).State
+        } while ($state -eq "Running" -and ((Get-Date) - $started).TotalSeconds -lt 300)
+        if ((Test-Path $log) -and (Get-Item $log).LastWriteTime -ge $started.AddSeconds(-5)) {
+            Get-Content $log -Encoding UTF8
+        } else { Write-Output "Güncelleme sonucu okunamadı (görev: $state)." }
     }
     "status" {
         foreach ($key in @("benchmark", "tests", "monitor")) {
