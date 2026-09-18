@@ -208,8 +208,9 @@ def test_iteration_0_is_one_call_without_tools_and_its_numbers_are_unsupported(m
 
 
 def test_iteration_0_is_offered_last():
-    assert list(engine.ITERATIONS) == [1, 2, 3, 4, 0]
-    assert not engine.ITERATIONS[0].tools and all(engine.ITERATIONS[n].tools for n in (1, 2, 3, 4))
+    assert list(engine.ITERATIONS) == [1, 2, 3, 4, 6, 0]
+    assert not engine.ITERATIONS[0].tools and all(engine.ITERATIONS[n].tools for n in (1, 2, 3, 4, 6))
+    assert [n for n, it in engine.ITERATIONS.items() if it.fast] == [6]
 
 
 def test_thinking_calls_wait_longer_and_are_not_retried_silently(monkeypatch):
@@ -236,3 +237,61 @@ def test_thinking_calls_wait_longer_and_are_not_retried_silently(monkeypatch):
     config = llm_client.load_llm_config()
     assert seen == [{}, {"timeout": config["thinking_timeout_seconds"], "max_retries": 0}]
     assert config["thinking_timeout_seconds"] > config["timeout_seconds"]
+
+
+def _fake_catalog(monkeypatch):
+    from dataclasses import replace
+    fake = replace(TOOLS["search_catalog"], run=lambda args, workspace: ToolOutput(
+        "Katalog araması: 1 aday", pd.DataFrame({"series_id": ["bddk_finturk:t03:KonutKredisi"]})))
+    monkeypatch.setitem(TOOLS, "search_catalog", fake)
+
+
+def test_fast_mode_searches_the_catalog_by_code_and_offers_no_web_tools(monkeypatch):
+    _fake_catalog(monkeypatch)
+    seen = []
+
+    def chat(messages, **options):
+        seen.append((messages, options))
+        return reply("**Özet** Ankara konut kredisi arttı [R1].\n**Bulgular ve yöntem**\n- Katalog.")
+
+    monkeypatch.setattr(engine, "CHAT", chat)
+    result = engine.run("Ankara konut kredisi son iki çeyrek değişimi?", iteration=6, thinking=True)
+    assert result.error is None and result.llm_calls == 1 and not result.thinking
+    assert [r.tool for r in result.workspace.results] == ["search_catalog"]
+    messages, options = seen[0]
+    assert "Catalog search already done" in messages[0]["content"] and "bddk_finturk:t03" in messages[0]["content"]
+    offered = {schema["function"]["name"] for schema in options["tools"]}
+    assert "get_series" in offered and not offered & {"web_search", "read_url", "view_page", "to_monthly"}
+    assert options["thinking"] is False and [e.kind for e in result.events] == ["tool", "answer", "verify"]
+
+
+def test_fast_mode_keeps_the_web_tools_for_a_web_question_and_stops_after_four_rounds(monkeypatch):
+    _fake_catalog(monkeypatch)
+    offered = []
+
+    def chat(messages, **options):
+        if "tools" in options:
+            offered.append({schema["function"]["name"] for schema in options["tools"]})
+            return reply(calls=[("run_sql", {"sql": f"SELECT {len(offered)} AS n", "purpose": "deneme"})])
+        return reply("**Özet** Sınırda cevap.")
+
+    monkeypatch.setattr(engine, "CHAT", chat)
+    result = engine.run("https://www.bddk.org.tr/BultenAylik/ sayfasındaki nakit değerler", iteration=6)
+    assert len(offered) == engine.FAST_TOOL_ROUNDS and "read_url" in offered[0]
+    assert result.answer == "**Özet** Sınırda cevap."
+
+
+def test_other_iterations_are_offered_every_tool_as_before(monkeypatch):
+    seen = []
+    monkeypatch.setattr(engine, "CHAT", lambda messages, **options: seen.append(options) or reply("**Özet** Tamam."))
+    engine.run("Ankara konut kredisi?", iteration=1)
+    assert [s["function"]["name"] for s in seen[0]["tools"]] == [s["function"]["name"] for s in engine.schemas(False)]
+
+
+@lakehouse
+def test_fast_mode_names_look_alike_series_by_their_group():
+    table = pd.DataFrame({"doc_id": ["evds:TP.KFE.TR51", "evds:TP.YKKE.TR51", "gold.housing_finance_monthly.x"],
+                          "name": ["TR51 (Ankara)", "TR51 (Ankara)", "Konut fiyat endeksi"]})
+    engine.name_series_by_group(table)
+    assert list(table["name"]) == ["Konut Fiyat Endeksi · TR51 (Ankara)", "Yeni Kiracı Kira Endeksi · TR51 (Ankara)",
+                                   "Konut fiyat endeksi"]

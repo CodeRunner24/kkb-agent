@@ -18,7 +18,7 @@ def render():
     question = st.text_area("Soru", value=EXAMPLES[0], height=90, key="compare_question")
     left, middle, right = st.columns([2, 1, 1])
     chosen = left.multiselect("İterasyonlar", list(engine.ITERATIONS),
-                              default=[n for n, it in engine.ITERATIONS.items() if it.tools],
+                              default=[n for n, it in engine.ITERATIONS.items() if it.tools and not it.fast],
                               format_func=answer.iteration_label, key="compare_iterations")
     thinking = middle.toggle("Thinking (tool döngüsü)", value=False, key="compare_thinking")
     if right.button("Karşılaştır", type="primary", width="stretch", disabled=not (question.strip() and chosen)):

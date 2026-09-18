@@ -248,6 +248,7 @@ Motor iterasyonları (aynı sorularda karşılaştırılır):
 | İter 2 | Önce JSON plan, sonra tool döngüsü |
 | İter 3 | İter 2 + sayılar kodla, iddialar Qwen ile kontrol edilir; sorun varsa bir kez düzeltilir |
 | İter 4 | İter 3 + planlama ve kontrolde thinking açık |
+| İter 6 · Hızlı mod | İter 1 yolu, daha az Qwen çağrısıyla: katalog ilk çağrıdan önce kodla aranır (adaylar seri grubuyla adlandırılır), soru web'i işaret etmiyorsa web tool'ları sunulmaz, en fazla 4 tur, thinking kapalı, plan ve Qwen kontrolü yok. Kod kontrolleri çalışır. (5 bir sonraki doğruluk iterasyonuna ayrıldı) |
 
 Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
 

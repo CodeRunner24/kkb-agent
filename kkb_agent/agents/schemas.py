@@ -82,6 +82,7 @@ class Iteration:
     verify: bool
     meta_thinking: bool   # thinking always on for planning and review
     tools: bool = True    # False: iteration 0, the model alone (baseline)
+    fast: bool = False    # True: the fast mode (engine.FAST_*): catalog searched by code, fewer tools and rounds
 
 
 @dataclass

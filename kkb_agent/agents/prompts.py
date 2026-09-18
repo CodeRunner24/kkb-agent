@@ -73,6 +73,11 @@ Rules:
 {ANSWER_FORMAT}"""
 
 
+FAST = """Fast mode: the user wants a quick answer. Use as few tool calls as possible (at most 4 rounds): call
+independent tools in the same turn, fetch only what the question needs, and write the answer as soon as the
+results cover it. Keep the answer short."""
+
+
 BASELINE = """You are the analytics assistant of a Turkish financial data project (KKB Hackathon 2026). Questions are
 about Turkish banking and macro data (BDDK bank bulletins, TCMB EVDS series), 2021-01 … 2026-06.
 You have no database, no tools and no documents in this conversation: answer from your own knowledge only.

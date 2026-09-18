@@ -8,6 +8,14 @@ on the same questions (app "Karşılaştırma" screen, scripts/50_evaluate.py, t
   2  + planner: a JSON plan first, then the loop follows it
   3  + verifier: numbers checked by code, claims reviewed by Qwen, one revision if needed
   4  = 3 with thinking always on for planning and review
+  6  fast mode: iteration 1's loop with fewer Qwen calls (see fast_start); thinking always off
+
+Almost all of a turn's time is Qwen calls: tools take ~0.2 s per answer (dev_v2), a call 2–20 s. The fast mode
+therefore saves calls and prompt size, not tool time. It searches the catalog by code before the first call
+(half of the dev turns opened with search_catalog → get_series; Tool-Making in Low-Latency Systems, arXiv
+2607.08010, turns such repeated steps into direct calls), offers the web tools only when the question points
+to the web (KAIJU, A²FM: needless tool calls on simple questions), stops after FAST_TOOL_ROUNDS rounds and
+skips the planner and the Qwen review. Iteration 1 was the most accurate in dev_v2, so it is the base.
 
 Questions that mix a web document and the lakehouse get a source check (kkb_agent.agents.hybrid) in every
 iteration; in iterations 3–4 a missing source or a missing join sends the engine back to the tools once.
@@ -34,11 +42,19 @@ ITERATIONS = {
                  plan=True, verify=True, meta_thinking=False),
     4: Iteration(4, "İter 4 · Doğrulama + thinking", "İter 3; planlama ve kontrolde thinking her zaman açık.",
                  plan=True, verify=True, meta_thinking=True),
+    # 5 is kept free for the next accuracy iteration.
+    6: Iteration(6, "İter 6 · Hızlı mod", "İter 1 yolu, daha az Qwen çağrısıyla: katalog kodla önceden aranır, "
+                 "en fazla 4 tur, thinking kapalı.", plan=False, verify=False, meta_thinking=False, fast=True),
     # Last, so the app's default stays İter 1.
     0: Iteration(0, "İter 0 · Tool'suz", "Taban çizgisi: aynı model veri ve tool olmadan, kendi bilgisiyle tek çağrıda "
                  "cevaplar.", plan=False, verify=False, meta_thinking=False, tools=False),
 }
 MAX_TOOL_ROUNDS = 10
+FAST_TOOL_ROUNDS = 4
+FAST_CATALOG_LIMIT = 8
+# Words that send a fast-mode question to the web; without one (and without a URL) the web tools are not offered.
+FAST_WEB_WORDS = ("web", "internet", "haber", "site", "sayfa", "link", "pdf", "excel", "güncel", "bugün", "açıklama",
+                  "duyuru", "rapor")
 VISION_TOOLS = ("view_page",)
 REPAIR_ROUNDS = 4
 CHAT = llm_client.chat  # replaced in tests
@@ -61,6 +77,8 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
         if on_event:
             on_event(event)
 
+    if state.iteration.fast:
+        thinking = state.thinking = False   # the fast mode never waits for a reasoning trace
     meta_thinking = thinking or state.iteration.meta_thinking
     state.context = session.context() if session else ""
     state.known_numbers = list(session.known) if session else []
@@ -71,7 +89,10 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
     try:
         if state.iteration.plan:
             state.plan = make_plan(state, meta_thinking, emit)
-        if state.iteration.tools:
+        if state.iteration.fast:
+            state.answer, messages = tool_loop(state, thinking, emit, messages=fast_start(state, emit),
+                                               rounds=FAST_TOOL_ROUNDS)
+        elif state.iteration.tools:
             state.answer, messages = tool_loop(state, thinking, emit)
         else:
             state.answer = baseline_answer(state, thinking, emit)
@@ -136,8 +157,9 @@ def tool_loop(state: RunResult, thinking: bool, emit, messages: list[dict] | Non
             system += "\n\nFollow this plan, adapting it if a step fails:\n" + state.plan.model_dump_json(indent=1)
         messages = [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
 
+    offered = [schema for schema in schemas(state.vision) if schema["function"]["name"] in allowed_tools(state)]
     for _ in range(rounds):
-        reply = _chat(state, messages, tools=schemas(state.vision), thinking=thinking)
+        reply = _chat(state, messages, tools=offered, thinking=thinking)
         if not reply.tool_calls:
             emit("answer", "Taslak cevap", f"{reply.seconds} sn")
             messages.append({"role": "assistant", "content": reply.content})
@@ -165,6 +187,61 @@ def tool_loop(state: RunResult, thinking: bool, emit, messages: list[dict] | Non
     emit("answer", "Taslak cevap (adım sınırında)")
     messages.append({"role": "assistant", "content": reply.content})
     return reply.content, messages
+
+
+def allowed_tools(state: RunResult) -> set[str]:
+    """Every tool, except in the fast mode for a question that does not point to the web."""
+    if not state.iteration.fast or wants_web(state.question):
+        return set(TOOLS)
+    return {name for name, tool in TOOLS.items() if tool.group not in ("Web Search Tool", "Web URL Agent Tool")}
+
+
+def wants_web(question: str) -> bool:
+    lowered = (question or "").lower()
+    return bool(hybrid.URL.search(question or "")) or any(word in lowered for word in FAST_WEB_WORDS)
+
+
+def fast_start(state: RunResult, emit) -> list[dict]:
+    """The fast mode's opening: the catalog is searched by code, so the first Qwen call can go straight to the data.
+
+    The search is a normal result (R1), shown and citable like any other. If it fails the loop starts as usual."""
+    system = prompts.system_prompt(vision=state.vision) + "\n\n" + prompts.FAST
+    if state.context:
+        system += "\n\n" + state.context
+    result = state.workspace.run(TOOLS["search_catalog"], {"query": state.question[:300], "limit": FAST_CATALOG_LIMIT})
+    if not result.error:
+        name_series_by_group(result.output.table)
+    outcome = f"HATA: {result.error}" if result.error else result.output.summary.splitlines()[0]
+    emit("tool", f"{result.id} · {result.group} · {result.tool}", f"Hızlı mod: katalog kodla önceden arandı\n{outcome}")
+    if not result.error:
+        system += (f"\n\nCatalog search already done for this question ({result.id}); use these candidates and do "
+                   f"not search the catalog again unless none fits:\n{result.model_text()}")
+    return [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
+
+
+def name_series_by_group(table) -> None:
+    """'TR51 (Ankara)' → 'Konut Fiyat Endeksi · TR51 (Ankara)', in place.
+
+    Many EVDS series share a name and differ only in their group (KFE and the rent index YKKE are both
+    'TR51 (Ankara)'); with the bare name the model guessed and, live, picked the rent index. Only the fast
+    mode's own candidate list is changed, so the other iterations see the catalog as before."""
+    if table is None or table.empty or not {"doc_id", "name"} <= set(table.columns):
+        return
+    from kkb_agent.lakehouse.connection import connect
+    ids = [i for i in table["doc_id"].astype(str) if ":" in i and not i.startswith("gold.")]
+    if not ids:
+        return
+    try:
+        con = connect(read_only=True)
+        try:
+            groups = dict(con.execute("SELECT series_id, group_title FROM silver.series WHERE series_id = ANY(?)",
+                                      [ids]).fetchall())
+        finally:
+            con.close()
+    except Exception:   # a nicer name is not worth failing the question over
+        return
+    table["name"] = [f"{groups[i]} · {name}" if groups.get(i) and groups[i] not in str(name) else name
+                     for i, name in zip(table["doc_id"].astype(str), table["name"])]
 
 
 def baseline_answer(state: RunResult, thinking: bool, emit) -> str:

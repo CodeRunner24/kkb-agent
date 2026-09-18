@@ -37,6 +37,7 @@ class FlowNode:
     status: str
     kind: str
     accent: str = "default"
+    rounds: int | None = None   # the tool loop's round limit, shown on the loop zone
 
 
 @dataclass
@@ -111,7 +112,11 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
     """The engine's steps for the selected iteration; disabled steps are greyed out."""
     from kkb_agent.agents.engine import ITERATIONS
 
+    from kkb_agent.agents.engine import FAST_TOOL_ROUNDS, MAX_TOOL_ROUNDS
+
     it = ITERATIONS[iteration]
+    rounds = FAST_TOOL_ROUNDS if it.fast else MAX_TOOL_ROUNDS
+    thinking = thinking and not it.fast   # the fast mode turns thinking off
     think = " · thinking" if thinking else ""
     meta_think = " · thinking" if (thinking or it.meta_thinking) else ""
 
@@ -119,8 +124,9 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
         FlowNode("question", "Kullanıcı sorusu", "Doğal dil", None, "pending", "question", "question"),
         FlowNode("plan", "Qwen · Planlayıcı", f"JSON adım planı{meta_think}",
                  None, _step_status(it.plan), "plan", "plan"),
-        FlowNode("select", "Qwen · Tool seçimi", f"Döngü · en fazla 10 tur{think}", None,
-                 _step_status(it.tools), "llm", "llm"),
+        FlowNode("select", "Qwen · Tool seçimi" + (" · hızlı mod" if it.fast else ""),
+                 f"Döngü · en fazla {rounds} tur{think}" + (" · katalog kodla önceden aranır" if it.fast else ""),
+                 None, _step_status(it.tools), "llm", "llm", rounds=rounds),
     ]
     for tool_id, label, subtitle in MANDATORY_TOOLS:
         # Visual reading is part of the brief's Web URL tool, so it is a line on that card, not a seventh one.
@@ -177,7 +183,8 @@ def apply_run_status(nodes: list[FlowNode], result: RunResult | None, events: li
 
     updated: list[FlowNode] = []
     for node in nodes:
-        copy = FlowNode(node.node_id, node.label, node.subtitle, node.seconds, node.status, node.kind, node.accent)
+        copy = FlowNode(node.node_id, node.label, node.subtitle, node.seconds, node.status, node.kind, node.accent,
+                        node.rounds)
         key = copy.node_id
         if copy.status == "skipped":
             updated.append(copy)
@@ -382,7 +389,7 @@ def _tool_loop_html(select: FlowNode, tools: list[FlowNode], title: str) -> str:
         f'<div class="flow-zone flow-tool-loop">'
         f'<div class="flow-zone-head">'
         f'<span class="flow-zone-icon">↺</span>'
-        f'<span class="flow-zone-title">Tool döngüsü · en fazla 10 tur</span>'
+        f'<span class="flow-zone-title">Tool döngüsü · en fazla {select.rounds or 10} tur</span>'
         f'<span class="flow-zone-sub">{html.escape(title)}</span>'
         f"</div>"
         f'<div class="flow-tool-loop-body">'
