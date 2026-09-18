@@ -10,7 +10,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app import dataflow, engine_diagram, ui
-from app.labels import event_title, result_heading, result_label, result_layers, result_sources, result_subtitle
+from app.labels import (copied_from, event_title, result_heading, result_label, result_layers, result_sources,
+                        result_subtitle)
 from kkb_agent.tools import tool_name
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
@@ -96,6 +97,10 @@ def _cite_dialog(result, result_id: str) -> None:
     st.caption(result_subtitle(item))
     every = [*result.workspace.prior, *result.workspace.results]
     ui.layer_badges(result_layers(item, every))
+    copied = copied_from(item, every)
+    if copied:
+        st.caption("Bu sorgu tablo okumuyor; sayıları " + ", ".join(r.id for r in copied)
+                   + " sonucundan aktarıp hesaplıyor. Kaynak bilgisi oradan geliyor.")
     _publishers(item, every)
     if item.error:
         st.error(item.error)

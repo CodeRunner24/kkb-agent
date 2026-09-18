@@ -16,7 +16,7 @@ from kkb_agent.lakehouse.paths import RAW_DIR, ROOT, RULES_DIR
 import re
 
 MAX_SERIES_ROWS = 20_000
-SERIES_ID = re.compile(r"\b(?:evds|bddk_monthly|bddk_weekly|bddk_finturk):[A-Za-z0-9._:\-]+")
+SERIES_ID = re.compile(r"\b(?:evds|bddk_monthly|bddk_weekly|bddk_finturk):[A-Za-z0-9._:\-]*[A-Za-z0-9_]")
 PREVIEW_BYTES = 64_000
 
 # Turkish descriptions for columns shared by many tables (gold has its own column catalog).

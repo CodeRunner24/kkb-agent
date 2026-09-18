@@ -8,7 +8,7 @@ from kkb_agent.tools.base import Result
 # Which layer a result's numbers come from, so an answer's source can be traced without opening the data map.
 LAYER_ORDER = ("raw", "bronze", "silver", "gold", "meta", "web")
 LAKE_TABLE = re.compile(r"\b(gold|silver|bronze|meta)\.\w+")
-SERIES_ID = re.compile(r"\b(?:evds|bddk_monthly|bddk_weekly|bddk_finturk):[A-Za-z0-9._:\-]+")
+SERIES_ID = re.compile(r"\b(?:evds|bddk_monthly|bddk_weekly|bddk_finturk):[A-Za-z0-9._:\-]*[A-Za-z0-9_]")
 WORD = re.compile(r"\b[a-z][a-z0-9_]{3,}\b")   # gold column candidates in SQL; checked against the catalog
 WEB_TOOLS = ("web_search", "read_url", "view_page", "to_monthly")
 TOOL_TABLES = {   # tools that read fixed tables (kkb_agent.tools.lakehouse)
@@ -63,7 +63,33 @@ def result_sources(result: Result, results: list[Result] = ()) -> tuple[tuple[st
 
 def _referenced(result: Result, results: list[Result]) -> list[Result]:
     ids = set(re.findall(r"\b[RT]\d+\b", str(result.arguments)))
-    return [r for r in results if r.id in ids and r.id != result.id]
+    named = [r for r in results if r.id in ids and r.id != result.id]
+    return named + [r for r in copied_from(result, results) if r not in named]
+
+
+LITERAL = re.compile(r"(?<![\w.])-?\d+\.\d{2,}(?![\w.])")   # 108927.596: a copied value, not a year or a limit
+
+
+def copied_from(result: Result, results: list[Result]) -> list[Result]:
+    """Earlier results whose values a SQL typed in by hand. The model often copies numbers from R4 into
+    `SELECT 108927.596 - 100809.816 …`; the query then names no table, but the numbers still come from R4."""
+    literals = {round(float(value), 2) for value in LITERAL.findall(str(result.arguments.get("sql", "")))}
+    if not literals:
+        return []
+    found = []
+    for earlier in results:
+        table = earlier.output.table if earlier.output else None
+        if earlier.id == result.id or table is None or table.empty or not _before(earlier, result):
+            continue
+        values = {round(float(v), 2) for v in table.select_dtypes("number").to_numpy().ravel() if v == v}
+        if literals & values:
+            found.append(earlier)
+    return found
+
+
+def _before(earlier: Result, result: Result) -> bool:
+    number = lambda r: int(r.id[1:]) if re.fullmatch(r"[RT]\d+", r.id) else 0
+    return earlier.id[0] == "T" or number(earlier) < number(result)
 
 
 def _first_line(summary: str | None, limit: int = 80) -> str:

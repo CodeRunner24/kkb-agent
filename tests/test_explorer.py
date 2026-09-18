@@ -163,3 +163,24 @@ def test_a_result_says_which_series_it_rests_on():
     anomaly = Result("R7", "detect_anomalies", "Anomali Tool", {"series": {"result_id": "R6", "column": "pct"}}, 0.1,
                      output=ToolOutput("1 anomali"))
     assert result_sources(anomaly, [sql, anomaly])[0] == ("bddk_finturk:t01:KONUT",)   # inherited
+
+
+def test_numbers_typed_into_sql_are_traced_to_the_result_they_came_from():
+    import pandas as pd
+    from app.labels import copied_from, result_layers, result_sources
+    from kkb_agent.tools.base import Result, ToolOutput
+    series = Result("R4", "get_series", "Lakehouse Tool", {"series_ids": ["bddk_finturk:t03:KonutKredisi"]}, 0.1,
+                    output=ToolOutput("bddk_finturk:t03:KonutKredisi: 1 seri",
+                                      pd.DataFrame({"period_date": ["2026-01-01", "2026-04-01"],
+                                                    "bddk_finturk:t03:KonutKredisi": [100809.816, 108927.596]})))
+    typed = Result("R6", "run_sql", "Lakehouse Tool",
+                   {"sql": "SELECT 108927.596 AS q2, ROUND((108927.596 - 100809.816) / 100809.816 * 100, 2) AS pct "
+                           "LIMIT 2026", "purpose": "değişim"}, 0.1,
+                   output=ToolOutput("SQL sonucu", pd.DataFrame({"q2": [108927.596], "pct": [8.05]})))
+    every = [series, typed]
+    assert copied_from(typed, every) == [series]
+    assert list(result_layers(typed, every)) == ["silver"]
+    assert result_sources(typed, every)[0] == ("bddk_finturk:t03:KonutKredisi",)   # no trailing ':' either
+    unrelated = Result("R7", "run_sql", "Lakehouse Tool", {"sql": "SELECT 1.5 * 2026 AS x", "purpose": "x"}, 0.1,
+                       output=ToolOutput("SQL sonucu", pd.DataFrame({"x": [3039.0]})))
+    assert copied_from(unrelated, [*every, unrelated]) == [] and copied_from(series, every) == []
