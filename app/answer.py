@@ -124,7 +124,8 @@ def _publishers(item, every) -> None:
     try:
         from app import data
         rows = data.provenance(series, columns)
-    except Exception:   # provenance is evidence, not the answer: never break the dialog over it
+    except Exception as error:   # provenance is evidence, not the answer: never break the dialog over it
+        st.caption(f"Yayımlayan kaynak bilgisi alınamadı ({type(error).__name__}: {error}).")
         return
     if rows.empty:
         return
