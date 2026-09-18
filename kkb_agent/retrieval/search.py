@@ -9,6 +9,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
+from kkb_agent.explorer import display_name
 from kkb_agent.lakehouse.connection import connect
 from kkb_agent.retrieval import index
 
@@ -31,8 +32,9 @@ def catalog() -> pd.DataFrame:
     """Series metadata used for filters and for what the model sees about each hit."""
     with connect(read_only=True) as con:
         series = con.execute(
-            "SELECT series_id AS doc_id, name_tr AS name, unit, frequency, source, value_type, "
+            "SELECT series_id AS doc_id, name_tr AS name, group_title, unit, frequency, source, value_type, "
             "first_period, last_period, dimensions, has_definition_break, notes FROM silver.series").df()
+        series["name"] = [display_name(n, g) for n, g in zip(series.pop("name"), series.pop("group_title"))]
         gold = con.execute(
             "SELECT 'gold.housing_finance_monthly.' || column_name AS doc_id, label_tr AS name, unit, "
             "'AYLIK' AS frequency, 'gold.housing_finance_monthly' AS source, NULL AS value_type, "

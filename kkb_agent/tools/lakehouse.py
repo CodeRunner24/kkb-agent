@@ -12,6 +12,7 @@ import threading
 import pandas as pd
 from pydantic import BaseModel, Field
 
+from kkb_agent import explorer
 from kkb_agent.lakehouse.connection import connect
 from kkb_agent.lakehouse.paths import LAKEHOUSE_DIR
 from kkb_agent.tools.base import Source, Tool, ToolError, ToolOutput, find_date_column
@@ -51,8 +52,8 @@ def search_catalog(args: SearchCatalogArgs, workspace) -> ToolOutput:
                       start=_month(args.start), end=_month(args.end))
         method = "anlamsal arama (Qwen3-Embedding)"
     except FileNotFoundError:  # index not built yet: fall back to word search
-        from kkb_agent import explorer
         found = explorer.search_series(args.query, frequency=args.frequency, limit=args.limit)
+        found["name_tr"] = [explorer.display_name(n, g) for n, g in zip(found.name_tr, found.group_title)]
         hits = found.rename(columns={"series_id": "doc_id", "name_tr": "name"}).assign(kind="series", score=None)
         method = "kelime araması (anlamsal dizin kurulmamış)"
     if hits.empty:
@@ -121,11 +122,12 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
                 flags.append("tanım kırılması olan gözlemler var (obs_status=B)")
             if info.value_basis and info.value_basis != "kaynak_degeri":
                 flags.append(f"değer tabanı: {info.value_basis}")
-            notes.append(f"- {info.series_id}: {info.name_tr} | birim: {info.unit or '-'} | tür: {info.value_type} | "
+            label = explorer.display_name(info.name_tr, info.group_title)
+            notes.append(f"- {info.series_id}: {label} | birim: {info.unit or '-'} | tür: {info.value_type} | "
                          f"kaynak sıklığı: {info.frequency}{' | ' + dims if dims else ''} | {len(frame)} gözlem "
                          f"({frame[date_column].min():%Y-%m} – {frame[date_column].max():%Y-%m})"
                          + (f" | UYARI: {'; '.join(flags)}" if flags else ""))
-            sources.append(Source(f"{info.source} · {info.series_id}", f"{info.name_tr} ({info.unit or '-'}); {table}"
+            sources.append(Source(f"{info.source} · {info.series_id}", f"{label} ({info.unit or '-'}); {table}"
                                   + (f"; {dims}" if dims else ""), info.metadata_url))
 
     wide = pd.concat(frames, axis=1).sort_index().reset_index()

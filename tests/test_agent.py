@@ -288,10 +288,15 @@ def test_other_iterations_are_offered_every_tool_as_before(monkeypatch):
     assert [s["function"]["name"] for s in seen[0]["tools"]] == [s["function"]["name"] for s in engine.schemas(False)]
 
 
+def test_series_are_named_with_their_group():
+    from kkb_agent.explorer import display_name
+    assert display_name("TR51 (Ankara)", "Konut Fiyat Endeksi") == "Konut Fiyat Endeksi · TR51 (Ankara)"
+    assert display_name("Konut Fiyat Endeksi TR51", "Konut Fiyat Endeksi") == "Konut Fiyat Endeksi TR51"
+    assert display_name("Nakit Değerler", None) == "Nakit Değerler"
+
+
 @lakehouse
-def test_fast_mode_names_look_alike_series_by_their_group():
-    table = pd.DataFrame({"doc_id": ["evds:TP.KFE.TR51", "evds:TP.YKKE.TR51", "gold.housing_finance_monthly.x"],
-                          "name": ["TR51 (Ankara)", "TR51 (Ankara)", "Konut fiyat endeksi"]})
-    engine.name_series_by_group(table)
-    assert list(table["name"]) == ["Konut Fiyat Endeksi · TR51 (Ankara)", "Yeni Kiracı Kira Endeksi · TR51 (Ankara)",
-                                   "Konut fiyat endeksi"]
+def test_the_catalog_the_model_sees_tells_look_alike_series_apart():
+    from kkb_agent.retrieval.search import catalog
+    names = catalog().loc[["evds:TP.KFE.TR51", "evds:TP.YKKE.TR51"], "name"].tolist()
+    assert names == ["Konut Fiyat Endeksi · TR51 (Ankara)", "Yeni Kiracı Kira Endeksi · TR51 (Ankara)"]

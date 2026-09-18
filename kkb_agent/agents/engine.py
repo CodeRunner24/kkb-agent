@@ -209,39 +209,12 @@ def fast_start(state: RunResult, emit) -> list[dict]:
     if state.context:
         system += "\n\n" + state.context
     result = state.workspace.run(TOOLS["search_catalog"], {"query": state.question[:300], "limit": FAST_CATALOG_LIMIT})
-    if not result.error:
-        name_series_by_group(result.output.table)
     outcome = f"HATA: {result.error}" if result.error else result.output.summary.splitlines()[0]
     emit("tool", f"{result.id} · {result.group} · {result.tool}", f"Hızlı mod: katalog kodla önceden arandı\n{outcome}")
     if not result.error:
         system += (f"\n\nCatalog search already done for this question ({result.id}); use these candidates and do "
                    f"not search the catalog again unless none fits:\n{result.model_text()}")
     return [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
-
-
-def name_series_by_group(table) -> None:
-    """'TR51 (Ankara)' → 'Konut Fiyat Endeksi · TR51 (Ankara)', in place.
-
-    Many EVDS series share a name and differ only in their group (KFE and the rent index YKKE are both
-    'TR51 (Ankara)'); with the bare name the model guessed and, live, picked the rent index. Only the fast
-    mode's own candidate list is changed, so the other iterations see the catalog as before."""
-    if table is None or table.empty or not {"doc_id", "name"} <= set(table.columns):
-        return
-    from kkb_agent.lakehouse.connection import connect
-    ids = [i for i in table["doc_id"].astype(str) if ":" in i and not i.startswith("gold.")]
-    if not ids:
-        return
-    try:
-        con = connect(read_only=True)
-        try:
-            groups = dict(con.execute("SELECT series_id, group_title FROM silver.series WHERE series_id = ANY(?)",
-                                      [ids]).fetchall())
-        finally:
-            con.close()
-    except Exception:   # a nicer name is not worth failing the question over
-        return
-    table["name"] = [f"{groups[i]} · {name}" if groups.get(i) and groups[i] not in str(name) else name
-                     for i, name in zip(table["doc_id"].astype(str), table["name"])]
 
 
 def baseline_answer(state: RunResult, thinking: bool, emit) -> str:

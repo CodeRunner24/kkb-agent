@@ -198,6 +198,18 @@ def series_facets() -> dict[str, list[str]]:
                 for field in ("source", "frequency")}
 
 
+def display_name(name, group) -> str:
+    """'TR51 (Ankara)' in group 'Konut Fiyat Endeksi' -> 'Konut Fiyat Endeksi · TR51 (Ankara)'.
+
+    EVDS names a series by region or line item and says what is measured in its data group, so 44% of the
+    catalog shares a name with a series of another group (the house price index and the rent index are both
+    'TR51 (Ankara)'). Whatever shows a series to the model shows it with its group."""
+    name, group = str(name or "").strip(), str(group or "").strip()
+    if not group or group.lower() in name.lower():
+        return name
+    return f"{group} · {name}"
+
+
 def search_series(query: str = "", source: str | None = None, frequency: str | None = None,
                   limit: int = 100) -> pd.DataFrame:
     if not 1 <= limit <= 1000:
