@@ -214,9 +214,9 @@ Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gere
 
 | Ekran | Ne gösterir? |
 | --- | --- |
-| Sohbet | Üstte soru kutusu, iterasyon ve thinking; altında agent motoru şeması canlı yanar; cevap sekmeleri: Özet (brifing, kaynak rozetleri) · Analiz · Plan · Tablolar · Grafik · Kaynaklar · Doğrulama · Adımlar |
+| Sohbet | Üstte soru kutusu, iterasyon ve thinking; altında agent motoru şeması canlı yanar; cevap sekmeleri: Özet (brifing, kaynak rozetleri) · Analiz · Plan · Tablolar · Grafik · Kaynaklar · Doğrulama · Adımlar. **MD raporu** anahtarı açıkken ayrı bir Rapor ajanı cevabı indirilebilir Markdown rapora çevirir (.md tek dosya, .zip içinde grafik PNG ve tabloların tamamı CSV) |
 | Karşılaştırma | Aynı soru seçilen iterasyonlarda yan yana; test seti skorları |
-| Canlı koşu | Benchmark koşusunun canlı ilerlemesi, karnesi, grafikleri ve cevapların iterasyonlar arası karşılaştırması |
+| Canlı koşu | Benchmark koşusunun canlı ilerlemesi, karnesi, grafikleri ve cevapların iterasyonlar arası karşılaştırması; **Beklenen ↔ Model** sekmesi: bir iterasyonun yanlışları, modelin cevabı ile setin doğru cevabı yan yana, her beklenen sayı için cevaptaki en yakın değer ve fark |
 | Veri haritası | Ham dosya → Bronze → Silver → Gold ve kural dosyaları, koddan otomatik çıkarılır; doğrulanmış geçişler yeşil oklarla; bir sütunun ham dosyaya kadar izi; benchmark sorusunun her beklenen rakamının katman katman izi |
 | Benchmark | 370 soruluk v1 seti: aile/bölüm özeti, filtrelenebilir sorular ve beklenen cevaplar, ek dosya önizleme, şablonlar, karne ve metrikler, golden kontrol, Excel indirme |
 | Veri katmanları | Raw → Bronze → Silver → Gold yolculuğu ve bütün tablolar; katman seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablo gezgini (metin/aralık filtresi, sıralama, sütun sözlüğü, CSV) |
@@ -248,7 +248,8 @@ Motor iterasyonları (aynı sorularda karşılaştırılır):
 | İter 2 | Önce JSON plan, sonra tool döngüsü |
 | İter 3 | İter 2 + sayılar kodla, iddialar Qwen ile kontrol edilir; sorun varsa bir kez düzeltilir |
 | İter 4 | İter 3 + planlama ve kontrolde thinking açık |
-| İter 6 · Hızlı mod | İter 1 yolu, daha az Qwen çağrısıyla: katalog ilk çağrıdan önce kodla aranır, soru web'i işaret etmiyorsa web tool'ları sunulmaz, en fazla 4 tur, thinking kapalı, plan ve Qwen kontrolü yok. Kod kontrolleri çalışır. (5 bir sonraki doğruluk iterasyonuna ayrıldı) |
+| İter 5 · Uyarlanabilir + kanıt | Tek değer sorusunda plan atlanır; çok adımlı, web ve devam sorularında düşük/orta düşünmeyle plan. Her çağrıya KKB veri sözlüğü (`docs/kkb_veri_sozlugu.md`). Düzeltme yalnız kod somut sorun bulursa denenir ve doğrulanmış bir sayıyı kaybederse taslak korunur. Ayarlar `config/iteration5.json` |
+| İter 6 · Hızlı mod | İter 1 yolu, daha az Qwen çağrısıyla: katalog ilk çağrıdan önce kodla aranır, soru web'i işaret etmiyorsa web tool'ları sunulmaz, en fazla 4 tur, thinking kapalı, plan ve Qwen kontrolü yok. Kod kontrolleri çalışır. |
 
 Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
 
@@ -349,6 +350,7 @@ KKB/
 │   ├── data.py                   # önbellekli veri erişimi (kkb_agent/explorer.py üzerinden)
 │   ├── ui.py                     # dashboard teması, KPI kartları, panel bileşenleri
 │   ├── answer.py                 # bir cevabın ekranı: cevap, tablolar ve grafikler, kaynak ve doğrulama
+│   ├── report_view.py            # Rapor ajanı paneli: MD rapor önizleme, .md / .zip indirme
 │   ├── engine_diagram.py         # motorun gerçek adımları, olaylarla canlı
 │   ├── datamap.py                # veri haritası çizimleri (Graphviz DOT)
 │   ├── graph_view.py             # haritayı tarayıcıda yakınlaştırılabilir çizen görünüm
@@ -356,8 +358,10 @@ KKB/
 │   ├── reload_guard.py           # yarı yenilenmiş uygulamayı yakalar
 │   ├── labels.py                 # R1/R2… için anlaşılır tool başlıkları
 │   └── views/                    # chat, compare, benchmark, lakehouse, datamap, series, source_trace, housing
+├── benchmark/                    # ham veriden bağımsız hesaplanan 46 soruluk set (henüz motora bağlı değil); reports/ kontrolleri
 ├── config/
 │   ├── llm.json                  # Qwen ve MIA ayarları
+│   ├── iteration5.json           # İter 5 deney ayarları (düşünme seviyesi, örnekleme, süre sınırı)
 │   ├── glossary.csv              # gösterge sözlüğü
 │   └── rules/                    # onaylanmış veri dönüşüm kararları
 ├── data/
@@ -370,12 +374,14 @@ KKB/
 │   ├── benchmark-spec.md         # benchmark v1 tasarımı ve ölçütleri
 │   ├── web-url-tool.md           # URL okuma, OCR ve görsel okuma kararları
 │   ├── sota-2026-ozet.md         # 2026 literatür taraması
+│   ├── kkb_veri_sozlugu.md       # İter 5'in her çağrıya eklediği veri sözlüğü
+│   ├── veri_incelemesi_*.md      # veri incelemesi, yol haritası ve bağımsız benchmark/ notu
 │   └── lakehouse/                # tablo sözlüğü ve veri kuralları
 ├── evals/
 │   ├── golden_questions.json     # motor ve retrieval değerlendirme soruları
 │   └── benchmark_v1/             # 370 soruluk set: questions.jsonl, Excel, ek dosyalar, manifest
 ├── kkb_agent/
-│   ├── agents/                   # engine, prompts, verifier, schemas, hybrid (kaynak kontrolü)
+│   ├── agents/                   # engine, prompts, verifier, schemas, hybrid (kaynak kontrolü), iteration5, report (Rapor ajanı)
 │   ├── benchmark/                # set üretimi, çalıştırıcı ve puanlayıcı
 │   ├── verification/             # ham veriden Gold'a bağımsız doğrulama
 │   ├── lineage.py                # veri haritasının koddan çıkarılması

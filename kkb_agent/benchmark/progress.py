@@ -99,7 +99,8 @@ class Progress:
             self.current = {"item": item["id"], "family": item["family"], "template": item["template"],
                             "iteration": iteration, "turn": 0, "turns": len(item["turns"]), "question": "",
                             "started_at": now(), "_clock": time.monotonic(), "steps": []}
-            self.state, self.waiting_until = "running", None
+            # The endpoint answered again: the retry message would otherwise stay on the page for the rest of the run.
+            self.state, self.waiting_until, self.message = "running", None, ""
         self.write()
 
     def start_turn(self, index: int, question: str) -> None:

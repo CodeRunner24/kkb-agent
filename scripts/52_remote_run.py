@@ -33,7 +33,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="KKB: testler + benchmark, gözetimsiz")
     parser.add_argument("--run-dir", help="Koşu klasörü; aynı klasörle tekrar başlatınca devam eder")
     parser.add_argument("--split", default="dev", choices=["dev", "test", "all"])
-    parser.add_argument("--iterations", nargs="+", type=int, default=[1, 2, 3, 4], choices=[0, 1, 2, 3, 4, 6],
+    parser.add_argument("--iterations", nargs="+", type=int, default=[1, 2, 3, 4], choices=[0, 1, 2, 3, 4, 5, 6],
                         help="0 = tool'suz taban çizgisi")
     parser.add_argument("--templates", nargs="+")
     parser.add_argument("--families", nargs="+")

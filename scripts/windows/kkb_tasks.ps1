@@ -144,8 +144,8 @@ switch ($Action) {
         if (-not $RunName) { throw "-RunName ver (aynı adla tekrar başlatınca kaldığı yerden devam eder), ör. -RunName dev_v1" }
         if ($Split -ne "dev" -and -not $ConfirmTest) { throw "Kilitli test seti için -ConfirmTest gerekir." }
         $numbers = @($Iterations -split "[,\s]+" | Where-Object { $_ })
-        if (-not $numbers -or ($numbers | Where-Object { $_ -notmatch "^[0-4]$" })) {
-            throw "-Iterations yalnız 0-4 arası sayılar alır, ör. -Iterations `"0 1 2 3 4`""
+        if (-not $numbers -or ($numbers | Where-Object { $_ -notmatch "^[0-6]$" })) {
+            throw "-Iterations yalnız 0-6 arası sayılar alır, ör. -Iterations `"0 1 2 3 4 5 6`""
         }
         $arguments = "`"$Root\scripts\52_remote_run.py`" --run-dir `"$Runs\$RunName`" --split $Split --iterations $($numbers -join ' ')"
         if ($Limit -gt 0) { $arguments += " --limit $Limit" }

@@ -208,8 +208,9 @@ def test_iteration_0_is_one_call_without_tools_and_its_numbers_are_unsupported(m
 
 
 def test_iteration_0_is_offered_last():
-    assert list(engine.ITERATIONS) == [1, 2, 3, 4, 6, 0]
-    assert not engine.ITERATIONS[0].tools and all(engine.ITERATIONS[n].tools for n in (1, 2, 3, 4, 6))
+    offered = list(engine.ITERATIONS)
+    assert offered[0] == 1 and offered[-1] == 0          # the app's default is İter 1; the baseline comes last
+    assert not engine.ITERATIONS[0].tools and all(engine.ITERATIONS[n].tools for n in offered[:-1])
     assert [n for n, it in engine.ITERATIONS.items() if it.fast] == [6]
 
 

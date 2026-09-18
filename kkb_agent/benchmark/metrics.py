@@ -6,7 +6,7 @@ import pandas as pd
 
 from kkb_agent.benchmark.schema import CAPABILITIES
 
-ITERATIONS = ["İter 0 (tool'suz)", "İter 1", "İter 2", "İter 3", "İter 4", "İter 6 (hızlı)"]
+ITERATIONS = ["İter 0 (tool'suz)", "İter 1", "İter 2", "İter 3", "İter 4", "İter 5", "İter 6 (hızlı)"]
 
 METRICS = [
     # capability, metric, how it is measured, scorer, item fields it uses

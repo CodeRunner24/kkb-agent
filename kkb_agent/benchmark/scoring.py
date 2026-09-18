@@ -48,6 +48,22 @@ def contains_found(answer: str, group: str) -> bool:
     return any(plain(option) in text for option in group.split("|"))
 
 
+def closest_number(answer: str, fact: dict) -> tuple[str, float] | None:
+    """The number in the answer nearest to an expected fact, as written, and its signed relative gap
+    (-0,028 = 2,8 % below). The unit changes fact_found accepts count (milyon ↔ milyar, 0,046 ↔ %4,6).
+    For showing a wrong answer next to the expected one; scoring stays with fact_found."""
+    from kkb_agent.agents.verifier import SCALES, extract_numbers
+    target = abs(fact["value"])
+    best = None
+    for written, value, _, _ in extract_numbers(answer or ""):
+        for scale in SCALES:
+            expected = target * scale
+            gap = (abs(value) - expected) / expected if expected else abs(value)
+            if best is None or abs(gap) < abs(best[1]):
+                best = (written, gap)
+    return best
+
+
 def signal_ok(answer: str, signal: dict) -> bool | None:
     kind = signal.get("type")
     months = months_in(answer)

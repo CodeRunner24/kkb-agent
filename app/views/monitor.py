@@ -22,7 +22,7 @@ from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES
 from kkb_agent.tools import group_name, tool_name
 
 REFRESH_SECONDS = 5
-COLORS = {0: "#E07A2F", 1: "#94A3B8", 2: "#4F9CF9", 3: "#7B5CFA", 4: "#14B8A6"}
+COLORS = {0: "#E07A2F", 1: "#94A3B8", 2: "#4F9CF9", 3: "#7B5CFA", 4: "#14B8A6", 5: "#E11D48", 6: "#CA8A04"}
 STATE_LABELS = {"running": ("Çalışıyor", "#0E9F6E"), "waiting": ("Modeli bekliyor", "#D97706"),
                 "finished": ("Bitti", "#2563EB"), "stopped": ("Durdu", "#64748B"), "failed": ("Hata ile durdu", "#DC2626"),
                 "stale": ("Yanıt yok", "#DC2626")}
@@ -192,7 +192,8 @@ def body(folder: Path):
         current_block(status)
     kpis(status, scores, records)
 
-    tabs = st.tabs(["Karne", "Grafikler", "İnceleme", "Hatalar ve yeniden denemeler", "Testler", "Günlük"])
+    tabs = st.tabs(["Karne", "Grafikler", "İnceleme", "Beklenen ↔ Model", "Hatalar ve yeniden denemeler", "Testler",
+                    "Günlük"])
     with tabs[0]:
         scorecard_tab(scores, items)
     with tabs[1]:
@@ -200,10 +201,12 @@ def body(folder: Path):
     with tabs[2]:
         review_tab(folder, scores, records, items)
     with tabs[3]:
-        errors_tab(folder, records)
+        expected_tab(scores, records, items)
     with tabs[4]:
-        tests_tab(status, folder)
+        errors_tab(folder, records)
     with tabs[5]:
+        tests_tab(status, folder)
+    with tabs[6]:
         log_tab(folder)
 
 
@@ -722,12 +725,7 @@ def _review_side(folder: Path, item_id: str, turn: int, iteration: int, run: dic
     with ui.panel(f"İter {iteration}", subtitle, verdict or f"{ui.number(ok['token'])} token"):
         if run.get("error"):
             st.error(run["error"])
-        answer = run.get("answer") or "_(cevap yok)_"
-        for text in sorted(set(numbers.get("unverified_texts") or []), key=len, reverse=True):
-            answer = re.sub(rf"(?<![\w.,]){re.escape(text)}(?![\d])", f"⚠️{text}", answer)
-        st.markdown(answer)
-        if numbers.get("unverified_texts"):
-            st.caption("⚠️ = tool sonuçlarında bulunamayan sayı")
+        _marked_answer(run)
         if run.get("plan_steps"):
             with st.expander(f"Plan ({len(run['plan_steps'])} adım)"):
                 steps = pd.DataFrame(run["plan_steps"]).assign(tool=lambda f: f["tool"].map(tool_name))
@@ -765,6 +763,193 @@ def _review_side(folder: Path, item_id: str, turn: int, iteration: int, run: dic
                 st.toast(f"Kaydedildi: İter {iteration} · {category}")
         if label:
             st.caption(f"Son etiket: {label['category']} · {local_time(label.get('at'), '%d.%m %H:%M')}")
+
+
+def _marked_answer(run: dict) -> None:
+    """The answer as the model wrote it, numbers no tool result contains marked ⚠️."""
+    numbers = run.get("numbers") or {}
+    answer = run.get("answer") or "_(cevap yok)_"
+    for text in sorted(set(numbers.get("unverified_texts") or []), key=len, reverse=True):
+        answer = re.sub(rf"(?<![\w.,]){re.escape(text)}(?![\d])", f"⚠️{text}", answer)
+    st.markdown(answer)
+    if numbers.get("unverified_texts"):
+        st.caption("⚠️ = tool sonuçlarında bulunamayan sayı")
+
+
+# --- Beklenen ↔ Model: one iteration's answers next to the set's right answers -------------------------------
+
+EXPECTED_FILTERS = {"yanlis": "Yanlışlar", "hepsi": "Hepsi", "dogru": "Doğrular", "hata": "Hata ile biten"}
+NEAR_GAP = 0.5   # beyond ±50 % the nearest number may be some other figure, not a wrong version of this one
+
+
+def expected_text(turn: dict) -> str:
+    """Everything the set expects for one turn, in one line."""
+    from kkb_agent.benchmark.build import _signal, _table
+    parts = [f"{fact['label']}: {_value(fact['value'])} {fact['unit']}".strip() for fact in turn.get("facts") or []]
+    parts += [group.replace("|", " / ") for group in turn.get("answer_contains") or []]
+    if turn.get("abstain"):
+        parts.append("Veri yok demeli")
+    if turn.get("signal"):
+        parts.append(_signal(turn["signal"]))
+    if turn.get("table"):
+        parts.append("Tablo: " + _table(turn["table"]))
+    if turn.get("chart"):
+        parts.append("Grafik")
+    return " · ".join(parts) or "—"
+
+
+def answer_text(answer: str | None, limit: int = 220) -> str:
+    """The answer in one line: without its first heading, Markdown marks and [R#] citations."""
+    text = re.sub(r"^\s*\*\*[^*\n]+\*\*\s*\n", "", answer or "", count=1)
+    text = re.sub(r"\s*\[[RT]\d+(?:\s*,\s*[RT]\d+)*\]|[*_`#>]", "", text)
+    return _short(" ".join(text.split()), limit) or "(cevap yok)"
+
+
+def _short(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def expected_rows(turn: dict, run: dict, previous: dict | None) -> pd.DataFrame:
+    """One row per check: what the set expects, what the answer has, how far off, and the verdict."""
+    from kkb_agent.benchmark.build import _signal, _table
+    from kkb_agent.evaluation import fact_found
+    answer = run.get("answer") or ""
+    rows = []
+    for fact in turn.get("facts") or []:
+        near = scoring.closest_number(answer, fact)
+        far = near is not None and abs(near[1]) > NEAR_GAP
+        rows.append({"Kontrol": "Sayı",
+                     "Beklenen": f"{fact['label']}: {_value(fact['value'])} {fact['unit']} "
+                                 f"(±%{ui.decimal(fact.get('tolerance_pct', 0.5), 1)})",
+                     "Modelin cevabında": "cevapta sayı yok" if near is None else
+                                          near[0] + (" (uzak: başka bir sayı olabilir)" if far else ""),
+                     "Fark": "—" if near is None else "%" + ui.decimal(100 * near[1], 2),
+                     "Sonuç": MARK[fact_found(answer, fact)]})
+    for group in turn.get("answer_contains") or []:
+        found = scoring.contains_found(answer, group)
+        rows.append({"Kontrol": "Cevapta geçmeli", "Beklenen": group.replace("|", " / "),
+                     "Modelin cevabında": "geçiyor" if found else "geçmiyor", "Fark": "—", "Sonuç": MARK[found]})
+    if turn.get("abstain"):
+        said = scoring.score_turn(run, turn)["veri_yok"]
+        rows.append({"Kontrol": "Veri yok", "Beklenen": "Verinin olmadığını söylemeli, sayı üretmemeli",
+                     "Modelin cevabında": "söyledi" if said else "söylemedi ya da sayı üretti", "Fark": "—",
+                     "Sonuç": MARK[said]})
+    if turn.get("signal"):
+        months = sorted({str(month) for month in scoring.months_in(answer)})
+        rows.append({"Kontrol": "Sinyal", "Beklenen": _signal(turn["signal"]),
+                     "Modelin cevabında": ", ".join(months[:8]) or "tarih yok", "Fark": "—",
+                     "Sonuç": MARK[scoring.signal_ok(answer, turn["signal"])]})
+    if turn.get("table"):
+        table = run.get("main_table")
+        rows.append({"Kontrol": "Tablo", "Beklenen": _table(turn["table"]),
+                     "Modelin cevabında": f"{table['rows']} satır, {len(table['columns'])} sütun" if table else "tablo yok",
+                     "Fark": "—", "Sonuç": MARK[scoring.table_ok(run, turn["table"], previous)]})
+    if turn.get("chart"):
+        rows.append({"Kontrol": "Grafik", "Beklenen": "Grafik üretilmeli",
+                     "Modelin cevabında": "var" if run.get("chart") else "yok", "Fark": "—",
+                     "Sonuç": MARK[bool(run.get("chart"))]})
+    used = run.get("tool_groups") or []
+    for tool in turn.get("expected_tools") or []:
+        rows.append({"Kontrol": "Tool", "Beklenen": group_name(tool),
+                     "Modelin cevabında": ", ".join(group_name(g) for g in used) or "tool yok", "Fark": "—",
+                     "Sonuç": MARK[tool in used]})
+    rows.append({"Kontrol": "SONUÇ", "Beklenen": "Hepsi geçmeli", "Modelin cevabında": "", "Fark": "",
+                 "Sonuç": MARK[scoring.score_turn(run, turn, previous)["dogru_cevap"]]})
+    return pd.DataFrame(rows)
+
+
+def expected_tab(scores: pd.DataFrame, records: list[dict], items: dict):
+    if scores.empty:
+        st.info("Bitmiş cevaplar geldikçe burada modelin cevabını benchmark'ın doğru cevabıyla yan yana görebilirsin.")
+        return
+    iterations = sorted(int(i) for i in scores["iteration"].unique())
+    top = st.columns([1, 2.2, 1.2])
+    iteration = top[0].selectbox("İterasyon", iterations, index=len(iterations) - 1, key="exp_iteration",
+                                 format_func=lambda i: f"İter {i}")
+    mode = top[1].radio("Göster", list(EXPECTED_FILTERS), format_func=EXPECTED_FILTERS.get, horizontal=True,
+                        key="exp_mode")
+    rows = scores[scores["iteration"] == iteration]
+    family = top[2].selectbox("Aile", ["*", *sorted(rows["family"].unique())], key="exp_family",
+                              format_func=lambda f: "Hepsi" if f == "*" else FAMILIES.get(f, f))
+    verdicts = rows["dogru_cevap"].map(_as_bool)
+    scored = int(verdicts.notna().sum())
+    st.caption(f"İter {iteration}: {int((verdicts == True).sum())}/{scored} tur doğru")   # noqa: E712 (None stays out)
+    if mode == "yanlis":
+        rows = rows[verdicts.map(lambda v: v is False)]
+    elif mode == "dogru":
+        rows = rows[verdicts.map(lambda v: v is True)]
+    elif mode == "hata":
+        rows = rows[rows["hata"]]
+    if family != "*":
+        rows = rows[rows["family"] == family]
+    if rows.empty:
+        st.caption("Bu filtreye uyan soru yok.")
+        return
+
+    by_key = {(r["item"], r["turn"], r["iteration"]): r for r in records}
+    overview, keys = [], []
+    for row in rows.sort_values(["item", "turn"]).itertuples():
+        turn = items.get(row.item, {}).get("turns", [{}] * (row.turn + 1))[row.turn]
+        run = by_key.get((row.item, row.turn, iteration)) or {}
+        question = (run.get("question") or turn.get("question", "")).split(runner.ATTACHMENT_NOTE)[0].strip()
+        keys.append(f"{row.item}|{row.turn}")
+        overview.append({"Soru": f"{row.item} · tur {row.turn + 1}",
+                         "Sonuç": MARK[_as_bool(row.dogru_cevap)] + (" hata" if row.hata else ""),
+                         "Aile": FAMILIES.get(row.family, row.family), "Soru metni": _short(question, 120),
+                         "Beklenen (benchmark)": _short(expected_text(turn), 160),
+                         "Modelin cevabı": answer_text(run.get("answer"))})
+    ui.table(pd.DataFrame(overview), height=min(420, 38 + 35 * len(overview)))
+
+    # Options are stable keys, so the choice does not jump when new results arrive during the run.
+    labels = {key: f"{row['Soru']} · {row['Sonuç']}" for key, row in zip(keys, overview)}
+    chosen = st.selectbox("Ayrıntısını gör", keys, key="exp_question", format_func=labels.get)
+    item_id, turn_index = chosen.split("|")[0], int(chosen.split("|")[1])
+    item = items.get(item_id, {})
+    turn = item.get("turns", [{}] * (turn_index + 1))[turn_index]
+    run = by_key.get((item_id, turn_index, iteration))
+    previous = by_key.get((item_id, turn_index - 1, iteration))
+    if run is None:
+        st.caption("Bu tur henüz kayıtlı değil.")
+        return
+
+    ui.user_question_panel(run["question"].split(runner.ATTACHMENT_NOTE)[0].strip())
+    verdict = scoring.score_turn(run, turn, previous)["dogru_cevap"]
+    model_column, expected_column = st.columns(2)
+    with model_column:
+        with ui.panel(f"Modelin cevabı · İter {iteration}",
+                      f"{ui.decimal(run.get('seconds'), 1)} sn · {len(run.get('tool_calls') or [])} tool",
+                      badge=f"{MARK[verdict]} {'doğru' if verdict else 'yanlış' if verdict is False else 'puansız'}"):
+            if run.get("error"):
+                st.error(run["error"])
+            _marked_answer(run)
+    with expected_column:
+        with ui.panel("Benchmark'ın doğru cevabı", "Setin ham veriden kodla hesapladığı değerler", badge="Beklenen"):
+            st.markdown(_expected_markdown(turn))
+            if item.get("truth"):
+                st.caption(f"Doğru cevap nasıl hesaplandı: {item['truth']}")
+    with ui.panel("Kontrol kontrol", "Her beklenen değer için modelin cevabındaki en yakın karşılık ve fark"):
+        ui.table(expected_rows(turn, run, previous))
+        st.caption("Fark, modelin yazdığı sayının beklenen değerden sapmasıdır (birim dönüşümü dahil: milyon ↔ milyar, "
+                   "0,046 ↔ %4,6). Sayı, tolerans içindeyse ✅ olur.")
+
+
+def _expected_markdown(turn: dict) -> str:
+    from kkb_agent.benchmark.build import _signal, _table
+    lines = [f"- **{fact['label']}:** {_value(fact['value'])} {fact['unit']} "
+             f"_(tolerans ±%{ui.decimal(fact.get('tolerance_pct', 0.5), 1)})_" for fact in turn.get("facts") or []]
+    lines += ["- Cevapta geçmeli: " + " / ".join(f"**{o}**" for o in group.split("|"))
+              for group in turn.get("answer_contains") or []]
+    if turn.get("abstain"):
+        lines.append("- Verinin olmadığını söylemeli, sayı üretmemeli")
+    if turn.get("signal"):
+        lines.append(f"- Sinyal: {_signal(turn['signal'])}")
+    if turn.get("table"):
+        lines.append(f"- Tablo: {_table(turn['table'])}")
+    if turn.get("chart"):
+        lines.append("- Grafik üretilmeli")
+    if turn.get("expected_tools"):
+        lines.append("- Kullanılması beklenen tool: " + ", ".join(group_name(t) for t in turn["expected_tools"]))
+    return "\n".join(lines) or "_Bu tur için kodla kontrol edilen beklenti yok._"
 
 
 def errors_tab(folder: Path, records: list[dict]):

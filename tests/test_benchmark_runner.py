@@ -268,6 +268,16 @@ def test_an_endpoint_outage_is_waited_out_and_never_scored(tmp_path, no_server):
     assert status["turns_done"] == status["turns_total"] == 2 and status["current"] is None
 
 
+def test_the_retry_message_goes_away_when_the_endpoint_answers_again(tmp_path):
+    items = [_two_turn_item("A")]
+    tracker = progress.Progress(tmp_path, items, [1], set(), {})
+    tracker.retry(items[0], 1, "APIConnectionError: Connection error.", 300, 14)
+    assert progress.read_status(tmp_path)["message"].startswith("Modele ulaşılamadı")
+    tracker.start_item(items[0], 1)
+    status = progress.read_status(tmp_path)
+    assert status["state"] == "running" and status["message"] == "" and status["waiting_until"] is None
+
+
 def test_a_long_outage_stops_the_run_and_the_next_start_continues(tmp_path, no_server):
     items = [_two_turn_item("A"), _two_turn_item("B")]
     down = ScriptedEngine({n: "InternalServerError: 502 Bad Gateway" for n in range(3, 100)})
@@ -423,6 +433,53 @@ def test_review_tab_shows_both_sides_and_saves_a_label(tmp_path, no_server, monk
     assert not app.exception, app.exception
     from app.views import monitor
     assert monitor.load_labels(folder)[(item_id, int(turn), 2)]["category"] == "Plan saptırdı"
+
+
+# --- Beklenen ↔ Model --------------------------------------------------------------------------------------
+
+def test_closest_number_is_the_wrong_version_of_the_expected_value():
+    fact = {"label": "kredi", "value": 512259.0, "unit": "milyon TL", "tolerance_pct": 0.5}
+    written, gap = scoring.closest_number("Kredi 498.100 milyon TL, faiz %41,5 [R1].", fact)
+    assert written == "498.100" and round(gap, 4) == -0.0276          # 2,76 % below
+    written, gap = scoring.closest_number("Kredi 512,3 milyar TL [R1].", fact)
+    assert written == "512,3" and abs(gap) < 0.001                     # milyar counts, as in scoring
+    assert scoring.closest_number("Veri bulunamadı.", fact) is None
+
+
+def test_expected_rows_show_what_the_answer_has_next_to_what_the_set_expects():
+    from app.views import monitor
+    question = item(facts=[{"label": "kredi", "value": 512259.0, "unit": "milyon TL", "tolerance_pct": 0.5}],
+                    answer_contains=["Aralık 2024|2024-12"], expected_tools=["Lakehouse Tool"])
+    run = turn_record(question, fake_run("Kasım 2024'te kredi 498.100 milyon TL [R1]."))
+    rows = monitor.expected_rows(question["turns"][0], run, None).set_index("Kontrol")
+    assert rows.loc["Sayı", "Modelin cevabında"] == "498.100" and rows.loc["Sayı", "Fark"] == "%-2,76"
+    assert rows.loc["Sayı", "Sonuç"] == "❌" and rows.loc["Cevapta geçmeli", "Sonuç"] == "❌"
+    assert rows.loc["Tool", "Sonuç"] == "✅" and rows.loc["SONUÇ", "Sonuç"] == "❌"
+    assert monitor.expected_text(question["turns"][0]) == "kredi: 512.259 milyon TL · Aralık 2024 / 2024-12"
+    assert monitor.answer_text("**Özet**\nKredi 498.100 milyon TL [R1].") == "Kredi 498.100 milyon TL."
+    far = monitor.expected_rows(question["turns"][0], turn_record(question, fake_run("Kredi 90.000 milyon TL.")), None)
+    assert far.iloc[0]["Modelin cevabında"] == "90.000 (uzak: başka bir sayı olabilir)" and far.iloc[0]["Fark"] == "%-82,43"
+    none = monitor.expected_rows(question["turns"][0], turn_record(question, fake_run("Veri yok.")), None)
+    assert none.iloc[0]["Modelin cevabında"] == "cevapta sayı yok"
+
+
+@built
+def test_expected_tab_lists_the_wrong_answers_and_shows_one_next_to_the_expected(tmp_path, no_server, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    items = [i for i in runner.questions() if i["split"] == "dev"][:3]
+    runner.run(items, [1], tmp_path / "dev_demo", engine=ScriptedEngine(), sleep=lambda s: None)
+    monkeypatch.setattr(runner, "RUNS", tmp_path)
+    app = AppTest.from_file(str(runner.ROOT / "app" / "monitor_app.py"), default_timeout=120)
+    app.session_state["monitor_live"] = False
+    app.run()
+    assert not app.exception, app.exception
+    assert any(tab.label == "Beklenen ↔ Model" for tab in app.tabs)
+    assert app.selectbox(key="exp_iteration").value == 1 and app.radio(key="exp_mode").value == "yanlis"
+    assert app.selectbox(key="exp_question").value.split("|")[0] in {i["id"] for i in items}
+    assert any("Benchmark&#x27;ın doğru cevabı" in m.value or "Benchmark'ın doğru cevabı" in m.value
+               for m in app.markdown)
+    app.radio(key="exp_mode").set_value("hepsi").run()
+    assert not app.exception, app.exception
 
 
 def test_family_table_counts_turns_per_iteration_and_shows_n():

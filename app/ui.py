@@ -162,7 +162,7 @@ footer, #MainMenu {visibility:hidden;}
 .activity-desc {font-size:12px; color:#64748B; margin-top:2px; line-height:1.4;}
 .activity-time {font-size:11px; color:#94A3B8; margin-top:4px;}
 
-.example-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:8px 0 16px;}
+.example-grid {display:grid; grid-template-columns:repeat(var(--columns,3),minmax(0,1fr)); gap:14px; margin:8px 0 16px;}
 @media (max-width:900px){.example-grid{grid-template-columns:1fr;}}
 .example-card {background:white; border:1px solid #EEF2F7; border-radius:16px; padding:18px 18px 16px;
                box-shadow:0 4px 24px rgba(15,23,42,.04); min-height:120px;}
@@ -282,15 +282,15 @@ def kpi_row(items: list[tuple[str, str, str, str | None]]) -> None:
     st.markdown(f'<div class="kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-def example_cards(examples: list[str]) -> None:
-    titles = ["PDF 01", "PDF 02", "PDF 03"]
+def example_cards(examples: list[str], titles: list[str]) -> None:
     cards = []
     for title, text in zip(titles, examples):
         cards.append(
             f'<div class="example-card"><h4>{html.escape(title)}</h4>'
             f'<p>{html.escape(text[:120] + ("…" if len(text) > 120 else ""))}</p></div>'
         )
-    st.markdown(f'<div class="example-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="example-grid" style="--columns:{len(cards)}">{"".join(cards)}</div>',
+                unsafe_allow_html=True)
 
 
 def user_question_panel(text: str) -> None:
