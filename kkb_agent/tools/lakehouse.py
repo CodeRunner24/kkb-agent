@@ -53,7 +53,8 @@ def search_catalog(args: SearchCatalogArgs, workspace) -> ToolOutput:
         method = "anlamsal arama (Qwen3-Embedding)"
     except FileNotFoundError:  # index not built yet: fall back to word search
         found = explorer.search_series(args.query, frequency=args.frequency, limit=args.limit)
-        found["name_tr"] = [explorer.display_name(n, g) for n, g in zip(found.name_tr, found.group_title)]
+        found["name_tr"] = [explorer.series_label(i, n, g)
+                            for i, n, g in zip(found.series_id, found.name_tr, found.group_title)]
         hits = found.rename(columns={"series_id": "doc_id", "name_tr": "name"}).assign(kind="series", score=None)
         method = "kelime araması (anlamsal dizin kurulmamış)"
     if hits.empty:
@@ -122,7 +123,7 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
                 flags.append("tanım kırılması olan gözlemler var (obs_status=B)")
             if info.value_basis and info.value_basis != "kaynak_degeri":
                 flags.append(f"değer tabanı: {info.value_basis}")
-            label = explorer.display_name(info.name_tr, info.group_title)
+            label = explorer.series_label(info.series_id, info.name_tr, info.group_title)
             notes.append(f"- {info.series_id}: {label} | birim: {info.unit or '-'} | tür: {info.value_type} | "
                          f"kaynak sıklığı: {info.frequency}{' | ' + dims if dims else ''} | {len(frame)} gözlem "
                          f"({frame[date_column].min():%Y-%m} – {frame[date_column].max():%Y-%m})"

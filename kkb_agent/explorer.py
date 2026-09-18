@@ -6,7 +6,9 @@ Rules that keep the explorer safe:
 - Results are bounded (pages, limits); nothing here builds layers or writes files.
 """
 import json
+from collections import Counter
 from contextlib import contextmanager
+from functools import lru_cache
 
 import pandas as pd
 
@@ -208,6 +210,55 @@ def display_name(name, group) -> str:
     if not group or group.lower() in name.lower():
         return name
     return f"{group} · {name}"
+
+
+SUB_ITEM = re.compile(r"^\s*(?:[a-zçğıöşü]|[ivx]+)\)\s")   # 'a) Gerçek Kişiler': a line under the row above
+
+
+@lru_cache(maxsize=1)
+def series_labels() -> dict[str, str]:
+    """series_id -> the name the model is shown: 'group · name', and 'group · parent › name' where that alone repeats.
+
+    BDDK tables repeat sub-rows under different parents ('a) Gerçek Kişiler' under TP deposits, FX deposits and
+    precious metals) and EVDS repeats names inside a group; the parent row (bronze row order, EVDS parent code)
+    is what tells them apart."""
+    with _connection() as con:
+        catalog = con.execute("SELECT series_id, name_tr, group_title FROM silver.series").fetchall()
+        parents = _parent_names(con)
+    labels = {sid: display_name(name, group) for sid, name, group in catalog}
+    repeated = Counter(labels.values())
+    for sid, name, group in catalog:
+        if repeated[labels[sid]] > 1 and parents.get(sid):
+            labels[sid] = display_name(f"{parents[sid]} › {name}", group)
+    return labels
+
+
+def series_label(series_id: str, name=None, group=None) -> str:
+    try:
+        return series_labels().get(series_id) or display_name(name, group)
+    except Exception:   # a nicer name is never worth failing a tool call over
+        return display_name(name, group)
+
+
+def _parent_names(con) -> dict[str, str]:
+    parents = dict(con.execute(
+        "SELECT DISTINCT ON (c.series_code) 'evds:' || c.series_code, p.series_name_tr FROM bronze.evds_series c "
+        "JOIN bronze.evds_series p ON p.series_code = c.parent_series_code").fetchall())
+    for prefix, sql in (
+            ("bddk_weekly:k{0}", "SELECT DISTINCT table_id, item_order, item_id, item_name FROM bronze.bddk_weekly_items "
+                                 "ORDER BY table_id, item_order"),
+            ("bddk_monthly:t{1:02d}:r{0:03d}", "SELECT DISTINCT table_no, row_no, row_no, row_label "
+                                               "FROM bronze.bddk_monthly_cells ORDER BY table_no, row_no")):
+        head, table = None, None
+        for table_key, _, row_key, label in con.execute(sql).fetchall():
+            if table_key != table:
+                head, table = None, table_key
+            if SUB_ITEM.match(str(label)):
+                if head:
+                    parents[prefix.format(row_key, table_key)] = head
+            else:
+                head = str(label).strip()
+    return parents
 
 
 def search_series(query: str = "", source: str | None = None, frequency: str | None = None,
