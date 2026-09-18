@@ -8,6 +8,8 @@ from kkb_agent.tools.base import Result
 # Which layer a result's numbers come from, so an answer's source can be traced without opening the data map.
 LAYER_ORDER = ("raw", "bronze", "silver", "gold", "meta", "web")
 LAKE_TABLE = re.compile(r"\b(gold|silver|bronze|meta)\.\w+")
+SERIES_ID = re.compile(r"\b(?:evds|bddk_monthly|bddk_weekly|bddk_finturk):[A-Za-z0-9._:\-]+")
+WORD = re.compile(r"\b[a-z][a-z0-9_]{3,}\b")   # gold column candidates in SQL; checked against the catalog
 WEB_TOOLS = ("web_search", "read_url", "view_page", "to_monthly")
 TOOL_TABLES = {   # tools that read fixed tables (kkb_agent.tools.lakehouse)
     "get_series": ("silver.series", "silver.observations", "silver.observations_monthly"),
@@ -34,6 +36,29 @@ def result_layers(result: Result, results: list[Result] = ()) -> dict[str, list[
             found.setdefault(layer, [])
             found[layer] += [t for t in tables if t not in found[layer]]
     return {layer: found[layer] for layer in LAYER_ORDER if layer in found}
+
+
+def result_sources(result: Result, results: list[Result] = ()) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(series ids, gold column names) a result rests on, for looking up who published the numbers.
+
+    Ids are read from what the tool was asked for and what it returned; gold columns are candidates that
+    kkb_agent.explorer.provenance checks against the scenario table's own column catalog."""
+    text = f"{result.arguments} {result.output.summary if result.output else ''}"
+    series = set(SERIES_ID.findall(text))
+    columns: set[str] = set()
+    table = result.output.table if result.output else None
+    if table is not None:
+        for name in table.columns:
+            series |= set(SERIES_ID.findall(str(name)))
+            columns.add(str(name))
+        if "series_id" in table.columns:
+            series |= {s for s in table["series_id"].astype(str).head(50) if SERIES_ID.fullmatch(s)}
+    columns |= set(WORD.findall(str(result.arguments.get("sql", ""))))
+    for earlier in _referenced(result, results):
+        older_series, older_columns = result_sources(earlier, [r for r in results if r.id != result.id])
+        series |= set(older_series)
+        columns |= set(older_columns)
+    return tuple(sorted(series)), tuple(sorted(columns))
 
 
 def _referenced(result: Result, results: list[Result]) -> list[Result]:

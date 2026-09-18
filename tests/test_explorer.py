@@ -135,3 +135,31 @@ def test_coverage_and_distribution_queries(lakehouse):
     assert counts.rows.sum() == lakehouse.table_page("silver", "series", page_size=1)[1]
     with pytest.raises(ValueError):
         lakehouse.value_counts("silver", "series", "bad; --")
+
+
+def test_provenance_names_the_publisher_and_the_raw_files(lakehouse):
+    from kkb_agent import explorer
+    direct = explorer.provenance(series_ids=("evds:TP.KTF12",))
+    assert list(direct.series_id) == ["evds:TP.KTF12"]
+    assert direct.source.iloc[0] == "TCMB EVDS" and direct.metadata_url.iloc[0].startswith("https://")
+    assert "data/raw/" in direct.source_files.iloc[0]
+
+    # a gold column is resolved to the series it is computed from, so the publisher is still named
+    gold = explorer.provenance(gold_columns=("housing_loans_million_try", "ay", "value"))
+    assert set(gold.source) == {"BDDK Aylık Bülten"} and "bddk/monthly" in gold.source_files.iloc[0]
+    assert explorer.provenance().empty
+
+
+def test_a_result_says_which_series_it_rests_on():
+    import pandas as pd
+    from app.labels import result_sources
+    from kkb_agent.tools.base import Result, ToolOutput
+    sql = Result("R6", "run_sql", "Lakehouse Tool",
+                 {"sql": "SELECT value FROM silver.observations_monthly WHERE series_id = 'bddk_finturk:t01:KONUT'",
+                  "purpose": "Ankara"}, 0.06, output=ToolOutput("SQL sonucu", pd.DataFrame({"pct": [1.0]})))
+    series, columns = result_sources(sql)
+    assert series == ("bddk_finturk:t01:KONUT",) and "observations_monthly" in columns
+
+    anomaly = Result("R7", "detect_anomalies", "Anomali Tool", {"series": {"result_id": "R6", "column": "pct"}}, 0.1,
+                     output=ToolOutput("1 anomali"))
+    assert result_sources(anomaly, [sql, anomaly])[0] == ("bddk_finturk:t01:KONUT",)   # inherited

@@ -13,7 +13,10 @@ import pandas as pd
 from kkb_agent.lakehouse.connection import connect
 from kkb_agent.lakehouse.paths import RAW_DIR, ROOT, RULES_DIR
 
+import re
+
 MAX_SERIES_ROWS = 20_000
+SERIES_ID = re.compile(r"\b(?:evds|bddk_monthly|bddk_weekly|bddk_finturk):[A-Za-z0-9._:\-]+")
 PREVIEW_BYTES = 64_000
 
 # Turkish descriptions for columns shared by many tables (gold has its own column catalog).
@@ -273,6 +276,34 @@ def housing_data() -> pd.DataFrame:
 def housing_columns() -> pd.DataFrame:
     with _connection() as con:
         return con.execute("SELECT * FROM gold.housing_finance_monthly_columns ORDER BY position").df()
+
+
+def provenance(series_ids: tuple[str, ...] = (), gold_columns: tuple[str, ...] = (),
+               files_per_series: int = 2) -> pd.DataFrame:
+    """Where an answer's numbers were published: the series behind it, its source and its raw files.
+
+    Gold columns are resolved to the series they are computed from (gold.housing_finance_monthly_columns),
+    so a scenario-table answer also names BDDK or TCMB as the publisher."""
+    columns = ["series_id", "name_tr", "source", "unit", "frequency", "metadata_url", "source_files"]
+    ids = set(series_ids)
+    with _connection() as con:
+        if gold_columns:
+            rows = con.execute("SELECT column_name, source_series FROM gold.housing_finance_monthly_columns "
+                               "WHERE column_name IN (SELECT unnest(?)) AND source_series IS NOT NULL",
+                               [list(gold_columns)]).df()
+            for text in rows.source_series:
+                ids |= set(SERIES_ID.findall(str(text)))
+        if not ids:
+            return pd.DataFrame(columns=columns)
+        series = con.execute("SELECT series_id, name_tr, source, unit, frequency, metadata_url FROM silver.series "
+                             "WHERE series_id IN (SELECT unnest(?)) ORDER BY source, series_id",
+                             [sorted(ids)]).df()
+        files = con.execute("SELECT series_id, source_file, count(*) AS rows FROM silver.observations "
+                            "WHERE series_id IN (SELECT unnest(?)) GROUP BY ALL ORDER BY rows DESC",
+                            [sorted(ids)]).df()
+    grouped = files.groupby("series_id").source_file.apply(lambda s: "; ".join(s.head(files_per_series)))
+    series["source_files"] = series.series_id.map(grouped).fillna("")
+    return series[columns]
 
 
 def source_preview(relative_path: str) -> dict:

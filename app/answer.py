@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app import dataflow, engine_diagram, ui
-from app.labels import event_title, result_heading, result_label, result_layers, result_subtitle
+from app.labels import event_title, result_heading, result_label, result_layers, result_sources, result_subtitle
 from kkb_agent.tools import tool_name
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
@@ -94,7 +94,9 @@ def _cite_dialog(result, result_id: str) -> None:
         return
     st.markdown(result_heading(item))
     st.caption(result_subtitle(item))
-    ui.layer_badges(result_layers(item, [*result.workspace.prior, *result.workspace.results]))
+    every = [*result.workspace.prior, *result.workspace.results]
+    ui.layer_badges(result_layers(item, every))
+    _publishers(item, every)
     if item.error:
         st.error(item.error)
         return
@@ -108,6 +110,28 @@ def _cite_dialog(result, result_id: str) -> None:
         if len(item.output.table) > 12:
             st.caption(f"Tam tablo **Tablolar** sekmesinde ({len(item.output.table)} satır).")
         ui.csv_download(item.output.table, f"{item.id}_{item.tool}.csv", key=f"dialog_{result_id}_csv")
+
+
+PUBLISHER_COLUMNS = {"series_id": "Seri", "name_tr": "Gösterge", "source": "Yayımlayan kaynak", "unit": "Birim",
+                     "frequency": "Sıklık", "source_files": "Ham dosya", "metadata_url": "Metaveri"}
+
+
+def _publishers(item, every) -> None:
+    """Who published these numbers: the series behind the result, its source and the raw files it came from."""
+    series, columns = result_sources(item, every)
+    if not series and not columns:
+        return
+    try:
+        from app import data
+        rows = data.provenance(series, columns)
+    except Exception:   # provenance is evidence, not the answer: never break the dialog over it
+        return
+    if rows.empty:
+        return
+    st.markdown("**Kaynakta yayımlandığı yer**")
+    st.dataframe(rows.rename(columns=PUBLISHER_COLUMNS), hide_index=True, width="stretch",
+                 column_config={"Metaveri": st.column_config.LinkColumn("Metaveri", display_text="aç")})
+    st.caption("Ham dosya yolları `data/raw` altındadır; **Kaynak ve dönüşüm** sayfasında dosyanın kendisi açılabilir.")
 
 
 def render_cited_text(result, text: str, key_prefix: str, markdown: bool = False,

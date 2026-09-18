@@ -67,6 +67,11 @@ def housing():
     return explorer.housing_data(), explorer.housing_columns()
 
 
+@st.cache_data(show_spinner=False)
+def provenance(series_ids: tuple, gold_columns: tuple):
+    return explorer.provenance(series_ids=series_ids, gold_columns=gold_columns)
+
+
 def source_preview(path):
     return explorer.source_preview(path)
 
