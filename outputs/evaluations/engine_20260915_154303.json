@@ -1,0 +1,72 @@
+{
+ "created_at": "2026-09-15T15:43:03",
+ "kind": "engine",
+ "thinking": false,
+ "summary": [
+  {
+   "iteration": 1,
+   "soru": 3,
+   "tool_isabeti": 1.0,
+   "cevap_dogrulugu": 1.0,
+   "dogrulanan_sayi": 1.0,
+   "duzeltme": 0.0,
+   "sure_sn": 43.17,
+   "llm_cagrisi": 3.67,
+   "token": 25254.33,
+   "hata": 0
+  }
+ ],
+ "detail": [
+  {
+   "question": "pdf01",
+   "category": "PDF senaryo",
+   "iteration": 1,
+   "thinking": false,
+   "tool_recall": 1.0,
+   "answer_accuracy": 1.0,
+   "verified_numbers": 1.0,
+   "revised": false,
+   "seconds": 36.5,
+   "llm_calls": 5,
+   "tokens": 35191,
+   "tool_calls": 5,
+   "tool_errors": 0,
+   "error": null,
+   "answer": "**Kısa cevap**\n2021-2025 arası 60 ayda konut kredisi stoku 276.785 milyon TL'den 678.970 milyon TL'ye, faiz oranı ise 18,4% civarından 37,3% seviyesine yükseldi. Faiz düştüğü aylarda krediler ortalama %1,87 artarken, faiz yükseldiği aylarda artış %1,16'da kaldı; yani faiz düşüşü kredi artışını destekledi ancak tek belirleyici değil.\n\n**Bulgular**\n- 60 aylık seride konut kredisi stoku 276.785 milyon TL (2021-01) → 678.970 milyon TL (2025-12) [R1].\n- Faiz oranı 18,39% (2021-01) → 37,29% (2025-12) [R1]; arada 2023-07'de 32,24% ve 2024-04'te 44,72% zirvesi görüldü [R4].\n- Faiz bir önceki aya göre düştüğü 32 ayda kredi ortalama %1,87 arttı; yükseldiği 27 ayda artış %1,16'ya geriledi [R2].\n- Faiz düşen 32 ayın 28'inde kredi arttı; faiz yükselen 27 ayın 23'ünde de kredi yine arttı [R2].\n- Seviye bazında faiz-kredi korelasyonu +0,79 (her ikisi de enflasyonla birlikte yükseldi); aylık değişim bazında korelasyon −0,30 [R3].\n- Toda–Yamamoto Granger testi: faiz → kredi yönünde öngörü kanıtı yok (F=0,814, p=0,371); kredi → faiz yönünde 5 gecikmeyle istatistiksel öngörü var (F=3,428, p=0,011) [R5].\n- Dikkat çekici örnek: 2023-03'te faiz 3,41 puan düşerken kredi %6,49 arttı (dönemin en yüksek aylık artışı) [R4]; 2023-07'de faiz 10,95 puan fırlarken kredi yine %0,76 arttı [R4].\n\n**Yöntem ve sınırlar**\n- Veri: `gold.housing_finance_monthly` hazır senaryo tablosu, 2021-01 … 2025-12 (60 ay). Tutarlar nominal milyon TL; faiz yıllık %.\n- Hesaplamalar `run_sql` ile yapıldı: faiz değişim yönüne göre ortalama aylık kredi artışı, Pearson korelasyonu (seviye ve aylık değişim).\n- Granger testi (Toda–Yamamoto, 6'ya kadar gecikme, aylık değişim dönüşümü) \"öngörür\" anlamındadır; nedensellik kanıtı değildir. Ortak etkenler (enflasyon, politika faizi, yapısal kırılmalar) sonucu etkiler.\n- Seviye korelasyonu (+0,79) yanıltıcı olabilir: hem faiz hem kredi enflasyonla birlikte yükseldi. Aylık değişim korelasyonu (−0,30) daha anlamlıdır ama yine de nedensellik değildir.\n- 2023-07'deki 10,95 puanlık faiz sıçraması (muhtemelen politika değişikliği) yapısal kırılma olarak değerlendirilmeli; bu tür aylar ortalama karşılaştırmayı etkiler."
+  },
+  {
+   "question": "pdf02",
+   "category": "PDF senaryo",
+   "iteration": 1,
+   "thinking": false,
+   "tool_recall": 1.0,
+   "answer_accuracy": 1.0,
+   "verified_numbers": 1.0,
+   "revised": false,
+   "seconds": 69.3,
+   "llm_calls": 3,
+   "tokens": 23361,
+   "tool_calls": 2,
+   "tool_errors": 0,
+   "error": null,
+   "answer": "**Kısa cevap**\n2021-2025 konut kredisi stokları, TÜFE endeksi (2025=100) ile deflasyon edilerek 2025 fiyatlarıyla ifade edildi. 2025-12 itibarıyla reel konut kredisi stoku **615.081,7 milyon TL (2025 fiyatlarıyla)**; bir önceki aya göre %2,16, bir önceki yılın aynı ayına göre %1,26 artmış durumda [R1].\n\n**Bulgular**\n- 2025-12 nominal konut kredisi stoku: 678.970,0 milyon TL; TÜFE endeksi (2025=100): 110,387 [R1].\n- 2025-12 reel konut kredisi (2025 fiyatlarıyla): **615.081,7 milyon TL**; aylık değişim %2,16, yıllık değişim %1,26 [R1].\n- Reel stok, 2021 başında 1.716.481,8 milyon TL iken 2024-05'te 623.428,0 milyon TL'ye kadar geriledi; 2025-08'den itibaren yıllık bazda yeniden pozitife döndü [R1].\n- 2025-12'de yıllık reel değişim %1,26 ile serinin ilk kez belirgin şekilde pozitif olduğu dönemlerden biri [R1].\n\n| Ay | Nominal (mn TL) | TÜFE (2025=100) | Reel (mn TL, 2025 fiyatları) | Reel aylık % | Reel yıllık % |\n|---|---:|---:|---:|---:|---:|\n| 2021-01 | 276.785,0 | 16,1251 | 1.716.481,8 | – | – |\n| 2021-02 | 276.263,0 | 16,2715 | 1.697.830,8 | -1,09 | – |\n| 2021-03 | 276.687,0 | 16,4465 | 1.682.345,1 | -0,91 | – |\n| 2021-04 | 276.326,0 | 16,7226 | 1.652.406,4 | -1,78 | – |\n| 2021-05 | 275.130,0 | 16,8712 | 1.630.764,1 | -1,31 | – |\n| 2021-06 | 277.346,0 | 17,1989 | 1.612.581,1 | -1,12 | – |\n| 2021-07 | 277.867,0 | 17,5093 | 1.586.971,3 | -1,59 | – |\n| 2021-08 | 280.037,0 | 17,7053 | 1.581.657,1 | -0,33 | – |\n| 2021-09 | 282.831,0 | 17,9271 | 1.577.674,8 | -0,25 | – |\n| 2021-10 | 285.384,0 | 18,3562 | 1.554.700,6 | -1,46 | – |\n| 2021-11 | 291.641,0 | 19,0008 | 1.534.885,5 | -1,27 | – |\n| 2021-12 | 298.896,0 | 21,5803 | 1.385.041,8 | -9,76 | – |\n| 2022-01 | 300.667,0 | 23,9766 | 1.254.002,0 | -9,46 | -26,94 |\n| 2022-02 | 303.986,0 | 25,1295 | 1.209.677,2 | -3,53 | -28,75 |\n| 2022-03 | 310.966,0 | 26,5026 | 1.173.339,4 | -3,00 | -30,26 |\n| 2022-04 | 321.058,0 | 28,4237 | 1.129.545,2 | -3,73 | -31,64 |\n| 2022-05 | 331.761,0 | 29,2709 | 1.133.415,6 | 0,34 | -30,50 |\n| 2022-06 | 346.952,0 | 30,7204 | 1.129.387,2 | -0,36 | -29,96 |\n| 2022-07 | 349.959,0 | 31,4470 | 1.112.853,5 | -1,46 | -29,88 |\n| 2022-08 | 353.474,0 | 31,9063 | 1.107.850,9 | -0,45 | -29,96 |\n| 2022-09 | 354.392,0 | 32,8877 | 1.077.583,1 | -2,73 | -31,70 |\n| 2022-10 | 354.883,0 | 34,0535 | 1.042.134,6 | -3,29 | -32,97 |\n| 2022-11 | 356.255,0 | 35,0355 | 1.016.840,3 | -2,43 | -33,75 |\n| 2022-12 | 360.075,0 | 35,4499 | 1.015.730,6 | -0,11 | -26,66 |\n| 2023-01 | 362.695,0 | 37,8069 | 959.335,7 | -5,55 | -23,50 |\n| 2023-02 | 367.891,0 | 38,9959 | 943.408,6 | -1,66 | -22,01 |\n| 2023-03 | 391.782,0 | 39,8887 | 982.187,0 | 4,11 | -16,29 |\n| 2023-04 | 410.564,0 | 40,8403 | 1.005.291,6 | 2,35 | -11,00 |\n| 2023-05 | 432.835,0 | 40,8579 | 1.059.367,2 | 5,38 | -6,53 |\n| 2023-06 | 438.466,0 | 42,4597 | 1.032.663,6 | -2,52 | -8,56 |\n| 2023-07 | 441.780,0 | 46,4886 | 950.296,6 | -7,98 | -14,61 |\n| 2023-08 | 447.315,0 | 50,7130 | 882.052,5 | -7,18 | -20,38 |\n| 2023-09 | 445.908,0 | 53,1234 | 839.381,3 | -4,84 | -22,11 |\n| 2023-10 | 443.033,0 | 54,9477 | 806.281,8 | -3,94 | -22,63 |\n| 2023-11 | 440.412,0 | 56,7505 | 776.048,9 | -3,75 | -23,68 |\n| 2023-12 | 438.222,0 | 58,4118 | 750.229,1 | -3,33 | -26,14 |\n| 2024-01 | 436.688,0 | 62,3273 | 700.637,1 | -6,61 | -26,97 |\n| 2024-02 | 438.203,0 | 65,1502 | 672.604,3 | -4,00 | -28,70 |\n| 2024-03 | 444.323,0 | 67,2107 | 661.089,9 | -1,71 | -32,69 |\n| 2024-04 | 444.367,0 | 69,3478 | 640.780,1 | -3,07 | -36,26 |\n| 2024-05 | 446.895,0 | 71,6835 | 623.428,0 | -2,71 | -41,15 |\n| 2024-06 | 446.932,0 | 72,8597 | 613.414,9 | -1,61 | -40,60 |\n| 2024-07 | 450.578,0 | 75,2098 | 599.094,9 | -2,33 | -36,96 |\n| 2024-08 | 456.695,0 | 77,0708 | 592.565,6 | -1,09 | -32,82 |\n| 2024-09 | 465.313,0 | 79,3584 | 586.343,7 | -1,05 | -30,15 |\n| 2024-10 | 480.472,0 | 81,6438 | 588.497,7 | 0,37 | -27,01 |\n| 2024-11 | 496.122,0 | 83,4759 | 594.329,4 | 0,99 | -23,42 |\n| 2024-12 | 512.259,0 | 84,3342 | 607.415,7 | 2,20 | -19,04 |\n| 2025-01 | 523.455,0 | 88,5783 | 590.951,8 | -2,71 | -15,66 |\n| 2025-02 | 535.029,0 | 90,5920 | 590.592,1 | -0,06 | -12,19 |\n| 2025-03 | 548.385,0 | 92,8205 | 590.801,4 | 0,04 | -10,63 |\n| 2025-04 | 561.793,0 | 95,6020 | 587.637,4 | -0,54 | -8,29 |\n| 2025-05 | 575.453,0 | 97,0631 | 592.865,0 | 0,89 | -4,90 |\n| 2025-06 | 583.265,0 | 98,3960 | 592.773,1 | -0,02 | -3,37 |\n| 2025-07 | 594.607,0 | 100,4219 | 592.108,7 | -0,11 | -1,17 |\n| 2025-08 | 608.694,0 | 102,4658 | 594.046,2 | 0,33 | 0,25 |\n| 2025-09 | 623.765,0 | 105,7800 | 589.681,4 | -0,73 | 0,57 |\n| 2025-10 | 642.144,0 | 108,4776 | 591.960,1 | 0,39 | 0,59 |\n| 2025-11 | 658.770,0 | 109,4159 | 602.078,7 | 1,71 | 1,30 |\n| 2025-12 | 678.970,0 | 110,3870 | **615.081,7** | 2,16 | 1,26 |\n\n**Yöntem ve sınırlar**\n- Kaynak: `gold.housing_finance_monthly` hazır senaryo tablosu (2021-01 … 2025-12, aylık).\n- Reel değer, tablodaki `housing_loans_real_million_try_2025_prices` sütunundan alındı; bu sütun nominal konut kredisi stokunun TÜFE endeksine (2025=100) bölünmesiyle 2025 fiyatlarına indirgenmiş halidir.\n- Birim: milyon TL. Nominal değerler cari TL, reel değerler 2025 fiyatlarıyla ifade edilmiştir.\n- 2021-01 ve 2022-01 öncesi aylık/yıllık reel değişim sütunları tabloda boş bırakılmıştır (bir önceki dönem/yıl verisi olmadığı için).\n- Bu analiz yalnızca enflasyondan arındırma yapar; kredi büyümesinin nedenleri (faiz, talep, konut fiyatları vb.) hakkında çıkarım içermez."
+  },
+  {
+   "question": "pdf03",
+   "category": "PDF senaryo",
+   "iteration": 1,
+   "thinking": false,
+   "tool_recall": 1.0,
+   "answer_accuracy": 1.0,
+   "verified_numbers": 1.0,
+   "revised": false,
+   "seconds": 23.7,
+   "llm_calls": 3,
+   "tokens": 17211,
+   "tool_calls": 3,
+   "tool_errors": 0,
+   "error": null,
+   "answer": "**Kısa cevap**\n2025-12'de konut fiyatları yıllık **%28,97** arttı [R1]. Kredilerin reel büyümemesinin (2025-12'de reel yıllık +%1,26 [R1]) asıl sebebi fiyat artışı değil, **enflasyonun nominal kredi artışından hızlı olması** (TÜFE yıllık %30,89 [R1] vs. nominal kredi artışı %32,54 [R1]). Fiyat artışı reel olarak zaten negatif (%-1,47 [R1]); dolayısıyla fiyatlar reel kredi büyümesini baskılamıyor.\n\n**Bulgular**\n- 2025-12 konut fiyat endeksi (2023=100): **204,36**; yıllık artış **%28,97**, reel yıllık değişim **%-1,47** [R1].\n- Aynı ay konut kredisi stoku **678.970 milyon TL**; nominal yıllık artış **%32,54**, reel yıllık artış **%1,26** [R1].\n- 2025-12 TÜFE yıllık **%30,89** [R1] → nominal kredi artışı enflasyonu yalnızca ~1,6 puan geçebildiği için reel büyüme neredeyse sıfırda kaldı.\n- 2025 boyunca fiyat yıllık artışı %29–33 bandında seyretti; reel fiyat değişimi ise Ocak'ta %-7,15'ten Aralık'ta %-1,47'ye yükseldi, yani fiyatlar yıl boyunca reel olarak düşüşte kaldı [R2].\n- Reel kredi büyümesi 2025'te Ocak'ta %-15,66'dan Aralık'ta +%1,26'ya toparlandı; bu toparlanma fiyat artışından değil, enflasyonun düşmesinden kaynaklandı [R2].\n- 2021-01…2025-12 için korelasyonlar: nominal fiyat artışı ile reel kredi büyümesi **-0,41**; TÜFE ile reel kredi büyümesi **-0,87**; reel fiyat artışı ile reel kredi büyümesi **-0,13** [R3]. Yani reel kredi büyümesini belirleyen ana değişken enflasyon, konut fiyatı değil.\n\n**Yöntem ve sınırlar**\n- Veri: `gold.housing_finance_monthly` (2021-01…2026-06, aylık). Fiyat endeksi 2023=100 tabanlı; reel değerler TÜFE ile arındırılmış.\n- Korelasyonlar 2021-01…2025-12 aralığında Pearson korelasyon katsayısı olarak hesaplandı; korelasyon nedensellik değildir.\n- \"Reel büyümememe\" ifadesi, reel yıllık değişimin sıfıra yakın (+%1,26) olmasına dayanır; 2025-12 itibarıyla reel büyüme hafif pozitiftir.\n- Fiyat endeksi ile kredi stoku farklı ölçeklerdeki serilerdir; fiyat artışı kredi hacmini doğrudan belirlemez, ancak kredi maliyeti/faiz kanalıyla dolaylı etki edebilir (bu analizde faiz verisi kullanılmadı)."
+  }
+ ]
+}

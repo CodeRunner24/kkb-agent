@@ -1,0 +1,3 @@
+﻿item,template,family,split,iteration,turn,dogru_cevap,fact_recall,contains_recall,signal_ok,veri_yok,tablo_ok,grafik_ok,dogru_tool,fazla_tool_cagrisi,uydurma_sayi,atif_orani,kaynak_sorunu,duzeltildi,sure_sn,llm_cagrisi,token,hata
+L01-001,L01,lookup,dev,1,0,True,1.0,,,,,,True,0,0.0,1.0,0,False,4.8,3,19678,False
+L01-002,L01,lookup,dev,1,0,True,1.0,,,,,,True,0,0.0,1.0,0,False,6.2,4,30231,False

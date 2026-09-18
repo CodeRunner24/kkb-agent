@@ -1,0 +1,321 @@
+{
+  "checked_at": "2026-09-16T15:38:43",
+  "chat_model": "kkbhackathon2026/Qwen3.8-27B",
+  "temperature": 0.2,
+  "thinking": {
+    "kapalı / chat_template_kwargs": {
+      "seconds": 0.5,
+      "completion_tokens": 35,
+      "finish_reason": "stop",
+      "reasoning_chars": 0,
+      "answer": "Yaklaşık %5; çünkü reel faiz, nominal faizin enflasyon oranından çıkarılmasıyla (36 - 30) elde edilir.",
+      "tool_calls": [],
+      "correct": false
+    },
+    "kapalı / üst alan": {
+      "seconds": 3.0,
+      "completion_tokens": 371,
+      "finish_reason": "stop",
+      "reasoning_chars": 797,
+      "answer": "%4,6; çünkü reel faiz (1,36/1,30) − 1 ≈ 0,046 olarak hesaplanır.",
+      "tool_calls": [],
+      "correct": true
+    },
+    "alan yok (sunucu varsayılanı)": {
+      "seconds": 2.1,
+      "completion_tokens": 245,
+      "finish_reason": "stop",
+      "reasoning_chars": 529,
+      "answer": "%4,6 — çünkü reel faiz yaklaşık (1,36 / 1,30) − 1 = %4,6 olarak hesaplanır.",
+      "tool_calls": [],
+      "correct": true
+    },
+    "açık low / reasoning_effort": {
+      "seconds": 1.6,
+      "completion_tokens": 206,
+      "finish_reason": "stop",
+      "reasoning_chars": 427,
+      "answer": "**≈ %4,6**\n\nFisher denklemine göre reel faiz = (1,36 / 1,30) − 1 ≈ 0,046, yani yaklaşık %4,6'dır.",
+      "tool_calls": [],
+      "correct": true
+    },
+    "açık low / template içinde": {
+      "seconds": 3.3,
+      "completion_tokens": 449,
+      "finish_reason": "stop",
+      "reasoning_chars": 1298,
+      "answer": "**≈ %4,6**\n\nFisher denklemine göre reel faiz = (1,36 / 1,30) − 1 ≈ 0,046, yani yaklaşık %4,6'dır (basit çıkarım %6 verir ama doğru formül çarpımsal ilişkiyi kullanır).",
+      "tool_calls": [],
+      "correct": true
+    },
+    "açık medium / reasoning_effort": {
+      "seconds": 5.2,
+      "completion_tokens": 796,
+      "finish_reason": "stop",
+      "reasoning_chars": 2432,
+      "answer": "**≈ %4,6**\n\nFisher denklemine göre reel faiz = (1,36 / 1,30) − 1 ≈ 0,046, yani nominal faizden enflasyonu çıkarmak yerine birim başına oranlama yapıldığında yaklaşık %4,6 bulunur.",
+      "tool_calls": [],
+      "correct": true
+    }
+  },
+  "tools": {
+    "thinking kapalı": {
+      "tek tool": [
+        {
+          "seconds": 0.6,
+          "completion_tokens": 71,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 0,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 0.6,
+          "completion_tokens": 71,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 0,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        }
+      ],
+      "iki seri": [
+        {
+          "seconds": 0.6,
+          "completion_tokens": 80,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 0,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Bakiyesi\", \"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 0.6,
+          "completion_tokens": 80,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 0,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Bakiyesi\", \"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        }
+      ],
+      "tool gerekmez": [
+        {
+          "seconds": 2.9,
+          "completion_tokens": 285,
+          "finish_reason": "stop",
+          "reasoning_chars": 0,
+          "answer": "Merhaba! Ben bir finansal veri analistiyim. Türkiye'ye özel finansal veriler üzerinde çalışabilirim. Kısaca şunları yapabilirim:\n\n1. **Aylık zaman serisi verileri getirme** – BDDK ve TCMB EVDS kaynaklarından belirli göstergelerin (ör. enflasyon, faiz oranları, kredi hacmi, döviz kuru vb.) belirli bir tarih aralığındaki değerlerini çekebilirim.\n\n2. **Yapısal kırılma analizi** – Bir veri serisinde ani değişimlere işaret eden kırılma noktalarını (yapısal kırılmaları) tespit edebilirim. Bu, politika değişiklikleri, kriz dönemleri veya beklenmedik gelişmelerin veriye yansıdığı tarihleri bulmak için kullanışlıdır.\n\n3. **Türkçe raporlama** – Tüm analizleri ve sonuçları Türkçe olarak sunabilirim.\n\nHangi gösterge veya konu hakkında bilgi almak istersiniz? Örneğin:\n- \"Son 12 ayın enflasyon verilerini getir\"\n- \"Faiz oranlarında yapısal kırılma var mı?\"\n- \"2023-2024 arası kredi hacmi nasıl değişti?\"\n\nSorunuzu iletmeniz yeterli!",
+          "tool_calls": [],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 1.7,
+          "completion_tokens": 177,
+          "finish_reason": "stop",
+          "reasoning_chars": 0,
+          "answer": "Merhaba! Ben bir finansal veri analiz asistanıyım. Kısaca şunları yapabilirim:\n\n- **Aylık zaman serisi verisi çekme:** Lakehouse üzerinden BDDK ve TCMB EVDS kaynaklarından belirli göstergelerin (ör. enflasyon, faiz oranları, kredi hacmi, döviz kurları vb.) aylık verilerini belirli bir tarih aralığı için getirebilirim.\n- **Yapısal kırılma analizi:** Bir seride ani değişimlere işaret eden yapısal kırılma tarihlerini tespit edebilirim.\n\nTüm sayısal verileri doğrudan bu araçlardan alarak, tahmini veya ezber bilgi vermeden size güvenilir sonuçlar sunuyorum.\n\nHangi gösterge veya konu hakkında analiz yapmak istersiniz?",
+          "tool_calls": [],
+          "ok": true,
+          "problem": null
+        }
+      ],
+      "ikinci adım": [
+        {
+          "seconds": 0.4,
+          "completion_tokens": 48,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 0,
+          "answer": "",
+          "tool_calls": [
+            [
+              "detect_changes",
+              "{\"series_id\": \"evds:TP.KTF12\", \"max_breaks\": 5}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 0.4,
+          "completion_tokens": 48,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 0,
+          "answer": "",
+          "tool_calls": [
+            [
+              "detect_changes",
+              "{\"series_id\": \"evds:TP.KTF12\", \"max_breaks\": 5}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        }
+      ]
+    },
+    "thinking açık (low)": {
+      "tek tool": [
+        {
+          "seconds": 0.9,
+          "completion_tokens": 132,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 175,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 0.9,
+          "completion_tokens": 131,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 171,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        }
+      ],
+      "iki seri": [
+        {
+          "seconds": 1.6,
+          "completion_tokens": 171,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 296,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Bakiyesi\", \"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 1.6,
+          "completion_tokens": 155,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 241,
+          "answer": "",
+          "tool_calls": [
+            [
+              "lakehouse_query",
+              "{\"series\": [\"Konut Kredisi Bakiyesi\", \"Konut Kredisi Faiz Oranı\"], \"start\": \"2021-01\", \"end\": \"2025-12\"}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        }
+      ],
+      "tool gerekmez": [
+        {
+          "seconds": 3.7,
+          "completion_tokens": 313,
+          "finish_reason": "stop",
+          "reasoning_chars": 208,
+          "answer": "Merhaba! Ben bir finansal veri analisti asistanıyım. Şu işleri yapabilirim:\n\n**📊 Veri Sorgulama**\n- BDDK ve TCMB EVDS kaynaklarından aylık zaman serisi verileri çekebilirim (ör. enflasyon, faiz oranları, kredi büyüklükleri, döviz kurları vb.)\n- Belirli bir tarih aralığında (YYYY-MM formatında) karşılaştırmalı analiz yapabilirim.\n\n**🔍 Yapısal Kırılma Tespiti**\n- Bir zaman serisinde ani değişim / rejim kırılması olan tarihleri tespit edebilirim.\n- Bu sayede politika değişiklikleri, kriz dönemleri veya yapısal dönüşümleri belirleyebilirim.\n\n**📈 Analiz & Yorum**\n- Çekilen verileri yorumlayıp trend, korelasyon ve anomali değerlendirmesi yapabilirim.\n\n---\n\nÖrnek bir soru şöyle olabilir:\n> *\"2022 Ocak – 2024 Aralık arasında politika faizi ve TÜFE verilerini getir, yapısal kırılmaları tespit et.\"*\n\nNe hakkında analiz yapmamı istersiniz?",
+          "tool_calls": [],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 2.0,
+          "completion_tokens": 236,
+          "finish_reason": "stop",
+          "reasoning_chars": 211,
+          "answer": "Merhaba! Ben bir finansal veri analistiyim. Kısaca şunları yapabilirim:\n\n1. **Zaman serisi verisi çekme** – BDDK ve TCMB EVDS kaynaklarından aylık göstergeleri (kredi büyüklüğü, faiz oranları, enflasyon, döviz kuru vb.) belirli bir tarih aralığıyla sorgulayabilirim.\n\n2. **Yapısal kırılma tespiti** – Bir seride ani değişim / rejim kırılması olan tarihleri otomatik olarak tespit edebilirim.\n\nÖrneğin:\n- *\"2020-01 ile 2024-12 arası TÜFE ve politika faizini getir\"*\n- *\"Kredi büyüklüğünde yapısal kırılmalar var mı?\"*\n\nHangi gösterge veya dönem hakkında bilgi almak istersiniz?",
+          "tool_calls": [],
+          "ok": true,
+          "problem": null
+        }
+      ],
+      "ikinci adım": [
+        {
+          "seconds": 1.1,
+          "completion_tokens": 113,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 243,
+          "answer": "",
+          "tool_calls": [
+            [
+              "detect_changes",
+              "{\"series_id\": \"evds:TP.KTF12\", \"max_breaks\": 5}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        },
+        {
+          "seconds": 1.0,
+          "completion_tokens": 113,
+          "finish_reason": "tool_calls",
+          "reasoning_chars": 243,
+          "answer": "",
+          "tool_calls": [
+            [
+              "detect_changes",
+              "{\"series_id\": \"evds:TP.KTF12\", \"max_breaks\": 5}"
+            ]
+          ],
+          "ok": true,
+          "problem": null
+        }
+      ]
+    }
+  },
+  "embeddings": {
+    "varsayılan": {
+      "length": 4096,
+      "seconds": 0.1,
+      "scores": [
+        0.672,
+        0.481,
+        0.291
+      ],
+      "right_text_first": true
+    },
+    "1024": {
+      "error": "BadRequestError: Error code: 400 - {'error': {'message': \"Model 'kkbhackathon2026/Qwen3-Embedding-8B' does not support Matryoshka embeddings; dimensions must be unset (received dimensions=1024).\", 'type': 'BadRequestE"
+    },
+    "256": {
+      "error": "BadRequestError: Error code: 400 - {'error': {'message': \"Model 'kkbhackathon2026/Qwen3-Embedding-8B' does not support Matryoshka embeddings; dimensions must be unset (received dimensions=256).\", 'type': 'BadRequestEr"
+    }
+  }
+}

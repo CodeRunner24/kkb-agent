@@ -1,0 +1,76 @@
+﻿Nerede,İddia,Yazan,Hesaplanan,Durum
+docs/lakehouse/kurallar.md,Net Faiz Geliri Aralık 2024 kaynakta 986.310,986310.0,986310.0,uyuşuyor
+docs/lakehouse/kurallar.md,Net Faiz Geliri Ocak 2025 kaynakta 93.893,93893.0,93893.0,uyuşuyor
+docs/lakehouse/kurallar.md,Net Faiz Geliri Şubat 2025 kaynakta 194.319,194319.0,194319.0,uyuşuyor
+docs/lakehouse/kurallar.md,Net Faiz Geliri Şubat 2025 dönem değeri 100.426,100426.0,100426.0,uyuşuyor
+docs/lakehouse/kurallar.md,Net Faiz Geliri Mart 2025 kaynakta 317.704,317704.0,317704.0,uyuşuyor
+docs/lakehouse/kurallar.md,Net Faiz Geliri Mart 2025 dönem değeri 123.385,123385.0,123385.0,uyuşuyor
+docs/lakehouse/kurallar.md,Silver 12 denetim,12.0,12.0,uyuşuyor
+docs/lakehouse/kurallar.md / lakehouse audits,Konut kredisi Aralık 2025 = 678.970 milyon TL,678970.0,678970.0,uyuşuyor
+docs/lakehouse/kurallar.md / lakehouse audits,"Konut faizi Aralık 2025 ortalaması %37,29",37.29,37.29,uyuşuyor
+docs/lakehouse/tables.md,TP.KTF12 Aralık 2025 = 4 haftanın ortalaması,4.0,4.0,uyuşuyor
+lakehouse audits,"Haftalık konut kredisi Aralık 2025 son hafta 673.903,45",673903.45,673903.45,uyuşuyor
+docs/lakehouse/tables.md / lakehouse audits,"KFE bülteni: Mayıs 2026 nominal yıllık +%24,5",24.5,24.494049,uyuşuyor
+docs/lakehouse/tables.md / lakehouse audits,"KFE bülteni: Mayıs 2026 reel yıllık −%6,1",-6.1,-6.123564,uyuşuyor
+docs/lakehouse/tables.md / lakehouse audits,"KFE bülteni: Haziran 2026 reel yıllık −%5,8",-5.8,-5.833014,uyuşuyor
+docs/lakehouse/tables.md / lakehouse audits,"Finansal İstikrar Raporu: konut kredisi Mart 2026 yıllık +%35,4",35.4,35.301294,dış kaynakla fark
+docs/lakehouse/tables.md,meta.series_catalog 32.575 satır,32575.0,32575.0,uyuşuyor
+docs/lakehouse/tables.md,silver.series 31.464 satır,31464.0,31464.0,uyuşuyor
+docs/lakehouse/tables.md,silver.observations 9.229.313 satır,9229313.0,9229313.0,uyuşuyor
+docs/lakehouse/tables.md,silver.observations_monthly 2.555.057 satır,2555057.0,2555057.0,uyuşuyor
+docs/lakehouse/tables.md,bronze.evds_datagroups 678 satır,678.0,678.0,uyuşuyor
+docs/lakehouse/tables.md / docs/data-sources.md,bronze.evds_series 31.782 satır (31.782 seri),31782.0,31782.0,uyuşuyor
+docs/lakehouse/tables.md / docs/data-sources.md,bronze.evds_observations 5.413.827 satır (dolu gözlem),5413827.0,5413827.0,uyuşuyor
+docs/lakehouse/tables.md,bronze.bddk_monthly_cells 1.334.850 satır,1334850.0,1334850.0,uyuşuyor
+docs/lakehouse/tables.md / docs/data-sources.md,bronze.bddk_weekly_items 201 kalem,201.0,201.0,uyuşuyor
+docs/lakehouse/tables.md,bronze.bddk_weekly_cells 1.577.544 satır,1577544.0,1577544.0,uyuşuyor
+docs/lakehouse/tables.md,bronze.bddk_finturk_cells 905.620 satır,905620.0,905620.0,uyuşuyor
+docs/lakehouse/tables.md,bronze.bddk_documents 28 belge,28.0,28.0,uyuşuyor
+docs/lakehouse/tables.md,Haftalık 201 kalemde 92 farklı ad,92.0,92.0,uyuşuyor
+docs/lakehouse/tables.md,Haftalık kalemlerde 44 ad birden fazla kalemde geçer,44.0,44.0,uyuşuyor
+docs/lakehouse/tables.md,22 haftalık kalem sonlandırılmış,22.0,22.0,uyuşuyor
+docs/lakehouse/tables.md / docs/data-sources.md,286 haftalık tarih,286.0,286.0,uyuşuyor
+docs/lakehouse/tables.md / docs/data-sources.md,Haftalık tarihlerin 14'ü Cuma değil,14.0,14.0,uyuşuyor
+docs/lakehouse/tables.md,Haftalık taraf sayısı 10,10.0,10.0,uyuşuyor
+docs/data-sources.md,451 EVDS veri grubu indirildi,451.0,451.0,uyuşuyor
+docs/data-sources.md,1.825 EVDS ham veri paketi,1825.0,1825.0,uyuşuyor
+docs/data-sources.md,1.111 EVDS serisi bu aralıkta boş döndü,1111.0,1111.0,uyuşuyor
+docs/data-sources.md,EVDS: 2026-06-30 sonrası 139 yanıt satırı,139.0,139.0,uyuşuyor
+docs/data-sources.md,EVDS: 2021-01-01 öncesi 1 yanıt satırı,1.0,1.0,uyuşuyor
+docs/data-sources.md,Kapsam dışı satırlardaki 2.528 değer Silver'a alınmadı,2528.0,2528.0,uyuşuyor
+docs/data-sources.md,BDDK aylık 1.122 ham JSON,1122.0,1122.0,uyuşuyor
+docs/data-sources.md,BDDK aylık 339.650 satır,339650.0,339650.0,uyuşuyor
+docs/data-sources.md,FinTürk 154 ham JSON,154.0,154.0,uyuşuyor
+docs/data-sources.md,FinTürk 84.484 satır,84484.0,84484.0,uyuşuyor
+docs/data-sources.md,BDDK haftalık 21 ham HTML paketi,21.0,21.0,uyuşuyor
+docs/data-sources.md,"Ham arşiv yaklaşık 1,09 GiB (metaveri dahil)",1.09,1.093254,uyuşuyor
+kkb_agent/agents/prompts.py,"Örnek hesap: 1.716.481,8 ÷ 616.538,2 ≈ 2,78",2.78,2.784064,uyuşuyor
+kkb_agent/agents/prompts.py,"Örnek hesap: (801.438 − 276.785) ÷ 276.785 × 100 ≈ %189,6",189.6,189.552541,uyuşuyor
+kkb_agent/agents/prompts.py,Örnekteki 276.785 = konut kredisi Ocak 2021,276785.0,276785.0,uyuşuyor
+kkb_agent/agents/prompts.py,Örnekteki 801.438 = konut kredisi Haziran 2026,801438.0,801438.0,uyuşuyor
+kkb_agent/agents/prompts.py,"Örnekteki 616.538,2 = reel konut kredisi Haziran 2026",616538.2,616538.195246,uyuşuyor
+evals/golden_questions.json · pdf01,Konut kredisi 2025-12 (milyon TL),678970.0,678970.0,uyuşuyor
+evals/golden_questions.json · pdf01,Konut kredisi faizi 2025-12 (%),37.29,37.29,uyuşuyor
+evals/golden_questions.json · pdf02,"Reel konut kredisi 2025-12 (2025 fiyatları, milyon TL)",615081.7,615081.6927,uyuşuyor
+evals/golden_questions.json · pdf03,KFE yıllık değişim 2025-12 (%),28.97,28.9663,uyuşuyor
+evals/golden_questions.json · pdf04,En yüksek faiz (%),44.72,44.72,uyuşuyor
+evals/golden_questions.json · pdf05,"İpotekli satış payı 2025, aylık payların ortalaması (%)",14.33,14.3324,uyuşuyor
+evals/golden_questions.json · pdf06,Ay sayısı,43.0,43.0,uyuşuyor
+evals/golden_questions.json · lh01,Yıllık TÜFE 2025-12 (%),30.89,30.8923,uyuşuyor
+evals/golden_questions.json · lh02,NPL oranı 2026-06 (%),2.77,2.7724,uyuşuyor
+evals/golden_questions.json · lh03,2025 net kâr (milyon TL),940183.0,940183.0,uyuşuyor
+evals/golden_questions.json · lh04,USD alış 2025-12 ortalaması,42.59,42.5861,uyuşuyor
+evals/golden_questions.json · lh05,İstanbul KFE yıllık 2026-06 (%),25.12,25.1199,uyuşuyor
+evals/golden_questions.json · lh06,XTUMY 2026-06,74666.6,74666.6,uyuşuyor
+evals/golden_questions.json · lh07,Mevduat faizi 2025-12 (%),42.17,42.17,uyuşuyor
+evals/golden_questions.json · lh08,İhtiyaç kredisi faizi 2026-06 (%),63.68,63.68,uyuşuyor
+evals/golden_questions.json · lh09,İşsizlik 2025-12 (%),7.8,7.8,uyuşuyor
+evals/golden_questions.json · lh10,Katılım konut kredisi 2025-12 (milyon TL),66690.0,66690.0,uyuşuyor
+evals/golden_questions.json · lh11,Ankara konut kredisi 2026-Ç2 (milyon TL),108927.6,108927.596,uyuşuyor
+evals/golden_questions.json · lh12,ROE 2025-12 (%),31.5,31.4954,uyuşuyor
+evals/golden_questions.json · lh13,EUR alış 2026-06 ortalaması,53.19,53.1927,uyuşuyor
+evals/golden_questions.json · lh14,Konut kredisi faizi 2025-12 (%),37.29,37.29,uyuşuyor
+evals/golden_questions.json · web03,Konut kredisi faizi 2026-06 (%),40.34,40.335,uyuşuyor
+evals/golden_questions.json · mix01,Nominal 2021-01 (milyon TL),276785.0,276785.0,uyuşuyor
+evals/golden_questions.json · mix01,Nominal 2025-12 (milyon TL),678970.0,678970.0,uyuşuyor
+evals/golden_questions.json · mix01,Reel 2025-12 (milyon TL),615081.7,615081.6927,uyuşuyor

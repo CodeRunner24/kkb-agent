@@ -1,0 +1,432 @@
+{
+ "created_at": "2026-09-15T23:53:48",
+ "seconds": 268,
+ "values_checked": 32982858,
+ "errors": 0,
+ "review": 8,
+ "checks": [
+  {
+   "stage": "0 Kaynak",
+   "name": "EVDS: arşiv bugünkü kaynakla aynı (40 rastgele dosya)",
+   "checked": 153200,
+   "errors": 0,
+   "method": "Aynı istek (URL + parametreler) yeniden gönderildi, yanıttaki her değer arşivle karşılaştırıldı; kaynağın bugün hata verdiği dosya doğrulanamadı sayılır (hata değil, incelenecek)",
+   "examples": [
+    {
+     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbilab15a/batch_0000.json",
+     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
+    },
+    {
+     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbila3051/batch_0000.json",
+     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
+    },
+    {
+     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbila5020/batch_0002.json",
+     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
+    },
+    {
+     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbila5010/batch_0002.json",
+     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
+    },
+    {
+     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbilaypn/batch_0003.json",
+     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
+    },
+    {
+     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbilay01a/batch_0001.json",
+     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
+    }
+   ],
+   "review": 6,
+   "note": "değişen 0 · kaynakta artık olmayan 0 · yeni eklenen 0 · indirilemeyen dosya 6",
+   "status": "İNCELE"
+  },
+  {
+   "stage": "0 Kaynak",
+   "name": "BDDK aylık: arşiv bugünkü kaynakla aynı (25 rastgele dosya)",
+   "checked": 21990,
+   "errors": 0,
+   "method": "Aynı istek (URL + parametreler) yeniden gönderildi, yanıttaki her değer arşivle karşılaştırıldı; kaynağın bugün hata verdiği dosya doğrulanamadı sayılır (hata değil, incelenecek)",
+   "examples": [
+    {
+     "dosya": "data/raw/full_202101_202606/bddk/monthly/2024/02/table_15.json",
+     "sorun": "indirilemedi: HTTPSConnectionPool(host='www.bddk.org.tr', port=443): Max retries exceeded with url: /BultenAylik/tr/Home/BasitRaporGet"
+    }
+   ],
+   "review": 1,
+   "note": "değişen 0 · kaynakta artık olmayan 0 · yeni eklenen 0 · indirilemeyen dosya 1",
+   "status": "İNCELE"
+  },
+  {
+   "stage": "0 Kaynak",
+   "name": "FinTürk: arşiv bugünkü kaynakla aynı (10 rastgele dosya)",
+   "checked": 94621,
+   "errors": 0,
+   "method": "Aynı istek (URL + parametreler) yeniden gönderildi, yanıttaki her değer arşivle karşılaştırıldı; kaynağın bugün hata verdiği dosya doğrulanamadı sayılır (hata değil, incelenecek)",
+   "examples": [],
+   "review": 0,
+   "note": "değişen 0 · kaynakta artık olmayan 0 · yeni eklenen 0 · indirilemeyen dosya 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "1 Raw",
+   "name": "Ham dosyalar indirildiği gibi duruyor",
+   "checked": 3602,
+   "errors": 0,
+   "method": "Her dosyanın SHA-256 ve boyutu, indirme anında yazılan .metadata.json ile karşılaştırıldı",
+   "examples": [],
+   "review": 0,
+   "note": "4 başarısız indirme kanıt olarak saklı, veriye girmedi",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "EVDS: yanıt istekle tutarlı",
+   "checked": 1819,
+   "errors": 0,
+   "method": "Ham dosyanın kendi içindeki tutarlılık (dönem, sütun sırası); sayı = içinde değer olan dosya",
+   "examples": [],
+   "review": 0,
+   "note": "",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "EVDS: her ham değer Bronze'da aynı",
+   "checked": 5413827,
+   "errors": 0,
+   "method": "Dosya + seri kodu + tarih anahtarıyla birebir; sayı eşitliği tam",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "EVDS: kapsamdaki her ham değer Silver'da (value_reported)",
+   "checked": 5411299,
+   "errors": 0,
+   "method": "Tarih ham metinden bağımsız çevrildi; kapsam dışı 2.528 değer beklenen şekilde dışarıda",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "EVDS: birim ham katalogdaki veri grubu birimiyle aynı",
+   "checked": 30671,
+   "errors": 0,
+   "method": "Birim, ham categories.json (grup) + catalog/*.json (seri → grup) üzerinden bağımsız bulundu",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "BDDK aylık: dosya dönemi başlıktaki dönemle aynı",
+   "checked": 1122,
+   "errors": 0,
+   "method": "Ham dosyanın kendi içindeki tutarlılık (dönem, sütun sırası); sayı = içinde değer olan dosya",
+   "examples": [],
+   "review": 0,
+   "note": "",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "BDDK aylık: her ham hücre Bronze'da aynı",
+   "checked": 1334850,
+   "errors": 0,
+   "method": "Dosya + taraf + satır no + satır adı + sütun anahtarıyla birebir",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK aylık: her ham hücre Silver'da bir kez (değer çoklu kümesi)",
+   "checked": 1162548,
+   "errors": 0,
+   "method": "Seri kimliği kurallarla atandığından her dosyada (taraf, sütun, değer) sayıları karşılaştırıldı",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK aylık: bir ham satırın bütün hücreleri tek seride",
+   "checked": 33965,
+   "errors": 0,
+   "method": "Her ham satırın (taraf, sütun, değer) parmak izi Silver'daki bir serinin parmak iziyle eşleşti",
+   "examples": [],
+   "review": 0,
+   "note": "aynı değerleri taşıyan ve ayırt edilemeyen 1358 satır (ör. hepsi 0) sayılmadı",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK aylık: bir seri zaman içinde tek kalemi izliyor",
+   "checked": 509,
+   "errors": 0,
+   "method": "Bir seriye bağlanan ham satır adları; birden fazla ad varsa kural dosyasında olmalı",
+   "examples": [],
+   "review": 0,
+   "note": "adı değişen 2 seri; kural dosyasında açıklanmayan 0 (yazım farkı olabilir, incelenmeli)",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK aylık: birim tablo başlığındaki birimle aynı",
+   "checked": 1122,
+   "errors": 0,
+   "method": "Başlıktaki parantez bağımsız okundu (tablo 15–17: metaveri PDF'i)",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "FinTürk: satır dönemi dosya dönemiyle aynı",
+   "checked": 154,
+   "errors": 0,
+   "method": "Ham dosyanın kendi içindeki tutarlılık (dönem, sütun sırası); sayı = içinde değer olan dosya",
+   "examples": [],
+   "review": 0,
+   "note": "",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "FinTürk: her ham hücre Bronze'da aynı",
+   "checked": 905620,
+   "errors": 0,
+   "method": "Dosya + il + taraf kodu + sütun anahtarıyla birebir",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "FinTürk: her ham hücre Silver'da aynı",
+   "checked": 905620,
+   "errors": 0,
+   "method": "Seri kimliği ve çeyrek başı tarihi bağımsız kuruldu",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "BDDK haftalık: sütun sırası istenen kalem sırasıyla aynı",
+   "checked": 21,
+   "errors": 0,
+   "method": "Ham dosyanın kendi içindeki tutarlılık (dönem, sütun sırası); sayı = içinde değer olan dosya",
+   "examples": [],
+   "review": 0,
+   "note": "",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "2 Raw → Bronze",
+   "name": "BDDK haftalık: her ham hücre Bronze'da aynı",
+   "checked": 1577544,
+   "errors": 0,
+   "method": "HTML regex ile ayrı okundu; dosya + kalem + taraf + tarih + sütun",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK haftalık: her ham hücre Silver'da aynı",
+   "checked": 1577544,
+   "errors": 0,
+   "method": "Tarih ve seri kimliği bağımsız kuruldu",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "TCMB EVDS: her Silver değeri yeniden hesaplandı",
+   "checked": 5411299,
+   "errors": 0,
+   "method": "Birim ölçekleme (bin TL → milyon TL) ve yılbaşından birikimli → dönem değeri pandas'ta ayrıca hesaplandı",
+   "examples": [],
+   "review": 0,
+   "note": "birikimliden çevrilen 327 değer",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK Aylık Bülten: her Silver değeri yeniden hesaplandı",
+   "checked": 1334850,
+   "errors": 0,
+   "method": "Birim ölçekleme (bin TL → milyon TL) ve yılbaşından birikimli → dönem değeri pandas'ta ayrıca hesaplandı",
+   "examples": [],
+   "review": 0,
+   "note": "birikimliden çevrilen 106.920 değer",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK Haftalık Bülten: her Silver değeri yeniden hesaplandı",
+   "checked": 1577544,
+   "errors": 0,
+   "method": "Birim ölçekleme (bin TL → milyon TL) ve yılbaşından birikimli → dönem değeri pandas'ta ayrıca hesaplandı",
+   "examples": [],
+   "review": 0,
+   "note": "birikimliden çevrilen 0 değer",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "3 Raw → Silver",
+   "name": "BDDK FinTürk: her Silver değeri yeniden hesaplandı",
+   "checked": 905620,
+   "errors": 0,
+   "method": "Birim ölçekleme (bin TL → milyon TL) ve yılbaşından birikimli → dönem değeri pandas'ta ayrıca hesaplandı",
+   "examples": [],
+   "review": 0,
+   "note": "birikimliden çevrilen 0 değer",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "4 Silver → aylık",
+   "name": "TCMB EVDS: her aylık değer yeniden toplandı",
+   "checked": 855638,
+   "errors": 0,
+   "method": "last = ayın son gözlemi, sum, avg, max, min — pandas groupby ile ayrıca hesaplandı",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "4 Silver → aylık",
+   "name": "TCMB EVDS: aylık gözlem sayısı",
+   "checked": 855638,
+   "errors": 0,
+   "method": "Ayı oluşturan gözlem sayısı",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "4 Silver → aylık",
+   "name": "BDDK Aylık Bülten: her aylık değer yeniden toplandı",
+   "checked": 1334850,
+   "errors": 0,
+   "method": "last = ayın son gözlemi, sum, avg, max, min — pandas groupby ile ayrıca hesaplandı",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "4 Silver → aylık",
+   "name": "BDDK Aylık Bülten: aylık gözlem sayısı",
+   "checked": 1334850,
+   "errors": 0,
+   "method": "Ayı oluşturan gözlem sayısı",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "4 Silver → aylık",
+   "name": "BDDK Haftalık Bülten: her aylık değer yeniden toplandı",
+   "checked": 364569,
+   "errors": 0,
+   "method": "last = ayın son gözlemi, sum, avg, max, min — pandas groupby ile ayrıca hesaplandı",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "4 Silver → aylık",
+   "name": "BDDK Haftalık Bülten: aylık gözlem sayısı",
+   "checked": 364569,
+   "errors": 0,
+   "method": "Ayı oluşturan gözlem sayısı",
+   "examples": [],
+   "review": 0,
+   "note": "eksik 0 · fazla 0 · farklı 0 · tekrar eden anahtar 0",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "5 Silver → Gold",
+   "name": "Gold tablosunun her hücresi yeniden hesaplandı",
+   "checked": 1452,
+   "errors": 0,
+   "method": "22 hesaplı sütun × 66 ay; formüller sütun açıklamalarından pandas'ta yeniden yazıldı",
+   "examples": [],
+   "review": 0,
+   "note": "kaynak seri eksikse iki taraf da boş olmalı",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "6 Kaynaklar arası",
+   "name": "FinTürk il toplamı ≈ Aylık Bülten (konut kredisi, sektör)",
+   "checked": 22,
+   "errors": 0,
+   "method": "81 il + yurt dışı toplamı (bin TL → milyon TL sonrası) çeyrek sonu aylık bültenle; fark %5'i geçmemeli. Birim yanlışsa oran 1000 kat sapar",
+   "examples": [],
+   "review": 0,
+   "note": "oran aralığı 1.0034 – 1.0082",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "6 Kaynaklar arası",
+   "name": "Haftalık bülten ayın son haftası ≈ Aylık Bülten (konut kredisi)",
+   "checked": 66,
+   "errors": 0,
+   "method": "Ayın son haftası ile ay sonu bakiyesi; fark %5'i geçmemeli",
+   "examples": [],
+   "review": 0,
+   "note": "oran aralığı 0.9925 – 1.0009",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "6 Kaynaklar arası",
+   "name": "EVDS: 'bin TL' grubunda oran / adet / endeks adlı seri",
+   "checked": 10168,
+   "errors": 0,
+   "method": "Birim veri grubundan geldiği için grupta oran veya adet serisi varsa 1000'e yanlış bölünmüş olabilir",
+   "examples": [],
+   "review": 0,
+   "note": "0 seri adına göre şüpheli; tek tek bakılmalı",
+   "status": "TAMAM"
+  },
+  {
+   "stage": "7 Elle yazılmış rakamlar",
+   "name": "Belgelerdeki, denetimlerdeki ve golden setteki her rakam",
+   "checked": 75,
+   "errors": 0,
+   "method": "Rakamın geçtiği yer tek tek listelendi ve veriden yeniden hesaplandı",
+   "examples": [
+    {
+     "Nerede": "docs/lakehouse/tables.md / lakehouse audits",
+     "İddia": "Finansal İstikrar Raporu: konut kredisi Mart 2026 yıllık +%35,4",
+     "Yazan": "35.4",
+     "Hesaplanan": "35.301294",
+     "Durum": "dış kaynakla fark"
+    }
+   ],
+   "review": 1,
+   "note": "prompt'taki 1.716.481,8 örnek sayısının veride karşılığı yok (yalnız aritmetik doğru)",
+   "status": "İNCELE"
+  }
+ ]
+}

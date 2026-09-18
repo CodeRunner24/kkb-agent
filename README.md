@@ -416,7 +416,7 @@ KKB/
 └── requirements.txt
 ```
 
-`.gitignore`: `.env`, `.venv/`, `__pycache__/`, `data/*` (lakehouse + indeks), `outputs/`.
+`.gitignore`: `.env`, `.venv/`, `__pycache__/`, `data/*` (lakehouse + indeks), `outputs/monitor/`, `outputs/**/run.lock`, `outputs/verification/source_sample/`. **`outputs/` git'tedir:** değerlendirme raporları, veri doğrulama raporu ve biten benchmark koşuları (`outputs/benchmark/dev_v2`) repoyla gelir.
 
 Kod **private GitHub** repo. Teslim: KKB’ye erişim. Slack üzerinden süreç ve yönlendirme.
 

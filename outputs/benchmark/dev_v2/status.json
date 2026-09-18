@@ -1,0 +1,69 @@
+{
+ "state": "stopped",
+ "message": "Elle durduruldu: Iter 4 thinking kontrol cagrisi 180 sn zaman asimina takiliyordu. Iter 1-3 tamam.",
+ "waiting_until": null,
+ "turns_done": 297,
+ "turns_total": 396,
+ "percent": 75.0,
+ "pairs_done": 267,
+ "pairs_total": 356,
+ "iterations": {
+  "1": {
+   "done": 99,
+   "total": 99,
+   "seconds_per_turn": 10.6
+  },
+  "2": {
+   "done": 99,
+   "total": 99,
+   "seconds_per_turn": 68.2
+  },
+  "3": {
+   "done": 99,
+   "total": 99,
+   "seconds_per_turn": 248.4
+  },
+  "4": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  }
+ },
+ "current": null,
+ "errors": 0,
+ "retries": 25,
+ "last_retry": {
+  "item": "L01-001",
+  "iteration": 4,
+  "error": "APITimeoutError: Request timed out.",
+  "attempt": 25,
+  "at": "2026-09-17T05:33:00+00:00",
+  "delay_seconds": 300
+ },
+ "eta_seconds": null,
+ "eta_at": null,
+ "started_at": "2026-09-16T14:00:55+00:00",
+ "first_started_at": "2026-09-16T14:00:15+00:00",
+ "updated_at": "2026-09-17T05:35:51+00:00",
+ "host": "erdem",
+ "pid": 24604,
+ "python": "3.11.9",
+ "tests": {
+  "tests": 241,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 241,
+  "seconds": 32.9,
+  "failed": [],
+  "state": "passed",
+  "exit_code": 0,
+  "commit": "f5d614b",
+  "finished_at": "2026-09-16T14:00:55+00:00"
+ },
+ "split": "dev",
+ "commit": "f5d614b",
+ "thinking": false,
+ "command": "--run-dir C:\\Users\\atak6\\Downloads\\KKB\\outputs\\benchmark\\dev_v2 --split dev --iterations 1 2 3 4",
+ "phase": "benchmark"
+}

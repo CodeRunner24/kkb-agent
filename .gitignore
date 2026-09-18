@@ -5,6 +5,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
-outputs/
+# outputs/ is tracked: evaluation reports, the verification report and finished benchmark runs travel with the
+# repo (the data itself does not). Only machine-local leftovers stay out.
+outputs/**/run.lock
+# raw source copies re-downloaded by the verification (data, not a report)
+outputs/verification/source_sample/
+outputs/monitor/
+outputs/sync.log
 data/*
 !data/.gitkeep

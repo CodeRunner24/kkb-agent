@@ -1,0 +1,52 @@
+{
+  "scope": [
+    "2021-01-01",
+    "2026-06-30"
+  ],
+  "verified_at": "2026-09-14T23:09:31.760622+03:00",
+  "evds": {
+    "groups": 451,
+    "series": 31782,
+    "frequency_counts": {
+      "İŞ GÜNÜ": 478,
+      "HAFTALIK(CUMA)": 2527,
+      "AYLIK": 10019,
+      "ÜÇ AYLIK": 5798,
+      "YILLIK": 8468,
+      "HAFTALIK(ÇARŞAMBA)": 5,
+      "GÜNLÜK": 4487
+    },
+    "batches": 1825,
+    "non_null_observations": 5413827,
+    "empty_series": 1111,
+    "response_rows": 513772,
+    "outside_period_rows": 140,
+    "warnings": [
+      "EVDS source returned 140 extra rows outside the requested end date; raw responses are preserved and these rows must be excluded during normalization"
+    ],
+    "errors": []
+  },
+  "bddk": {
+    "monthly_files": 1122,
+    "monthly_expected": 1122,
+    "monthly_rows": 339650,
+    "finturk_files": 154,
+    "finturk_expected": 154,
+    "finturk_rows": 84484,
+    "finturk_periods": 22,
+    "weekly_batches": 21,
+    "weekly_expected": 21,
+    "weekly_fields": 201,
+    "weekly_dates_per_batch": 286,
+    "weekly_first_date": "2021-01-08",
+    "weekly_last_date": "2026-06-26",
+    "errors": []
+  },
+  "payloads_hash_checked": 3574,
+  "warnings": [
+    "EVDS source returned 140 extra rows outside the requested end date; raw responses are preserved and these rows must be excluded during normalization"
+  ],
+  "errors": [],
+  "status": "PASS",
+  "elapsed_seconds": 9.740348099992843
+}

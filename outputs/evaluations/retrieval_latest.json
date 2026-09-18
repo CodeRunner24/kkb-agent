@@ -1,0 +1,947 @@
+{
+ "created_at": "2026-09-15T13:49:28",
+ "kind": "retrieval",
+ "summary": [
+  {
+   "method": "kelime araması",
+   "hit@5": 11.8,
+   "hit@10": 11.8,
+   "hit@20": 11.8,
+   "sorgu": 34
+  },
+  {
+   "method": "vektör 1024",
+   "hit@5": 91.2,
+   "hit@10": 97.1,
+   "hit@20": 97.1,
+   "sorgu": 34
+  },
+  {
+   "method": "vektör 4096",
+   "hit@5": 94.1,
+   "hit@10": 94.1,
+   "hit@20": 97.1,
+   "sorgu": 34
+  }
+ ],
+ "detail": [
+  {
+   "question": "pdf01",
+   "query": "konut kredisi tutarı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf01",
+   "query": "konut kredisi tutarı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf01",
+   "query": "konut kredisi tutarı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf01",
+   "query": "konut kredisi faiz oranı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf01",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf01",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf02",
+   "query": "enflasyondan arındırılmış reel konut kredisi",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf02",
+   "query": "enflasyondan arındırılmış reel konut kredisi",
+   "method": "vektör 1024",
+   "rank": 3.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf02",
+   "query": "enflasyondan arındırılmış reel konut kredisi",
+   "method": "vektör 4096",
+   "rank": 3.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf02",
+   "query": "tüketici fiyat endeksi",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf02",
+   "query": "tüketici fiyat endeksi",
+   "method": "vektör 1024",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf02",
+   "query": "tüketici fiyat endeksi",
+   "method": "vektör 4096",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf03",
+   "query": "konut fiyat endeksi",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf03",
+   "query": "konut fiyat endeksi",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf03",
+   "query": "konut fiyat endeksi",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf03",
+   "query": "konut fiyatları yıllık değişim",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf03",
+   "query": "konut fiyatları yıllık değişim",
+   "method": "vektör 1024",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf03",
+   "query": "konut fiyatları yıllık değişim",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf04",
+   "query": "konut kredisi faiz oranı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf04",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf04",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf05",
+   "query": "ipotekli konut satışı payı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf05",
+   "query": "ipotekli konut satışı payı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf05",
+   "query": "ipotekli konut satışı payı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf06",
+   "query": "yıllık enflasyon",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "pdf06",
+   "query": "yıllık enflasyon",
+   "method": "vektör 1024",
+   "rank": 4.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "pdf06",
+   "query": "yıllık enflasyon",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh01",
+   "query": "yıllık TÜFE enflasyonu",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh01",
+   "query": "yıllık TÜFE enflasyonu",
+   "method": "vektör 1024",
+   "rank": 6.0,
+   "hit@5": false,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh01",
+   "query": "yıllık TÜFE enflasyonu",
+   "method": "vektör 4096",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh02",
+   "query": "takipteki alacaklar toplam nakdi krediler oranı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh02",
+   "query": "takipteki alacaklar toplam nakdi krediler oranı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh02",
+   "query": "takipteki alacaklar toplam nakdi krediler oranı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh03",
+   "query": "bankacılık sektörü dönem net kârı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh03",
+   "query": "bankacılık sektörü dönem net kârı",
+   "method": "vektör 1024",
+   "rank": 3.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh03",
+   "query": "bankacılık sektörü dönem net kârı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh04",
+   "query": "ABD doları döviz alış kuru",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh04",
+   "query": "ABD doları döviz alış kuru",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh04",
+   "query": "ABD doları döviz alış kuru",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh05",
+   "query": "İstanbul konut fiyat endeksi",
+   "method": "kelime araması",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh05",
+   "query": "İstanbul konut fiyat endeksi",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh05",
+   "query": "İstanbul konut fiyat endeksi",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh06",
+   "query": "BIST Tüm-100 XTUMY fiyat endeksi",
+   "method": "kelime araması",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh06",
+   "query": "BIST Tüm-100 XTUMY fiyat endeksi",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh06",
+   "query": "BIST Tüm-100 XTUMY fiyat endeksi",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh07",
+   "query": "1 yıla kadar vadeli TL mevduat faizi",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh07",
+   "query": "1 yıla kadar vadeli TL mevduat faizi",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh07",
+   "query": "1 yıla kadar vadeli TL mevduat faizi",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh08",
+   "query": "ihtiyaç kredisi faiz oranı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh08",
+   "query": "ihtiyaç kredisi faiz oranı",
+   "method": "vektör 1024",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh08",
+   "query": "ihtiyaç kredisi faiz oranı",
+   "method": "vektör 4096",
+   "rank": 3.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh09",
+   "query": "mevsimsellikten arındırılmış işsizlik oranı",
+   "method": "kelime araması",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh09",
+   "query": "mevsimsellikten arındırılmış işsizlik oranı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh09",
+   "query": "mevsimsellikten arındırılmış işsizlik oranı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh10",
+   "query": "katılım bankaları konut kredisi",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh10",
+   "query": "katılım bankaları konut kredisi",
+   "method": "vektör 1024",
+   "rank": 6.0,
+   "hit@5": false,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh10",
+   "query": "katılım bankaları konut kredisi",
+   "method": "vektör 4096",
+   "rank": 13.0,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": true
+  },
+  {
+   "question": "lh11",
+   "query": "il bazında konut kredisi Ankara",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh11",
+   "query": "il bazında konut kredisi Ankara",
+   "method": "vektör 1024",
+   "rank": 4.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh11",
+   "query": "il bazında konut kredisi Ankara",
+   "method": "vektör 4096",
+   "rank": 4.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh12",
+   "query": "özkaynak kârlılığı net kâr ortalama özkaynaklar",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh12",
+   "query": "özkaynak kârlılığı net kâr ortalama özkaynaklar",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh12",
+   "query": "özkaynak kârlılığı net kâr ortalama özkaynaklar",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh13",
+   "query": "euro döviz alış kuru",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh13",
+   "query": "euro döviz alış kuru",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh13",
+   "query": "euro döviz alış kuru",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh14",
+   "query": "mortgage faizi",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh14",
+   "query": "mortgage faizi",
+   "method": "vektör 1024",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh14",
+   "query": "mortgage faizi",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh14",
+   "query": "mevduat faizi",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "lh14",
+   "query": "mevduat faizi",
+   "method": "vektör 1024",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "lh14",
+   "query": "mevduat faizi",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an01",
+   "query": "konut kredisi aylık değişim",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "an01",
+   "query": "konut kredisi aylık değişim",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an01",
+   "query": "konut kredisi aylık değişim",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an02",
+   "query": "konut kredisi faiz oranı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "an02",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an02",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an03",
+   "query": "reel konut kredisi yıllık değişim",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "an03",
+   "query": "reel konut kredisi yıllık değişim",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an03",
+   "query": "reel konut kredisi yıllık değişim",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an04",
+   "query": "takipteki alacaklar oranı",
+   "method": "kelime araması",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an04",
+   "query": "takipteki alacaklar oranı",
+   "method": "vektör 1024",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an04",
+   "query": "takipteki alacaklar oranı",
+   "method": "vektör 4096",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an05",
+   "query": "dolar kuru",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "an05",
+   "query": "dolar kuru",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an05",
+   "query": "dolar kuru",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an06",
+   "query": "konut fiyatları yıllık değişim",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "an06",
+   "query": "konut fiyatları yıllık değişim",
+   "method": "vektör 1024",
+   "rank": 2.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an06",
+   "query": "konut fiyatları yıllık değişim",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an06",
+   "query": "ipotekli konut satışları",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "an06",
+   "query": "ipotekli konut satışları",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "an06",
+   "query": "ipotekli konut satışları",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "web03",
+   "query": "konut kredisi faiz oranı",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "web03",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "web03",
+   "query": "konut kredisi faiz oranı",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "mix01",
+   "query": "reel konut kredisi 2025 fiyatlarıyla",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "mix01",
+   "query": "reel konut kredisi 2025 fiyatlarıyla",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "mix01",
+   "query": "reel konut kredisi 2025 fiyatlarıyla",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "mix01",
+   "query": "konut kredisi nominal tutar",
+   "method": "kelime araması",
+   "rank": NaN,
+   "hit@5": false,
+   "hit@10": false,
+   "hit@20": false
+  },
+  {
+   "question": "mix01",
+   "query": "konut kredisi nominal tutar",
+   "method": "vektör 1024",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  },
+  {
+   "question": "mix01",
+   "query": "konut kredisi nominal tutar",
+   "method": "vektör 4096",
+   "rank": 1.0,
+   "hit@5": true,
+   "hit@10": true,
+   "hit@20": true
+  }
+ ]
+}
