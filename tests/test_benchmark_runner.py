@@ -122,6 +122,13 @@ def test_table_rows_and_keeping_the_previous_table_are_checked():
     assert not scoring.score([short], [question]).tablo_ok.iloc[0]
 
 
+def test_a_follow_up_after_a_turn_without_a_table_fails_instead_of_crashing():
+    follow_up = {"keeps_previous": True}
+    previous = turn_record(item(), fake_run("tablo yok"))            # main_table is None
+    assert previous["main_table"] is None
+    assert scoring.table_ok(turn_record(item(), fake_run("tablo", rows=3)), follow_up, previous) is False
+
+
 def test_summary_reports_the_five_headline_metrics():
     question = item(facts=[{"label": "x", "value": 100.0, "unit": "", "tolerance_pct": 0.5}])
     records = [turn_record(question, fake_run("Değer 100,0 [R1].")),

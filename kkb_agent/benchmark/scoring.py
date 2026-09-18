@@ -91,9 +91,12 @@ def table_ok(record: dict, expected: dict, previous: dict | None) -> bool:
     if expected.get("rows") and table["rows"] != expected["rows"]:
         return False
     if expected.get("keeps_previous") and previous is not None:
-        kept = set(previous.get("main_table", {}).get("columns", [])) <= set(table["columns"])
+        before = previous.get("main_table")
+        if before is None:   # the earlier turn left no table, so there was nothing to keep
+            return False
+        kept = set(before.get("columns", [])) <= set(table["columns"])
         extended = any(call["tool"] == "extend_table" and not call["error"] for call in record["tool_calls"])
-        return kept and extended and table["rows"] == previous["main_table"]["rows"]
+        return kept and extended and table["rows"] == before["rows"]
     return True
 
 
