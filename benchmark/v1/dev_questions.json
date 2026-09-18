@@ -1,0 +1,416 @@
+[
+  {
+    "id": "L01-001",
+    "family": "L01",
+    "split": "dev",
+    "question": "2021-02 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L02-001",
+    "family": "L02",
+    "split": "dev",
+    "question": "2021-02 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L03-001",
+    "family": "L03",
+    "split": "dev",
+    "question": "2021-01 ile 2021-02 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L04-001",
+    "family": "L04",
+    "split": "dev",
+    "question": "2021-02 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "J01-001",
+    "family": "J01",
+    "split": "dev",
+    "question": "2021-02 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct"
+    ]
+  },
+  {
+    "id": "L01-002",
+    "family": "L01",
+    "split": "dev",
+    "question": "2022-06 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L02-002",
+    "family": "L02",
+    "split": "dev",
+    "question": "2022-06 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L03-002",
+    "family": "L03",
+    "split": "dev",
+    "question": "2022-05 ile 2022-06 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L04-002",
+    "family": "L04",
+    "split": "dev",
+    "question": "2022-06 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "J01-002",
+    "family": "J01",
+    "split": "dev",
+    "question": "2022-06 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct"
+    ]
+  },
+  {
+    "id": "L01-003",
+    "family": "L01",
+    "split": "dev",
+    "question": "2023-12 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L02-003",
+    "family": "L02",
+    "split": "dev",
+    "question": "2023-12 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L03-003",
+    "family": "L03",
+    "split": "dev",
+    "question": "2023-11 ile 2023-12 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L04-003",
+    "family": "L04",
+    "split": "dev",
+    "question": "2023-12 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "J01-003",
+    "family": "J01",
+    "split": "dev",
+    "question": "2023-12 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct"
+    ]
+  },
+  {
+    "id": "L01-004",
+    "family": "L01",
+    "split": "dev",
+    "question": "2024-12 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L02-004",
+    "family": "L02",
+    "split": "dev",
+    "question": "2024-12 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L03-004",
+    "family": "L03",
+    "split": "dev",
+    "question": "2024-11 ile 2024-12 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L04-004",
+    "family": "L04",
+    "split": "dev",
+    "question": "2024-12 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "J01-004",
+    "family": "J01",
+    "split": "dev",
+    "question": "2024-12 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct"
+    ]
+  },
+  {
+    "id": "L01-005",
+    "family": "L01",
+    "split": "dev",
+    "question": "2025-12 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L02-005",
+    "family": "L02",
+    "split": "dev",
+    "question": "2025-12 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L03-005",
+    "family": "L03",
+    "split": "dev",
+    "question": "2025-11 ile 2025-12 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L04-005",
+    "family": "L04",
+    "split": "dev",
+    "question": "2025-12 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "J01-005",
+    "family": "J01",
+    "split": "dev",
+    "question": "2025-12 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct"
+    ]
+  },
+  {
+    "id": "L01-006",
+    "family": "L01",
+    "split": "dev",
+    "question": "2026-06 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L02-006",
+    "family": "L02",
+    "split": "dev",
+    "question": "2026-06 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L03-006",
+    "family": "L03",
+    "split": "dev",
+    "question": "2026-05 ile 2026-06 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "L04-006",
+    "family": "L04",
+    "split": "dev",
+    "question": "2026-06 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "base_period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "J01-006",
+    "family": "J01",
+    "split": "dev",
+    "question": "2026-06 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct"
+    ]
+  }
+]

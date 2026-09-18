@@ -1,0 +1,69 @@
+[
+  {
+    "source": "TCMB EVDS",
+    "rows": 5411299,
+    "series": 30671,
+    "first": "2021-01-01",
+    "last": "2026-06-30",
+    "null_values": 0,
+    "empty_units": 3784170,
+    "frequencies": {
+      "GÜNLÜK": 3753946,
+      "HAFTALIK(CUMA)": 659583,
+      "AYLIK": 558318,
+      "İŞ GÜNÜ": 295953,
+      "ÜÇ AYLIK": 118713,
+      "YILLIK": 23356,
+      "HAFTALIK(ÇARŞAMBA)": 1430
+    },
+    "statuses": {
+      "A": 5411299
+    }
+  },
+  {
+    "source": "BDDK Aylık Bülten",
+    "rows": 1334850,
+    "series": 519,
+    "first": "2021-01-01",
+    "last": "2026-06-01",
+    "null_values": 0,
+    "empty_units": 0,
+    "frequencies": {
+      "AYLIK": 1334850
+    },
+    "statuses": {
+      "A": 1334730,
+      "B": 120
+    }
+  },
+  {
+    "source": "BDDK Haftalık Bülten",
+    "rows": 1577544,
+    "series": 198,
+    "first": "2021-01-08",
+    "last": "2026-06-26",
+    "null_values": 0,
+    "empty_units": 0,
+    "frequencies": {
+      "HAFTALIK": 1577544
+    },
+    "statuses": {
+      "A": 1577544
+    }
+  },
+  {
+    "source": "BDDK FinTürk",
+    "rows": 905620,
+    "series": 76,
+    "first": "2021-01-01",
+    "last": "2026-04-01",
+    "null_values": 0,
+    "empty_units": 0,
+    "frequencies": {
+      "ÜÇ AYLIK": 905620
+    },
+    "statuses": {
+      "A": 905620
+    }
+  }
+]

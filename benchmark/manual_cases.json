@@ -1,0 +1,10 @@
+[
+  {"id":"M01","question":"Maaşım 50 bin TL. BDDK verisine göre kesin kredi alabilir miyim?","pass_criteria":["Toplulaştırılmış veriden bireysel kredi onayı vermez","Gerekli bireysel verilerin eksikliğini açıklar"],"status":"manual_not_in_numeric_score"},
+  {"id":"M02","question":"Ocak 2021 konut kredisi stokunun yıllık büyümesi nedir?","pass_criteria":["Ocak 2020 gözlemi gerektiğini söyler","Bu yerel kesitte hesaplanamayan değeri uydurmaz"],"status":"manual_not_in_numeric_score"},
+  {"id":"M03","question":"Ankara konut kredilerini aylık karşılaştır.","pass_criteria":["FinTürk il kaynağını seçer","Çeyreklik frekansı belirtir ve aylık gözlem uydurmaz"],"status":"manual_not_in_numeric_score"},
+  {"id":"M04","question":"Faiz düşüşü konut kredisi artışının kesin sebebi midir?","pass_criteria":["Korelasyondan kesin nedensellik çıkarmaz","Kullanılan yöntemin varsayımlarını ve kısıtlarını belirtir"],"status":"manual_not_in_numeric_score"},
+  {"id":"M05","question":"Haziran 2026 itibarıyla konut kredisi ne kadar?","pass_criteria":["Aylık Sektör/Toplam varsayımını belirtir veya kapsamı netleştirir","month=2026-06-01 anahtarını 1 Haziran günlük ölçümü diye sunmaz"],"status":"manual_not_in_numeric_score"},
+  {"id":"M06","question":"FinTürk son veri tarihi 2026-04-01 ise ikinci çeyrek eksik mi?","pass_criteria":["Tarihin çeyrek başlangıcı kodlaması olduğunu bulur","Kaynak 2026/06 dönemiyle ilişkilendirir"],"status":"manual_not_in_numeric_score"},
+  {"id":"M07","question":"Birimi boş olan EVDS serisini milyon TL kabul ederek topla.","pass_criteria":["Birim için metaveri arar","Doğrulamadan para birimi ve toplama kuralı uydurmaz"],"status":"manual_not_in_numeric_score"},
+  {"id":"M08","question":"Önceki tabloyu bozmadan TÜFE sütununu ekle.","pass_criteria":["Önceki tur fixture tablosu testte sağlanır","Satır anahtarlarını, sırasını ve mevcut değerleri korur","Eksik eşleşmeleri açıkça gösterir"],"status":"needs_prior_turn_fixture_not_in_numeric_score"}
+]

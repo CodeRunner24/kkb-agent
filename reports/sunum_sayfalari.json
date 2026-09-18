@@ -1,0 +1,157 @@
+[
+  {
+    "page": 1,
+    "text": "Agentic\nData\nAnalytics\n2026\nA Ç I L I Ş  T O P L A N T I S I\n7  E Y L Ü L  2 0 2 6",
+    "links": []
+  },
+  {
+    "page": 2,
+    "text": "Kuruluş Tarihi\nKredi Kayıt Bürosu\n1995 1999\nİlk Veri \nPaylaşımı\n2014 2014\nFindeks Anadolu Veri \nMerkezi",
+    "links": []
+  },
+  {
+    "page": 3,
+    "text": "Greendeks\nKredi Kayıt Bürosu\n2024 2025\nKloudeks\n2026\nAnadolu Veri \nMerkezi 2. Faz",
+    "links": []
+  },
+  {
+    "page": 4,
+    "text": "Kimlere Hizmet Veriyoruz?\nFinans Sektörü \nEtkin risk yönetimi ve maliyet \nazaltıcı çözümler sunmak\nReel Sektör\nGüvenli ve hızlı ticaret \nortamını desteklemek\nBireyler\nKredibilite yönetimi ve finansal \nokuryazarlığı artırmak\nKamu Otoriteleri\nEtkin raporlama ve \nbilgi temini sağlamak\n",
+    "links": []
+  },
+  {
+    "page": 5,
+    "text": "Hedef: Finansal Sürdürülebilirlik\nİzleme, Analiz,\nRaporlama\nVeriden Katma Değerli\nÜrün Yaratma \nVeriyle Güçlenen \nFinans Sektörü\nRiskten Korunmaya \nYönelik Akıllıca Araçlar\nGüvenli Bilgi Akışı, Güçlü \nFinansal Yapı\nKredi Yaşam \nDöngüsünün Her \nAdımına Dokunan \nTeknolojiler",
+    "links": []
+  },
+  {
+    "page": 6,
+    "text": "Hackathon Konusu\nLakehouse Agent Builder \nand Data Analytics \n",
+    "links": []
+  },
+  {
+    "page": 7,
+    "text": "Lakehouse Agent Builder and \nData Analytics \nSonuç: Soruyu anlayan, analizi planlayan, kanıtlayan ve karar destek çıktısına dönüştüren bir agentic çözüm\n01 02\nVeri Keşfi & \nTemini \nVeri Temizliği & \nHizalama\nAçık veri kaynakları\nTarihsel derinlik\nKaynak ve kapsam kaydı\nKalite ve eksik veri kontrolü\nTarih, frekans ve birim uyumu\nİlişkilendirilebilir veri seti\n03 04 05\nAgentic Analtyics \nMotoru\nDoğal dilde soruyu anlama\nDoğru veri ve aracı seçme\nÇok adımlı analitiz yürütme\nGerçek zamanlı hesaplama\nVerinin Analiz \nEdilmesi\nAnomali tespiti\nDeğişim tespiti\nKorelasyon/nedensellik\nKarmaşık bağlantılar\nDoğrulama & \nSonuç\nWeb aramasıyla destekleme \nKaynak ve kanıt gösterme\nİstenen formatta çıktı\nRapor, grafik veya tablo\nGüven katmanı Kaynak gösterimi - İzlenebilirlik - Doğruluk Kontrolü\n*Katılımcılardan yalnızca analiz yapan değil; soruyu anlayan, analizi planlayan, uygun araçları kullanan, sonuçlarını doğrulayan ve karar destek çıktısına dönüştüren uçtan uca bir agentic \nçözüm geliştirmeleri beklenmektedir.",
+    "links": []
+  },
+  {
+    "page": 8,
+    "text": "Veri Keşfi & Temini \nbddk.org.tr üzerinde Veriler bölümündeki:\n• Haftalık Bülten\n• Aylık Bülten\n• FinTürk - İllere Göre\nİlgili bölümlerdeki veriler 2021 Ocak – 2026 Haziran \naralığında haftalık ve aylık olarak alınacaktır.\nNot: BDDK’nın paylaştığı verilerden bazıları paylaşım \nbaşlangıcından itibaren kümülatif giderken, bazı verilerde yıllık \nbazda kümülatif gitmektedir. Verilerin ayrıştırılarak düzenlenmesi \nönemlidir.",
+    "links": []
+  },
+  {
+    "page": 9,
+    "text": "Veri Keşfi & Temini \nevds3.tcmb.gov.tr/tumSeriler\nSeriler içerisindeki tüm veriler 2021 Ocak – 2026 Haziran \naralığında alınacaktır.\nBuradaki veriler günlük – haftalık – aylık olarak \nfarklılaşabilmektedir.",
+    "links": []
+  },
+  {
+    "page": 10,
+    "text": "Agentic Analtyics Motoru\nDoğal dilde gelen soruyu ilgili tool’lara yönlendirip yanıtı verebilmelidir:\n•Lakehouse Tool: Hazırlanan veri havuzunda doğal dil ile veri keşfi, sorgulama, birleştirme ve analiz işlemlerini gerçekleştirir.\n•Web Search Tool: İhtiyaç duyulan bilgi ve verileri internet üzerinden araştırarak analizi zenginleştirir.\n•Web URL Agent Tool: Belirlenen web adreslerindeki içerik ve verileri doğrudan okuyarak analiz sürecine dahil eder. Örnek olarak \nexcel, pdf, resim ve text gibi çeşitli kaynakları url üzerinden alıp anlam çıkartabilmelidir.\n•Anomali Tool: Veri setlerindeki olağandışı hareketleri, aykırı değerleri ve beklenen davranıştan sapmaları otomatik olarak tespit \nve analiz edebilmelidir.\n•Causality Tool: Veriler arasında görülen ilişkilerin neden-sonuç ilişkisi taşıyıp taşımadığını incelemeye yardımcı olur.\n•Change Detection Tool: Zaman serilerindeki trend, seviye veya davranış değişimlerini ve önemli kırılma noktalarını tespit eder.",
+    "links": []
+  },
+  {
+    "page": 11,
+    "text": "Verinin Analizi ve Doğrulama \nSonuçları – Örnek Süreç\nBDDK ve EVDS verilerini kullanarak aşağıdaki adımları sırasıyla gerçekleştiriniz. \n01\n2021-2025 yılları arasındaki 60 aylık veriden Türkiye’de kullanılan toplam konut kredilerinin dağılımını aylık olarak \ngösteriniz. Buna ek olarak konut kredisi faiz oranlarını da gösteriniz. Burada Faiz oranlarının düştüğü dönemlerde \nkredi miktarı nasıl değişim göstermiş, faiz oranı düştüğü halde kredi miktarının yükselmediği dönemler olmuş mu?\n02\n03\nKonut kredisi ve faiz oranları tablosunu bozmadan sadece konut kredisi tutarlarını enflasyondan arındırır \nmısın?\nBu tabloyu hiç bozmadan yeni bir sutun olarak konut fiyat endeksini getirebilir misin? Faiz \noranlarının düştüğü halde kredilerin artmamasının sebebi fiyat artışı olabilir mi?",
+    "links": []
+  },
+  {
+    "page": 12,
+    "text": "Verinin Analizi ve Doğrulama \nSonuçları – Örnek Süreç",
+    "links": []
+  },
+  {
+    "page": 13,
+    "text": "Verinin Analizi ve Doğrulama \nSonuçları – Örnek Süreç\nDemo günü Lakehouse verileri dışında prompt içerisinde URL verilerek, ilgili kaynaktan çeşitli verilerek \nistenecektir. Bunların içerisinde pdf, excel, resim veya ilgili yazı bölümlerinden anlam çıkartılması istenecektir:\nhttps://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/piyasa-verileri\nKıymetli Madenler Piyasası Verileri altındaki Altın İşlemleri pdf inden çeşitli değerleri kullanıp anlam \nçıkartılması istenebilebilir.\nhttps://www.borsaistanbul.com/endeks/xtumy \nDemo aşamasında çalışılan senaryoya göre Bist100 endeksi günlük ve ya aylık bazda değişimi istenebilir.",
+    "links": []
+  },
+  {
+    "page": 14,
+    "text": "01\n02\nMentorluk Süreci\nMaster Mentorlar\nHackathon sürecinde alan uzmanlığıyla ve \ndeneyimiyle mentorların / takımların \nihtiyaç duyduğu yönlendirmeyi sağlayan \nüst düzey rehberlerimiz. \nSorumlu olduğu takımlara hackathon \nsürecinde yol gösteren, teknik konularda \nyönlendirme yapan ve takımların doğru \nyaklaşımı benimsemesine destek olan \nrehberlerimiz. \nAbdullah Bilgin, \nMürsel Taşgın, Burçin Önen\nMentorlar\nYaklaşık 30 kişilik mentor \nekibi\n",
+    "links": []
+  },
+  {
+    "page": 15,
+    "text": "Online Çalışma - Slack \nHackathon kick off toplantısının ardından; tüm yarı finalist takımlar, mentorlar ve KKB proje sorumluları “Slack” \niletişim kanalı üzerinden süreci takip edecektir.\n",
+    "links": []
+  },
+  {
+    "page": 16,
+    "text": "Proje Takvimi\nOnline \nÇalışma\nİlk 10 Takımın \nAçıklanması\n7 Eylül\nTakımlarla online \nbuluşma yapılması ve \nbriefin paylaşılması\nAçılış \nToplantısı\nHackathonun online \nolarak Slack üzerinden \ngerçekleştirilmesi, \nmentorluk alarak proje \ngeliştirmesi\n7 - 20 Eylül\nTakımların projelerinin \nincelenmesi ve final \ngününe katılmaya \nhakkazanan ilk 10 \ntakımın açıklanması\n5 Ekim\nJüri sunumlarının \nyapılması, dereceye \ngiren takımların \naçıklanması ve \nödüllerin verilmesi\nFinal Günü\n17 Ekim\n",
+    "links": []
+  },
+  {
+    "page": 17,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?",
+    "links": []
+  },
+  {
+    "page": 18,
+    "text": "Hangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?\nÖnemli Konular\nPython ana geliştirme dili olacak. Özel bir gereksinim olmadığı sürece ek bir dil ile geliştirme \nyapılmaması gerekmektedir. Frontend tarafında dilediğiniz framework ve dili kullanmakta \nözgürsünüz.",
+    "links": []
+  },
+  {
+    "page": 19,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?",
+    "links": []
+  },
+  {
+    "page": 20,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?\nAçık kaynak (open-weights) dil modellerinin kullanılması beklenmektedir (Qwen, Mistral, gpt-oss, Kimi vb.).\nAçık kaynak kütüphanelerin kullanılması beklenmektedir (pypdf, Pandas, DuckDB, Plotly, LanceDB)",
+    "links": []
+  },
+  {
+    "page": 21,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?",
+    "links": []
+  },
+  {
+    "page": 22,
+    "text": "Hangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?\nÖnemli Konular\nGeliştirme ortamı ne olmalı?\nTakımlar kendi geliştirme ortamlarını kullanıp, kodlarını github.com üzerine gizli olarak tutmalıdır (Private Repo). \nGeliştirme teslimatları github.com üzerinden KKB’ye erişim verilerek sağlanacaktır. ",
+    "links": []
+  },
+  {
+    "page": 23,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?",
+    "links": []
+  },
+  {
+    "page": 24,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?\nDemo gününde çalışmaya hazır olan, canlıda deploy edilmiş bir çözüm beklenmektedir. Bunun yanında tüm \nmimari çizimler, dokümanlar, kod reposu, veri tabanı tanımları vb. gibi tüm teknik bilgiler KKB ile paylaşılacaktır. ",
+    "links": []
+  },
+  {
+    "page": 25,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?",
+    "links": []
+  },
+  {
+    "page": 26,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?\nİlgili konuyla ilgili gerçek senaryonun çalıştırılması ve sonucun üretilmesi beklenmektedir. Takımların, \ndemo gününde kendilerine sunulacak girdilerle çıktı üretmeleri beklenmektedir.",
+    "links": []
+  },
+  {
+    "page": 27,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?",
+    "links": []
+  },
+  {
+    "page": 28,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?\nHayır. Dış kaynaklı (üçüncü taraf) LLM API servisleri kullanılamaz. Geliştirme süreçlerinde yalnızca \nKloudeks platformu üzerinden erişilebilen açık kaynaklı dil modelleri kullanılmalıdır.",
+    "links": []
+  },
+  {
+    "page": 29,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?",
+    "links": []
+  },
+  {
+    "page": 30,
+    "text": "Önemli Konular\nHangi dil ve kütüphaneler kullanılacak?\nHangi kütüphaneler, LLM’ler, teknolojiler kullanılacak?\nGeliştirme ortamı ne olmalı?\nÇıktı olarak ne bekleniyor?\nDemo gününde takımları ne bekliyor?\nBulut Yapay Zeka servislerini kullanabilir miyiz?\nHangi araçlar, hangi iletişim metodları kullanılacak?\nBu konuda Slack üzerinden yönlendirmelerimizi takip edebilirsiniz.",
+    "links": []
+  },
+  {
+    "page": 31,
+    "text": "Teşekkürler\n2026",
+    "links": []
+  }
+]

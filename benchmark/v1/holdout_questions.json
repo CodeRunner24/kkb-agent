@@ -1,0 +1,234 @@
+[
+  {
+    "id": "F01-001",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2022 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "answer_fields": [
+      "months",
+      "count"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "R01-001",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2022-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "T01-001",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2022 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "answer_fields": [
+      "year",
+      "count",
+      "threshold_pct"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "Z01-001",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2022 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct",
+      "house_price_index_2023_100"
+    ]
+  },
+  {
+    "id": "F01-002",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2023 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "answer_fields": [
+      "months",
+      "count"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "R01-002",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2023-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "T01-002",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2023 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "answer_fields": [
+      "year",
+      "count",
+      "threshold_pct"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "Z01-002",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2023 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct",
+      "house_price_index_2023_100"
+    ]
+  },
+  {
+    "id": "F01-003",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2024 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "answer_fields": [
+      "months",
+      "count"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "R01-003",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2024-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "T01-003",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2024 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "answer_fields": [
+      "year",
+      "count",
+      "threshold_pct"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "Z01-003",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2024 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct",
+      "house_price_index_2023_100"
+    ]
+  },
+  {
+    "id": "F01-004",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2025 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "answer_fields": [
+      "months",
+      "count"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "R01-004",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2025-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "answer_fields": [
+      "period",
+      "value",
+      "unit"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "T01-004",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2025 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "answer_fields": [
+      "year",
+      "count",
+      "threshold_pct"
+    ],
+    "row_fields": null
+  },
+  {
+    "id": "Z01-004",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2025 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "answer_fields": [
+      "rows"
+    ],
+    "row_fields": [
+      "month",
+      "housing_loans_million_try",
+      "housing_loan_rate_pct",
+      "house_price_index_2023_100"
+    ]
+  }
+]

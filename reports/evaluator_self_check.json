@@ -1,0 +1,6 @@
+{
+  "kind": "evaluator_self_check_not_agent_run",
+  "reference_echo_passed": 30,
+  "empty_submission_passed": 0,
+  "total": 30
+}

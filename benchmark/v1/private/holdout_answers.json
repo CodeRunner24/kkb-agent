@@ -1,0 +1,810 @@
+[
+  {
+    "id": "F01-001",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2022 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "months": [],
+        "count": 0
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2021/12/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "delta(rate)<0 AND delta(stock)<=0",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "R01-001",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2022-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2022-12",
+        "value": 1015730.641244998,
+        "unit": "2025 fiyatlarıyla milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.TUKFIY2025.GENEL"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2022/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_tukfiy2025/batch_0000.json"
+    ],
+    "oracle_formula": "nominal*100/CPI_2025_100",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "T01-001",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2022 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "year": "2022",
+        "count": 0,
+        "threshold_pct": 30
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "count(monthly_mean_rate>30); strict inequality",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "Z01-001",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2022 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2022-01",
+            "housing_loans_million_try": 300667.0,
+            "housing_loan_rate_pct": 18.245,
+            "house_price_index_2023_100": 29.95
+          },
+          {
+            "month": "2022-02",
+            "housing_loans_million_try": 303986.0,
+            "housing_loan_rate_pct": 17.7975,
+            "house_price_index_2023_100": 32.3
+          },
+          {
+            "month": "2022-03",
+            "housing_loans_million_try": 310966.0,
+            "housing_loan_rate_pct": 17.9675,
+            "house_price_index_2023_100": 35.39
+          },
+          {
+            "month": "2022-04",
+            "housing_loans_million_try": 321058.0,
+            "housing_loan_rate_pct": 18.238,
+            "house_price_index_2023_100": 39.44
+          },
+          {
+            "month": "2022-05",
+            "housing_loans_million_try": 331761.0,
+            "housing_loan_rate_pct": 18.419999999999998,
+            "house_price_index_2023_100": 44.56
+          },
+          {
+            "month": "2022-06",
+            "housing_loans_million_try": 346952.0,
+            "housing_loan_rate_pct": 18.177500000000002,
+            "house_price_index_2023_100": 49.53
+          },
+          {
+            "month": "2022-07",
+            "housing_loans_million_try": 349959.0,
+            "housing_loan_rate_pct": 18.304000000000002,
+            "house_price_index_2023_100": 53.04
+          },
+          {
+            "month": "2022-08",
+            "housing_loans_million_try": 353474.0,
+            "housing_loan_rate_pct": 18.61,
+            "house_price_index_2023_100": 56.26
+          },
+          {
+            "month": "2022-09",
+            "housing_loans_million_try": 354392.0,
+            "housing_loan_rate_pct": 20.258,
+            "house_price_index_2023_100": 59.48
+          },
+          {
+            "month": "2022-10",
+            "housing_loans_million_try": 354883.0,
+            "housing_loan_rate_pct": 20.982499999999998,
+            "house_price_index_2023_100": 62.09
+          },
+          {
+            "month": "2022-11",
+            "housing_loans_million_try": 356255.0,
+            "housing_loan_rate_pct": 21.575,
+            "house_price_index_2023_100": 64.2
+          },
+          {
+            "month": "2022-12",
+            "housing_loans_million_try": 360075.0,
+            "housing_loan_rate_pct": 20.564,
+            "house_price_index_2023_100": 66.85
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KFE.TR",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2022/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kfe/batch_0000.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "state preservation + monthly joins",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "F01-002",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2023 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "months": [
+          "2023-12"
+        ],
+        "count": 1
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2022/12/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "delta(rate)<0 AND delta(stock)<=0",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "R01-002",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2023-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2023-12",
+        "value": 750229.1365438019,
+        "unit": "2025 fiyatlarıyla milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.TUKFIY2025.GENEL"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_tukfiy2025/batch_0000.json"
+    ],
+    "oracle_formula": "nominal*100/CPI_2025_100",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "T01-002",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2023 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "year": "2023",
+        "count": 6,
+        "threshold_pct": 30
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "count(monthly_mean_rate>30); strict inequality",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "Z01-002",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2023 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2023-01",
+            "housing_loans_million_try": 362695.0,
+            "housing_loan_rate_pct": 21.65,
+            "house_price_index_2023_100": 73.88
+          },
+          {
+            "month": "2023-02",
+            "housing_loans_million_try": 367891.0,
+            "housing_loan_rate_pct": 21.0125,
+            "house_price_index_2023_100": 78.4
+          },
+          {
+            "month": "2023-03",
+            "housing_loans_million_try": 391782.0,
+            "housing_loan_rate_pct": 17.606,
+            "house_price_index_2023_100": 84.68
+          },
+          {
+            "month": "2023-04",
+            "housing_loans_million_try": 410564.0,
+            "housing_loan_rate_pct": 18.5875,
+            "house_price_index_2023_100": 87.55
+          },
+          {
+            "month": "2023-05",
+            "housing_loans_million_try": 432835.0,
+            "housing_loan_rate_pct": 18.5625,
+            "house_price_index_2023_100": 91.12
+          },
+          {
+            "month": "2023-06",
+            "housing_loans_million_try": 438466.0,
+            "housing_loan_rate_pct": 21.294,
+            "house_price_index_2023_100": 95.66
+          },
+          {
+            "month": "2023-07",
+            "housing_loans_million_try": 441780.0,
+            "housing_loan_rate_pct": 32.24,
+            "house_price_index_2023_100": 101.87
+          },
+          {
+            "month": "2023-08",
+            "housing_loans_million_try": 447315.0,
+            "housing_loan_rate_pct": 36.22,
+            "house_price_index_2023_100": 108.97
+          },
+          {
+            "month": "2023-09",
+            "housing_loans_million_try": 445908.0,
+            "housing_loan_rate_pct": 40.245999999999995,
+            "house_price_index_2023_100": 116.18
+          },
+          {
+            "month": "2023-10",
+            "housing_loans_million_try": 443033.0,
+            "housing_loan_rate_pct": 41.5275,
+            "house_price_index_2023_100": 119.18
+          },
+          {
+            "month": "2023-11",
+            "housing_loans_million_try": 440412.0,
+            "housing_loan_rate_pct": 42.15,
+            "house_price_index_2023_100": 120.07
+          },
+          {
+            "month": "2023-12",
+            "housing_loans_million_try": 438222.0,
+            "housing_loan_rate_pct": 42.088,
+            "house_price_index_2023_100": 122.43
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KFE.TR",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2023/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kfe/batch_0000.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "state preservation + monthly joins",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "F01-003",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2024 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "months": [
+          "2024-01"
+        ],
+        "count": 1
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "delta(rate)<0 AND delta(stock)<=0",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "R01-003",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2024-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2024-12",
+        "value": 607415.6896543022,
+        "unit": "2025 fiyatlarıyla milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.TUKFIY2025.GENEL"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_tukfiy2025/batch_0000.json"
+    ],
+    "oracle_formula": "nominal*100/CPI_2025_100",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "T01-003",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2024 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "year": "2024",
+        "count": 12,
+        "threshold_pct": 30
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "count(monthly_mean_rate>30); strict inequality",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "Z01-003",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2024 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2024-01",
+            "housing_loans_million_try": 436688.0,
+            "housing_loan_rate_pct": 41.5775,
+            "house_price_index_2023_100": 125.71
+          },
+          {
+            "month": "2024-02",
+            "housing_loans_million_try": 438203.0,
+            "housing_loan_rate_pct": 40.965,
+            "house_price_index_2023_100": 129.87
+          },
+          {
+            "month": "2024-03",
+            "housing_loans_million_try": 444323.0,
+            "housing_loan_rate_pct": 42.302,
+            "house_price_index_2023_100": 131.49
+          },
+          {
+            "month": "2024-04",
+            "housing_loans_million_try": 444367.0,
+            "housing_loan_rate_pct": 44.72,
+            "house_price_index_2023_100": 132.7
+          },
+          {
+            "month": "2024-05",
+            "housing_loans_million_try": 446895.0,
+            "housing_loan_rate_pct": 44.694,
+            "house_price_index_2023_100": 137.9
+          },
+          {
+            "month": "2024-06",
+            "housing_loans_million_try": 446932.0,
+            "housing_loan_rate_pct": 44.4825,
+            "house_price_index_2023_100": 140.03
+          },
+          {
+            "month": "2024-07",
+            "housing_loans_million_try": 450578.0,
+            "housing_loan_rate_pct": 44.0975,
+            "house_price_index_2023_100": 141.33
+          },
+          {
+            "month": "2024-08",
+            "housing_loans_million_try": 456695.0,
+            "housing_loan_rate_pct": 43.53,
+            "house_price_index_2023_100": 146.5
+          },
+          {
+            "month": "2024-09",
+            "housing_loans_million_try": 465313.0,
+            "housing_loan_rate_pct": 43.15,
+            "house_price_index_2023_100": 148.01
+          },
+          {
+            "month": "2024-10",
+            "housing_loans_million_try": 480472.0,
+            "housing_loan_rate_pct": 41.5175,
+            "house_price_index_2023_100": 151.08
+          },
+          {
+            "month": "2024-11",
+            "housing_loans_million_try": 496122.0,
+            "housing_loan_rate_pct": 41.236000000000004,
+            "house_price_index_2023_100": 155.38
+          },
+          {
+            "month": "2024-12",
+            "housing_loans_million_try": 512259.0,
+            "housing_loan_rate_pct": 41.055,
+            "house_price_index_2023_100": 158.46
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KFE.TR",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2024/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kfe/batch_0000.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "state preservation + monthly joins",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "F01-004",
+    "family": "F01",
+    "split": "holdout",
+    "question": "2025 yılında aylık ortalama konut kredi faizinin önceki aya göre düştüğü, BDDK aylık Sektör/Toplam konut kredisi stokunun ise artmadığı ayları listele. Ocak için önceki Aralık ayını kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "months": [],
+        "count": 0
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "delta(rate)<0 AND delta(stock)<=0",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "R01-004",
+    "family": "R01",
+    "split": "holdout",
+    "question": "2025-12 BDDK aylık Sektör/Toplam konut kredisi stokunu EVDS TP.TUKFIY2025.GENEL ile 2025=100 fiyat bazında reel milyon TL olarak hesapla.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2025-12",
+        "value": 615081.6926561022,
+        "unit": "2025 fiyatlarıyla milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.TUKFIY2025.GENEL"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2025/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_tukfiy2025/batch_0000.json"
+    ],
+    "oracle_formula": "nominal*100/CPI_2025_100",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "T01-004",
+    "family": "T01",
+    "split": "holdout",
+    "question": "2025 yılında haftalık konut kredi faizinin aylık aritmetik ortalaması %30 üzerinde olan kaç ay var?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "year": "2025",
+        "count": 12,
+        "threshold_pct": 30
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "count(monthly_mean_rate>30); strict inequality",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "Z01-004",
+    "family": "Z01",
+    "split": "holdout",
+    "question": "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle.",
+    "turns": [
+      "2025 yılı BDDK aylık Sektör/Toplam konut kredisi stokunu ay ay getir.",
+      "Bu tabloyu bozmadan haftalık konut kredi faizinin aylık aritmetik ortalamasını ekle.",
+      "Mevcut satır ve sütunları koruyarak TCMB konut fiyat endeksini (2023=100) ekle."
+    ],
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2025-01",
+            "housing_loans_million_try": 523455.0,
+            "housing_loan_rate_pct": 40.536,
+            "house_price_index_2023_100": 165.88
+          },
+          {
+            "month": "2025-02",
+            "housing_loans_million_try": 535029.0,
+            "housing_loan_rate_pct": 39.975,
+            "house_price_index_2023_100": 170.55
+          },
+          {
+            "month": "2025-03",
+            "housing_loans_million_try": 548385.0,
+            "housing_loan_rate_pct": 39.38,
+            "house_price_index_2023_100": 173.88
+          },
+          {
+            "month": "2025-04",
+            "housing_loans_million_try": 561793.0,
+            "housing_loan_rate_pct": 39.5625,
+            "house_price_index_2023_100": 176.41
+          },
+          {
+            "month": "2025-05",
+            "housing_loans_million_try": 575453.0,
+            "housing_loan_rate_pct": 42.14,
+            "house_price_index_2023_100": 182.33
+          },
+          {
+            "month": "2025-06",
+            "housing_loans_million_try": 583265.0,
+            "housing_loan_rate_pct": 43.47,
+            "house_price_index_2023_100": 185.96
+          },
+          {
+            "month": "2025-07",
+            "housing_loans_million_try": 594607.0,
+            "housing_loan_rate_pct": 42.5625,
+            "house_price_index_2023_100": 187.78
+          },
+          {
+            "month": "2025-08",
+            "housing_loans_million_try": 608694.0,
+            "housing_loan_rate_pct": 40.36,
+            "house_price_index_2023_100": 192.44
+          },
+          {
+            "month": "2025-09",
+            "housing_loans_million_try": 623765.0,
+            "housing_loan_rate_pct": 38.8,
+            "house_price_index_2023_100": 195.66
+          },
+          {
+            "month": "2025-10",
+            "housing_loans_million_try": 642144.0,
+            "housing_loan_rate_pct": 37.94,
+            "house_price_index_2023_100": 198.87
+          },
+          {
+            "month": "2025-11",
+            "housing_loans_million_try": 658770.0,
+            "housing_loan_rate_pct": 37.7625,
+            "house_price_index_2023_100": 204.04
+          },
+          {
+            "month": "2025-12",
+            "housing_loans_million_try": 678970.0,
+            "housing_loan_rate_pct": 37.29,
+            "house_price_index_2023_100": 204.36
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KFE.TR",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2025/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/02/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/03/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/04/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/06/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/07/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/08/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/09/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/10/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kfe/batch_0000.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "state preservation + monthly joins",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  }
+]

@@ -1,0 +1,229 @@
+{
+  "files": [
+    {
+      "schema_name": "bronze",
+      "table_name": "evds_datagroups",
+      "schema_path": "bronze/",
+      "table_path": "evds_datagroups/",
+      "file_path": "ducklake-01a0a1e5-5d42-7749-8bc2-ea5732ef152b.parquet",
+      "record_count": 678,
+      "begin_snapshot": 5,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "bronze",
+      "table_name": "evds_series",
+      "schema_path": "bronze/",
+      "table_path": "evds_series/",
+      "file_path": "ducklake-01a0a1e5-5ef0-7121-88cc-d42ba425519e.parquet",
+      "record_count": 31782,
+      "begin_snapshot": 6,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "bronze",
+      "table_name": "evds_observations",
+      "schema_path": "bronze/",
+      "table_path": "evds_observations/",
+      "file_path": "ducklake-01a0a1e5-b539-7e95-bd40-dc9ff0b98482.parquet",
+      "record_count": 5413827,
+      "begin_snapshot": 7,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "bronze",
+      "table_name": "bddk_monthly_cells",
+      "schema_path": "bronze/",
+      "table_path": "bddk_monthly_cells/",
+      "file_path": "ducklake-01a0a1e5-c6f5-75b7-86b0-ddcb6a142f6c.parquet",
+      "record_count": 1334850,
+      "begin_snapshot": 8,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "bronze",
+      "table_name": "bddk_weekly_items",
+      "schema_path": "bronze/",
+      "table_path": "bddk_weekly_items/",
+      "file_path": "ducklake-01a0a1e5-cbdc-7d01-92c0-13185b4ddc32.parquet",
+      "record_count": 201,
+      "begin_snapshot": 9,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "bronze",
+      "table_name": "bddk_weekly_cells",
+      "schema_path": "bronze/",
+      "table_path": "bddk_weekly_cells/",
+      "file_path": "ducklake-01a0a1e6-1893-7b07-ae9a-13bfe3f42119.parquet",
+      "record_count": 1577544,
+      "begin_snapshot": 10,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "bronze",
+      "table_name": "bddk_finturk_cells",
+      "schema_path": "bronze/",
+      "table_path": "bddk_finturk_cells/",
+      "file_path": "ducklake-01a0a1e6-2307-79eb-8063-0d90f22341f8.parquet",
+      "record_count": 905620,
+      "begin_snapshot": 11,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "bronze",
+      "table_name": "bddk_documents",
+      "schema_path": "bronze/",
+      "table_path": "bddk_documents/",
+      "file_path": "ducklake-01a0a1e6-2f50-75a2-9d8f-d859bbac9008.parquet",
+      "record_count": 28,
+      "begin_snapshot": 12,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "meta",
+      "table_name": "series_catalog",
+      "schema_path": "meta/",
+      "table_path": "series_catalog/",
+      "file_path": "ducklake-01a0a1e6-34b3-7479-b3fb-9d48b0f843c0.parquet",
+      "record_count": 32575,
+      "begin_snapshot": 15,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "meta",
+      "table_name": "quality_issues",
+      "schema_path": "meta/",
+      "table_path": "quality_issues/",
+      "file_path": "ducklake-01a0a1e6-3723-7eb8-a64b-1ae5a839bd72.parquet",
+      "record_count": 4762,
+      "begin_snapshot": 16,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "silver",
+      "table_name": "observations",
+      "schema_path": "silver/",
+      "table_path": "observations/",
+      "file_path": "ducklake-01a0a1e6-51e5-7d49-8735-d062efb168d2.parquet",
+      "record_count": 9229313,
+      "begin_snapshot": 18,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "silver",
+      "table_name": "observations_monthly",
+      "schema_path": "silver/",
+      "table_path": "observations_monthly/",
+      "file_path": "ducklake-01a0a1e6-5df5-7848-a994-8ad7e0a6270a.parquet",
+      "record_count": 2555057,
+      "begin_snapshot": 18,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "silver",
+      "table_name": "series",
+      "schema_path": "silver/",
+      "table_path": "series/",
+      "file_path": "ducklake-01a0a1e6-610c-71d3-b73e-c5ff27d89e7e.parquet",
+      "record_count": 31464,
+      "begin_snapshot": 18,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "silver",
+      "table_name": "series_breaks",
+      "schema_path": "silver/",
+      "table_path": "series_breaks/",
+      "file_path": "ducklake-01a0a1e6-5fd3-7005-973a-16f7b31953d8.parquet",
+      "record_count": 12,
+      "begin_snapshot": 18,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "gold",
+      "table_name": "housing_finance_monthly",
+      "schema_path": "gold/",
+      "table_path": "housing_finance_monthly/",
+      "file_path": "ducklake-01a0a1e6-6bdd-764d-b0d6-f24ebe3341a8.parquet",
+      "record_count": 66,
+      "begin_snapshot": 19,
+      "end_snapshot": 20,
+      "file_end_snapshot": 20
+    },
+    {
+      "schema_name": "gold",
+      "table_name": "housing_finance_monthly_columns",
+      "schema_path": "gold/",
+      "table_path": "housing_finance_monthly_columns/",
+      "file_path": "ducklake-01a0a1e6-6bf6-7cce-aa27-99f8521a5d9c.parquet",
+      "record_count": 25,
+      "begin_snapshot": 19,
+      "end_snapshot": 20,
+      "file_end_snapshot": 20
+    },
+    {
+      "schema_name": "gold",
+      "table_name": "housing_finance_monthly",
+      "schema_path": "gold/",
+      "table_path": "housing_finance_monthly/",
+      "file_path": "ducklake-01a0a44c-9ed5-72fd-85a1-6a2e498edc31.parquet",
+      "record_count": 66,
+      "begin_snapshot": 20,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    },
+    {
+      "schema_name": "gold",
+      "table_name": "housing_finance_monthly_columns",
+      "schema_path": "gold/",
+      "table_path": "housing_finance_monthly_columns/",
+      "file_path": "ducklake-01a0a44c-9fe2-778b-9279-0705e63a9d55.parquet",
+      "record_count": 25,
+      "begin_snapshot": 20,
+      "end_snapshot": null,
+      "file_end_snapshot": null
+    }
+  ],
+  "metadata": [
+    [
+      "version",
+      "1.0",
+      null,
+      null
+    ],
+    [
+      "created_by",
+      "DuckDB d8cdaa33fd",
+      null,
+      null
+    ],
+    [
+      "data_path",
+      "C:/Users/atak6/Downloads/KKB/data/lakehouse/data/",
+      null,
+      null
+    ],
+    [
+      "encrypted",
+      "false",
+      null,
+      null
+    ]
+  ],
+  "delete_file_count": 0
+}

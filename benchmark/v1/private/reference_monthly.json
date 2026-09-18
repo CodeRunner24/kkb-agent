@@ -1,0 +1,530 @@
+[
+  {
+    "month": "2021-01",
+    "housing_loans_million_try": 276785.0,
+    "housing_loan_rate_pct": 18.387999999999998,
+    "cpi_index_2025_100": 16.12513498,
+    "house_price_index_2023_100": 16.49,
+    "housing_loans_real_million_try_2025_prices": 1716481.7556150467
+  },
+  {
+    "month": "2021-02",
+    "housing_loans_million_try": 276263.0,
+    "housing_loan_rate_pct": 17.985,
+    "cpi_index_2025_100": 16.27152721,
+    "house_price_index_2023_100": 16.98,
+    "housing_loans_real_million_try_2025_prices": 1697830.7963017568
+  },
+  {
+    "month": "2021-03",
+    "housing_loans_million_try": 276687.0,
+    "housing_loan_rate_pct": 17.735,
+    "cpi_index_2025_100": 16.44650676,
+    "house_price_index_2023_100": 17.32,
+    "housing_loans_real_million_try_2025_prices": 1682345.0963637948
+  },
+  {
+    "month": "2021-04",
+    "housing_loans_million_try": 276326.0,
+    "housing_loan_rate_pct": 18.134,
+    "cpi_index_2025_100": 16.72264145,
+    "house_price_index_2023_100": 17.86,
+    "housing_loans_real_million_try_2025_prices": 1652406.4145380573
+  },
+  {
+    "month": "2021-05",
+    "housing_loans_million_try": 275130.0,
+    "housing_loan_rate_pct": 17.835,
+    "cpi_index_2025_100": 16.8712327,
+    "house_price_index_2023_100": 18.27,
+    "housing_loans_real_million_try_2025_prices": 1630764.0638493474
+  },
+  {
+    "month": "2021-06",
+    "housing_loans_million_try": 277346.0,
+    "housing_loan_rate_pct": 17.9,
+    "cpi_index_2025_100": 17.1988874,
+    "house_price_index_2023_100": 18.76,
+    "housing_loans_real_million_try_2025_prices": 1612581.055679218
+  },
+  {
+    "month": "2021-07",
+    "housing_loans_million_try": 277867.0,
+    "housing_loan_rate_pct": 17.934,
+    "cpi_index_2025_100": 17.50926405,
+    "house_price_index_2023_100": 19.41,
+    "housing_loans_real_million_try_2025_prices": 1586971.3267588767
+  },
+  {
+    "month": "2021-08",
+    "housing_loans_million_try": 280037.0,
+    "housing_loan_rate_pct": 17.8625,
+    "cpi_index_2025_100": 17.7052914,
+    "house_price_index_2023_100": 19.99,
+    "housing_loans_real_million_try_2025_prices": 1581657.108450641
+  },
+  {
+    "month": "2021-09",
+    "housing_loans_million_try": 282831.0,
+    "housing_loan_rate_pct": 17.895,
+    "cpi_index_2025_100": 17.92707877,
+    "house_price_index_2023_100": 20.77,
+    "housing_loans_real_million_try_2025_prices": 1577674.776959771
+  },
+  {
+    "month": "2021-10",
+    "housing_loans_million_try": 285384.0,
+    "housing_loan_rate_pct": 17.82,
+    "cpi_index_2025_100": 18.35620276,
+    "house_price_index_2023_100": 21.65,
+    "housing_loans_real_million_try_2025_prices": 1554700.6302517003
+  },
+  {
+    "month": "2021-11",
+    "housing_loans_million_try": 291641.0,
+    "housing_loan_rate_pct": 17.0975,
+    "cpi_index_2025_100": 19.00083118,
+    "house_price_index_2023_100": 23.22,
+    "housing_loans_real_million_try_2025_prices": 1534885.4859937765
+  },
+  {
+    "month": "2021-12",
+    "housing_loans_million_try": 298896.0,
+    "housing_loan_rate_pct": 17.308,
+    "cpi_index_2025_100": 21.58028731,
+    "house_price_index_2023_100": 26.54,
+    "housing_loans_real_million_try_2025_prices": 1385041.8009101104
+  },
+  {
+    "month": "2022-01",
+    "housing_loans_million_try": 300667.0,
+    "housing_loan_rate_pct": 18.245,
+    "cpi_index_2025_100": 23.97659609,
+    "house_price_index_2023_100": 29.95,
+    "housing_loans_real_million_try_2025_prices": 1254002.0229368596
+  },
+  {
+    "month": "2022-02",
+    "housing_loans_million_try": 303986.0,
+    "housing_loan_rate_pct": 17.7975,
+    "cpi_index_2025_100": 25.1295134,
+    "house_price_index_2023_100": 32.3,
+    "housing_loans_real_million_try_2025_prices": 1209677.223594787
+  },
+  {
+    "month": "2022-03",
+    "housing_loans_million_try": 310966.0,
+    "housing_loan_rate_pct": 17.9675,
+    "cpi_index_2025_100": 26.50264734,
+    "house_price_index_2023_100": 35.39,
+    "housing_loans_real_million_try_2025_prices": 1173339.3876115321
+  },
+  {
+    "month": "2022-04",
+    "housing_loans_million_try": 321058.0,
+    "housing_loan_rate_pct": 18.238,
+    "cpi_index_2025_100": 28.42365261,
+    "house_price_index_2023_100": 39.44,
+    "housing_loans_real_million_try_2025_prices": 1129545.1869090374
+  },
+  {
+    "month": "2022-05",
+    "housing_loans_million_try": 331761.0,
+    "housing_loan_rate_pct": 18.419999999999998,
+    "cpi_index_2025_100": 29.27090546,
+    "house_price_index_2023_100": 44.56,
+    "housing_loans_real_million_try_2025_prices": 1133415.5701242867
+  },
+  {
+    "month": "2022-06",
+    "housing_loans_million_try": 346952.0,
+    "housing_loan_rate_pct": 18.177500000000002,
+    "cpi_index_2025_100": 30.72037698,
+    "house_price_index_2023_100": 49.53,
+    "housing_loans_real_million_try_2025_prices": 1129387.1824095044
+  },
+  {
+    "month": "2022-07",
+    "housing_loans_million_try": 349959.0,
+    "housing_loan_rate_pct": 18.304000000000002,
+    "cpi_index_2025_100": 31.44699761,
+    "house_price_index_2023_100": 53.04,
+    "housing_loans_real_million_try_2025_prices": 1112853.4569186175
+  },
+  {
+    "month": "2022-08",
+    "housing_loans_million_try": 353474.0,
+    "housing_loan_rate_pct": 18.61,
+    "cpi_index_2025_100": 31.90627966,
+    "house_price_index_2023_100": 56.26,
+    "housing_loans_real_million_try_2025_prices": 1107850.8800358206
+  },
+  {
+    "month": "2022-09",
+    "housing_loans_million_try": 354392.0,
+    "housing_loan_rate_pct": 20.258,
+    "cpi_index_2025_100": 32.88767303,
+    "house_price_index_2023_100": 59.48,
+    "housing_loans_real_million_try_2025_prices": 1077583.080069925
+  },
+  {
+    "month": "2022-10",
+    "housing_loans_million_try": 354883.0,
+    "housing_loan_rate_pct": 20.982499999999998,
+    "cpi_index_2025_100": 34.05347034,
+    "house_price_index_2023_100": 62.09,
+    "housing_loans_real_million_try_2025_prices": 1042134.6090625782
+  },
+  {
+    "month": "2022-11",
+    "housing_loans_million_try": 356255.0,
+    "housing_loan_rate_pct": 21.575,
+    "cpi_index_2025_100": 35.035492,
+    "house_price_index_2023_100": 64.2,
+    "housing_loans_real_million_try_2025_prices": 1016840.2944077395
+  },
+  {
+    "month": "2022-12",
+    "housing_loans_million_try": 360075.0,
+    "housing_loan_rate_pct": 20.564,
+    "cpi_index_2025_100": 35.44985111,
+    "house_price_index_2023_100": 66.85,
+    "housing_loans_real_million_try_2025_prices": 1015730.641244998
+  },
+  {
+    "month": "2023-01",
+    "housing_loans_million_try": 362695.0,
+    "housing_loan_rate_pct": 21.65,
+    "cpi_index_2025_100": 37.80689159,
+    "house_price_index_2023_100": 73.88,
+    "housing_loans_real_million_try_2025_prices": 959335.6786198566
+  },
+  {
+    "month": "2023-02",
+    "housing_loans_million_try": 367891.0,
+    "housing_loan_rate_pct": 21.0125,
+    "cpi_index_2025_100": 38.99593573,
+    "house_price_index_2023_100": 78.4,
+    "housing_loans_real_million_try_2025_prices": 943408.5709526325
+  },
+  {
+    "month": "2023-03",
+    "housing_loans_million_try": 391782.0,
+    "housing_loan_rate_pct": 17.606,
+    "cpi_index_2025_100": 39.88873981,
+    "house_price_index_2023_100": 84.68,
+    "housing_loans_real_million_try_2025_prices": 982186.9576881978
+  },
+  {
+    "month": "2023-04",
+    "housing_loans_million_try": 410564.0,
+    "housing_loan_rate_pct": 18.5875,
+    "cpi_index_2025_100": 40.84028928,
+    "house_price_index_2023_100": 87.55,
+    "housing_loans_real_million_try_2025_prices": 1005291.6060050003
+  },
+  {
+    "month": "2023-05",
+    "housing_loans_million_try": 432835.0,
+    "housing_loan_rate_pct": 18.5625,
+    "cpi_index_2025_100": 40.85788148,
+    "house_price_index_2023_100": 91.12,
+    "housing_loans_real_million_try_2025_prices": 1059367.2122032891
+  },
+  {
+    "month": "2023-06",
+    "housing_loans_million_try": 438466.0,
+    "housing_loan_rate_pct": 21.294,
+    "cpi_index_2025_100": 42.459714,
+    "house_price_index_2023_100": 95.66,
+    "housing_loans_real_million_try_2025_prices": 1032663.5737584102
+  },
+  {
+    "month": "2023-07",
+    "housing_loans_million_try": 441780.0,
+    "housing_loan_rate_pct": 32.24,
+    "cpi_index_2025_100": 46.48864164,
+    "house_price_index_2023_100": 101.87,
+    "housing_loans_real_million_try_2025_prices": 950296.64110444
+  },
+  {
+    "month": "2023-08",
+    "housing_loans_million_try": 447315.0,
+    "housing_loan_rate_pct": 36.22,
+    "cpi_index_2025_100": 50.71296836,
+    "house_price_index_2023_100": 108.97,
+    "housing_loans_real_million_try_2025_prices": 882052.4896602602
+  },
+  {
+    "month": "2023-09",
+    "housing_loans_million_try": 445908.0,
+    "housing_loan_rate_pct": 40.245999999999995,
+    "cpi_index_2025_100": 53.12341372,
+    "house_price_index_2023_100": 116.18,
+    "housing_loans_real_million_try_2025_prices": 839381.2987061931
+  },
+  {
+    "month": "2023-10",
+    "housing_loans_million_try": 443033.0,
+    "housing_loan_rate_pct": 41.5275,
+    "cpi_index_2025_100": 54.9476619,
+    "house_price_index_2023_100": 119.18,
+    "housing_loans_real_million_try_2025_prices": 806281.8046858514
+  },
+  {
+    "month": "2023-11",
+    "housing_loans_million_try": 440412.0,
+    "housing_loan_rate_pct": 42.15,
+    "cpi_index_2025_100": 56.75054812,
+    "house_price_index_2023_100": 120.07,
+    "housing_loans_real_million_try_2025_prices": 776048.8921952636
+  },
+  {
+    "month": "2023-12",
+    "housing_loans_million_try": 438222.0,
+    "housing_loan_rate_pct": 42.088,
+    "cpi_index_2025_100": 58.41175431,
+    "house_price_index_2023_100": 122.43,
+    "housing_loans_real_million_try_2025_prices": 750229.1365438019
+  },
+  {
+    "month": "2024-01",
+    "housing_loans_million_try": 436688.0,
+    "housing_loan_rate_pct": 41.5775,
+    "cpi_index_2025_100": 62.32727511,
+    "house_price_index_2023_100": 125.71,
+    "housing_loans_real_million_try_2025_prices": 700637.0793995071
+  },
+  {
+    "month": "2024-02",
+    "housing_loans_million_try": 438203.0,
+    "housing_loan_rate_pct": 40.965,
+    "cpi_index_2025_100": 65.15019471,
+    "house_price_index_2023_100": 129.87,
+    "housing_loans_real_million_try_2025_prices": 672604.2829964707
+  },
+  {
+    "month": "2024-03",
+    "housing_loans_million_try": 444323.0,
+    "housing_loan_rate_pct": 42.302,
+    "cpi_index_2025_100": 67.21068098,
+    "house_price_index_2023_100": 131.49,
+    "housing_loans_real_million_try_2025_prices": 661089.8647675031
+  },
+  {
+    "month": "2024-04",
+    "housing_loans_million_try": 444367.0,
+    "housing_loan_rate_pct": 44.72,
+    "cpi_index_2025_100": 69.34781897,
+    "house_price_index_2023_100": 132.7,
+    "housing_loans_real_million_try_2025_prices": 640780.0657613097
+  },
+  {
+    "month": "2024-05",
+    "housing_loans_million_try": 446895.0,
+    "housing_loan_rate_pct": 44.694,
+    "cpi_index_2025_100": 71.6834975,
+    "house_price_index_2023_100": 137.9,
+    "housing_loans_real_million_try_2025_prices": 623428.0072620619
+  },
+  {
+    "month": "2024-06",
+    "housing_loans_million_try": 446932.0,
+    "housing_loan_rate_pct": 44.4825,
+    "cpi_index_2025_100": 72.85966164,
+    "house_price_index_2023_100": 140.03,
+    "housing_loans_real_million_try_2025_prices": 613414.8717410925
+  },
+  {
+    "month": "2024-07",
+    "housing_loans_million_try": 450578.0,
+    "housing_loan_rate_pct": 44.0975,
+    "cpi_index_2025_100": 75.2097909,
+    "house_price_index_2023_100": 141.33,
+    "housing_loans_real_million_try_2025_prices": 599094.871303518
+  },
+  {
+    "month": "2024-08",
+    "housing_loans_million_try": 456695.0,
+    "housing_loan_rate_pct": 43.53,
+    "cpi_index_2025_100": 77.0707942,
+    "house_price_index_2023_100": 146.5,
+    "housing_loans_real_million_try_2025_prices": 592565.5817362786
+  },
+  {
+    "month": "2024-09",
+    "housing_loans_million_try": 465313.0,
+    "housing_loan_rate_pct": 43.15,
+    "cpi_index_2025_100": 79.35840832,
+    "house_price_index_2023_100": 148.01,
+    "housing_loans_real_million_try_2025_prices": 586343.6652152855
+  },
+  {
+    "month": "2024-10",
+    "housing_loans_million_try": 480472.0,
+    "housing_loan_rate_pct": 41.5175,
+    "cpi_index_2025_100": 81.64382342,
+    "house_price_index_2023_100": 151.08,
+    "housing_loans_real_million_try_2025_prices": 588497.6718058754
+  },
+  {
+    "month": "2024-11",
+    "housing_loans_million_try": 496122.0,
+    "housing_loan_rate_pct": 41.236000000000004,
+    "cpi_index_2025_100": 83.47592526,
+    "house_price_index_2023_100": 155.38,
+    "housing_loans_real_million_try_2025_prices": 594329.4410391301
+  },
+  {
+    "month": "2024-12",
+    "housing_loans_million_try": 512259.0,
+    "housing_loan_rate_pct": 41.055,
+    "cpi_index_2025_100": 84.33417324,
+    "house_price_index_2023_100": 158.46,
+    "housing_loans_real_million_try_2025_prices": 607415.6896543022
+  },
+  {
+    "month": "2025-01",
+    "housing_loans_million_try": 523455.0,
+    "housing_loan_rate_pct": 40.536,
+    "cpi_index_2025_100": 88.57829117,
+    "house_price_index_2023_100": 165.88,
+    "housing_loans_real_million_try_2025_prices": 590951.7931378717
+  },
+  {
+    "month": "2025-02",
+    "housing_loans_million_try": 535029.0,
+    "housing_loan_rate_pct": 39.975,
+    "cpi_index_2025_100": 90.59196963,
+    "house_price_index_2023_100": 170.55,
+    "housing_loans_real_million_try_2025_prices": 590592.082482797
+  },
+  {
+    "month": "2025-03",
+    "housing_loans_million_try": 548385.0,
+    "housing_loan_rate_pct": 39.38,
+    "cpi_index_2025_100": 92.82052423,
+    "house_price_index_2023_100": 173.88,
+    "housing_loans_real_million_try_2025_prices": 590801.446715768
+  },
+  {
+    "month": "2025-04",
+    "housing_loans_million_try": 561793.0,
+    "housing_loan_rate_pct": 39.5625,
+    "cpi_index_2025_100": 95.6019765,
+    "house_price_index_2023_100": 176.41,
+    "housing_loans_real_million_try_2025_prices": 587637.432370449
+  },
+  {
+    "month": "2025-05",
+    "housing_loans_million_try": 575453.0,
+    "housing_loan_rate_pct": 42.14,
+    "cpi_index_2025_100": 97.06307144,
+    "house_price_index_2023_100": 182.33,
+    "housing_loans_real_million_try_2025_prices": 592865.0221580089
+  },
+  {
+    "month": "2025-06",
+    "housing_loans_million_try": 583265.0,
+    "housing_loan_rate_pct": 43.47,
+    "cpi_index_2025_100": 98.39599463,
+    "house_price_index_2023_100": 185.96,
+    "housing_loans_real_million_try_2025_prices": 592773.1125573358
+  },
+  {
+    "month": "2025-07",
+    "housing_loans_million_try": 594607.0,
+    "housing_loan_rate_pct": 42.5625,
+    "cpi_index_2025_100": 100.4219248,
+    "house_price_index_2023_100": 187.78,
+    "housing_loans_real_million_try_2025_prices": 592108.7463561543
+  },
+  {
+    "month": "2025-08",
+    "housing_loans_million_try": 608694.0,
+    "housing_loan_rate_pct": 40.36,
+    "cpi_index_2025_100": 102.46576131,
+    "house_price_index_2023_100": 192.44,
+    "housing_loans_real_million_try_2025_prices": 594046.2377071074
+  },
+  {
+    "month": "2025-09",
+    "housing_loans_million_try": 623765.0,
+    "housing_loan_rate_pct": 38.8,
+    "cpi_index_2025_100": 105.78000589,
+    "house_price_index_2023_100": 195.66,
+    "housing_loans_real_million_try_2025_prices": 589681.3814215983
+  },
+  {
+    "month": "2025-10",
+    "housing_loans_million_try": 642144.0,
+    "housing_loan_rate_pct": 37.94,
+    "cpi_index_2025_100": 108.47758107,
+    "house_price_index_2023_100": 198.87,
+    "housing_loans_real_million_try_2025_prices": 591960.1024156576
+  },
+  {
+    "month": "2025-11",
+    "housing_loans_million_try": 658770.0,
+    "housing_loan_rate_pct": 37.7625,
+    "cpi_index_2025_100": 109.41593639,
+    "house_price_index_2023_100": 204.04,
+    "housing_loans_real_million_try_2025_prices": 602078.6566701703
+  },
+  {
+    "month": "2025-12",
+    "housing_loans_million_try": 678970.0,
+    "housing_loan_rate_pct": 37.29,
+    "cpi_index_2025_100": 110.38696292,
+    "house_price_index_2023_100": 204.36,
+    "housing_loans_real_million_try_2025_prices": 615081.6926561022
+  },
+  {
+    "month": "2026-01",
+    "housing_loans_million_try": 691343.0,
+    "housing_loan_rate_pct": 36.238,
+    "cpi_index_2025_100": 115.73,
+    "house_price_index_2023_100": 211.73,
+    "housing_loans_real_million_try_2025_prices": 597375.7884731703
+  },
+  {
+    "month": "2026-02",
+    "housing_loans_million_try": 715799.0,
+    "housing_loan_rate_pct": 35.155,
+    "cpi_index_2025_100": 119.16,
+    "house_price_index_2023_100": 215.4,
+    "housing_loans_real_million_try_2025_prices": 600704.0953340047
+  },
+  {
+    "month": "2026-03",
+    "housing_loans_million_try": 741972.0,
+    "housing_loan_rate_pct": 34.655,
+    "cpi_index_2025_100": 121.47,
+    "house_price_index_2023_100": 219.52,
+    "housing_loans_real_million_try_2025_prices": 610827.3647814275
+  },
+  {
+    "month": "2026-04",
+    "housing_loans_million_try": 767314.0,
+    "housing_loan_rate_pct": 36.615,
+    "cpi_index_2025_100": 126.55,
+    "house_price_index_2023_100": 223.32,
+    "housing_loans_real_million_try_2025_prices": 606332.6748320822
+  },
+  {
+    "month": "2026-05",
+    "housing_loans_million_try": 782918.0,
+    "housing_loan_rate_pct": 38.426,
+    "cpi_index_2025_100": 128.72,
+    "house_price_index_2023_100": 226.99,
+    "housing_loans_real_million_try_2025_prices": 608233.374766936
+  },
+  {
+    "month": "2026-06",
+    "housing_loans_million_try": 801438.0,
+    "housing_loan_rate_pct": 40.335,
+    "cpi_index_2025_100": 129.99,
+    "house_price_index_2023_100": 231.34,
+    "housing_loans_real_million_try_2025_prices": 616538.1952457881
+  }
+]

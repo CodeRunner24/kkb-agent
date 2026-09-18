@@ -1,0 +1,47 @@
+[
+  {
+    "severity": "info",
+    "issue_type": "empty_series",
+    "count": 1114
+  },
+  {
+    "severity": "info",
+    "issue_type": "missing_periods",
+    "count": 884
+  },
+  {
+    "severity": "info",
+    "issue_type": "source_coverage_break",
+    "count": 12
+  },
+  {
+    "severity": "review",
+    "issue_type": "ytd_cumulative_candidate",
+    "count": 71
+  },
+  {
+    "severity": "warning",
+    "issue_type": "duplicate_item_name",
+    "count": 116
+  },
+  {
+    "severity": "warning",
+    "issue_type": "non_friday_week",
+    "count": 14
+  },
+  {
+    "severity": "warning",
+    "issue_type": "non_standard_money_unit",
+    "count": 2
+  },
+  {
+    "severity": "warning",
+    "issue_type": "out_of_scope_period",
+    "count": 2523
+  },
+  {
+    "severity": "warning",
+    "issue_type": "row_label_changed",
+    "count": 26
+  }
+]

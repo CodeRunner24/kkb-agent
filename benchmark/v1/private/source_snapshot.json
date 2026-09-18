@@ -1,0 +1,416 @@
+{
+  "data/raw/full_202101_202606/bddk/monthly/2021/01/table_04.json": {
+    "sha256": "0df55af415cf21b5c953748bc8ea7251e0bba8825de716b8bfd0aee790d46008",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:48.402234+00:00",
+    "metadata_sha256": "a6c8cc6a074468957ff0b7185fe6c7efc0a9ab0492b68149fd326cec47b6e8f8"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/02/table_04.json": {
+    "sha256": "e77d0576dbfbf964908c2766bbcdcfdd0fc32cde7415b41223a15a13005400e3",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:49.638755+00:00",
+    "metadata_sha256": "234cf9f5281275a20c0536b633ac20ae08d04a52e72cd6a553be51d5c203f488"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/03/table_04.json": {
+    "sha256": "4cdac1319e700cb5ea54cc58bb0139900275c86ed4ce48376dc24b4a76f347dd",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:50.823498+00:00",
+    "metadata_sha256": "c7cc129df31c13248e88247a27fa4e2de2619477ef530fe87962b047b669e84e"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/04/table_04.json": {
+    "sha256": "022b772e553088c8885534335cec672ac081cc85f5f4b099d20225310c26fb01",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:51.902516+00:00",
+    "metadata_sha256": "0dff7656c42ed0cd1b3eca206626bae8a172ecff969df52ebfe99827e4269472"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/05/table_04.json": {
+    "sha256": "18110def59fb6bc185f5762fe47428474f1c15c4fb9efce6e63afe8140548c5e",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:53.106627+00:00",
+    "metadata_sha256": "ed97545cde0a1d339cdf85be29b3755968fff1c0993e009706ebf5beb02280e1"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/06/table_04.json": {
+    "sha256": "5598ef3245b0e3fa9bd4828aab35ca4b8ea6a79983d41ce3d565bd9ba2c31a8a",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:54.226381+00:00",
+    "metadata_sha256": "88287f7f3bf14669d9c7214a50646b0dc0f4555474831f81b6896fcc93677f4b"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/07/table_04.json": {
+    "sha256": "04245b46fa049fdf626c60548ad74d62eb2eaa4237754206dec4bb077a38bf9f",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:55.315941+00:00",
+    "metadata_sha256": "c1bedc0d881945ef614d4f7e86beabd0d25852c8ba173a6a2995b5946cb25656"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/08/table_04.json": {
+    "sha256": "4ef840f5615d15fa0b79a8c2c8e80b4c1f3a92f49fc3345c631f0a486f7a6de2",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:56.040185+00:00",
+    "metadata_sha256": "0e09c61e9c78cd132cec17e9dac451fc896c2d8792cf02ec64e03e7049004846"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/09/table_04.json": {
+    "sha256": "1bb8ef2aa09e354b9e9d416c1bbae67c67982dc3eb1602ae8344c09511a2ed2d",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:56.839208+00:00",
+    "metadata_sha256": "7ce02307980fdc8357a001894917090dca89b59b2c1b88618386b126a5f9a2fd"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/10/table_04.json": {
+    "sha256": "cc884d6546fcc9777c4d3e6534f1e42d32d11fb930f30c5cb1a6046676865aa3",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:57.657471+00:00",
+    "metadata_sha256": "f232759bccdbed835ad063e25ca91dba8da19e7ab4bec4b6e3ce9aaa9e8ac047"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/11/table_04.json": {
+    "sha256": "176a1efca35c3093e60812026a8261a6a51b445555d032c303597758e484de6a",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:58.358863+00:00",
+    "metadata_sha256": "3964640c2cf64d1971a0063d8c669ed27dae429d99d6c1501a3709a28f2e043e"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2021/12/table_04.json": {
+    "sha256": "e2ab2a1e3366fd2f5e8b34aa84926908c4b9425707c67e8d0abb672e275f3a02",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:59.128767+00:00",
+    "metadata_sha256": "a206b8849688dd2068ed2eaf763d52f5bf88df03f985be38d251c8ac17a6da0f"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/01/table_04.json": {
+    "sha256": "ebdea4870a56307bd0087f3a3768b74a125a79a5ca0a326640c345840171e574",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:47:59.899561+00:00",
+    "metadata_sha256": "e50bf69e79dba6f0974faf9151ec960e751c1528b113083a40de1edfef3dcc13"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/02/table_04.json": {
+    "sha256": "fa6ace107a5852726e0e80637b099106324bbbba5f6ee9417da4db3be996e25f",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:00.641855+00:00",
+    "metadata_sha256": "29b2983427fbcd80e8f8612049fcec2eab9a1d4c5380020b20af3a32a6bbbc90"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/03/table_04.json": {
+    "sha256": "8b5dcd18461f9fe68e0708f521231ad1f4dba414ef44f645f834b0ce38a05a69",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:01.433590+00:00",
+    "metadata_sha256": "b43f69545d88cf7fce9a96db94d7c9a62cd144d2955f838fe6c82cd7f50fab88"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/04/table_04.json": {
+    "sha256": "e97b35aaf77e74983b9e27cb73dab1c3fb684e72d64f5ef1d6d0721f9b6f8769",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:02.251188+00:00",
+    "metadata_sha256": "63131f7e2498f69b73bad2c2b735beac4c667a569ecd9ca3a736ac04782c5a80"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/05/table_04.json": {
+    "sha256": "4a9d8ed7ac616ae34c5343d3054d909feb5e93d503223799add5bcdd01ea5e77",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:03.042355+00:00",
+    "metadata_sha256": "6f264eb276fb5ca12d30efe4612a7a9d19b48444d33189a18d9f08891d7f3872"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/06/table_04.json": {
+    "sha256": "82df2f211a364f6de5c3e01df84e758ca5024fe1265ad6339f862cf55faf87c1",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:03.730892+00:00",
+    "metadata_sha256": "39f32579362047462fa3064f76a5e9970674651ca2ad09d6df64a6073382ae83"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/07/table_04.json": {
+    "sha256": "ec9b955aee9a2e867ca521da93c624fa5be0c5dec094b8e593d154742fd2b026",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:04.554182+00:00",
+    "metadata_sha256": "5db13eba1c59165343d1e21aada9b6d06a75ce8871844d019c643d89f98142bf"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/08/table_04.json": {
+    "sha256": "212bbefa6105bbcd68bea337325332a0b084c145cb108b3974e3b9a24549861e",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:05.373066+00:00",
+    "metadata_sha256": "9d47db94ed05a24c2daf5a91ed6bcc518288baf4efbc3117cf7ccaf5d7095ee6"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/09/table_04.json": {
+    "sha256": "10843c21f467d825f15e2762a7bc73f19378c9f030ca4535148d4d46974a27ef",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:06.123833+00:00",
+    "metadata_sha256": "ae4b1060b809f27bf1a291f4e8f941a3bfb41c95200f991107b42ced4f3a8f67"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/10/table_04.json": {
+    "sha256": "c8b55399a654203b49706b5ff6f15860cd73d973e2f3b1e2bfa84e822ce98a5d",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:06.987738+00:00",
+    "metadata_sha256": "67bd02e09af335f99bc886a099def25031cd63f0e022411ca49079ac0439e8c1"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/11/table_04.json": {
+    "sha256": "1d6e2d2536745a0992a34003911e67538598f63e0ffd1af30ada5d4b8623fdf5",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:07.715374+00:00",
+    "metadata_sha256": "f83f1bdece8bb38bd6561476bec5079909852913dbf0aa22af18256dae6526f7"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2022/12/table_04.json": {
+    "sha256": "f21641375cddf802f014e146c4de83868a50e5c89de94f65e9264f17c38c8d39",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:08.463364+00:00",
+    "metadata_sha256": "3eadaea0880141f9e6bd87703aab1ba6d6268d1b6c9f8846bb5dcdbea0fa0b12"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/01/table_04.json": {
+    "sha256": "aaa5ee943abeb7d292681796d136d44210a1daa5b69d3279e360709ad5ebb308",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:09.282183+00:00",
+    "metadata_sha256": "9bcd169aedf25cce236c7c5a5cae0f839f3d57aa5cb260963b21dc8f50a860fc"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/02/table_04.json": {
+    "sha256": "0e241b4084af816d15004d252e19a1bf15ae6af2e0ae6db6dcefe0209a79f9c2",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:10.195672+00:00",
+    "metadata_sha256": "b922110d9670392622d03644f570e223d079e02b451bb3a62370297638cb7a8c"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/03/table_04.json": {
+    "sha256": "a6fc95a89a4942cc44bc41726715ed22de1ad239c3260ce4ae1d7a871aeeb5fd",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:10.960728+00:00",
+    "metadata_sha256": "672ddba8c73e7d6a1a875de7435c6baa93b53a71ee7b69363145ec544da4ceb9"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/04/table_04.json": {
+    "sha256": "39135c09f6f969a1410d1a1e62b7995f8218ad93e709d07334d2d7116ad7a496",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:11.734423+00:00",
+    "metadata_sha256": "30f9bc788738f595d5e1ec74f764e321d1a1358881461e5b3b88cc3499ab4c24"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/05/table_04.json": {
+    "sha256": "15aa7b35c57d49a1bb90b792c02bde5733d9f3cf359c0066656d19cfda240a73",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:12.564248+00:00",
+    "metadata_sha256": "4cf87c83fae8dedd1e08b1389984028e07272b3c2e3defe9127ccfe3e207d9fa"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/06/table_04.json": {
+    "sha256": "8a593eaeb78be470d5d8429688f32d85a2cad71d5cecf7fd1ed956f891749fef",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:13.257169+00:00",
+    "metadata_sha256": "111a7cd2ffecf4e8718cf6488e8b8bc3bd14dbe109fecc3a6136cab5e974db78"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/07/table_04.json": {
+    "sha256": "bdbc846e7613bde0e4351cde70afce8402137a17becace41bfe1c194908d170b",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:14.047021+00:00",
+    "metadata_sha256": "cc499ac638719f90c3a615bf74d07d96e766a4358b04fcdff317c7e62518daa0"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/08/table_04.json": {
+    "sha256": "10ae54aa1b3628d748587af68adb09e67dfa2bef866d07dd6d416447176a2464",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:14.833307+00:00",
+    "metadata_sha256": "536dde1186f3a0201e16fca0b86aa02db958e5e3c1b8ba5f4b4e195fb49df7a9"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/09/table_04.json": {
+    "sha256": "2d44dc0031083ad18400ab843643949aca04d3e486309445a686bdcb07b14ec2",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:15.614185+00:00",
+    "metadata_sha256": "9166528955f869fb1f7b5b8acf2a0fe4d859cec510b64b8fd8a9c8edd08e6106"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/10/table_04.json": {
+    "sha256": "1ce78e4b77a0a63ee8f8403b0a660120231bb86fb19f65e575b1045c10212729",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:16.355688+00:00",
+    "metadata_sha256": "2a233bbe58bb37ec576deb87289e3bd53a08f055654ea38b1d0c1249354381c5"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/11/table_04.json": {
+    "sha256": "84d0312b5e9f89da44ca8498e20c2dd013a37199a2bfa386a51c3fc9b2aefc64",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:17.136541+00:00",
+    "metadata_sha256": "249291f9ec83a4afc82736b2c9bbb47c546d16df309ecf2f095af3a5e2c1bc3e"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json": {
+    "sha256": "075dd6e9f8e6d29d53cccdfa558bdc903c44bd29fb5e166275f5306684f414f5",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:17.887081+00:00",
+    "metadata_sha256": "c647834daf654470d6a72959242a411479dee745a57b5c0965d259fc72b57b0e"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/01/table_04.json": {
+    "sha256": "920c3df081090c9ba26aaa235d60df95dc8688be9e7b290bb633d7bf2de0927f",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:18.663361+00:00",
+    "metadata_sha256": "bd7787d2a181eaf65835d0486681be92fa52943896657eb659f1df32b7a64f10"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/02/table_04.json": {
+    "sha256": "6dcb97b56dd938f48a62d29f2760234e67ae5dbddc1dcdae614397cebdee28b0",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:19.453255+00:00",
+    "metadata_sha256": "a593b09b907d7839161647c6183bb25d2f8020a6b2cde28376165eea651ef968"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/03/table_04.json": {
+    "sha256": "3f1db70cadefb64764222b65ddcb64ba620b2c6bd3991f9b1f7edf855a68ca35",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:20.155395+00:00",
+    "metadata_sha256": "56f21d9dc76988f6e9c20d7c080c68013cd0ba21914e1ddbe2c71511abbcf203"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/04/table_04.json": {
+    "sha256": "24b12fa63c35599b3c3dcc9fbd4aeb954e99435e08a2d4cd09282e7be87b3c3a",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:20.915546+00:00",
+    "metadata_sha256": "20857386f539a941a9a159b873c3f462733b14e84cdfb5d9d5ceb29246e0d171"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/05/table_04.json": {
+    "sha256": "c2b1855d711ab8c86a806c27fc6dd63e99d5a2b3fd601b2bb53a839103eac4c9",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:21.683758+00:00",
+    "metadata_sha256": "1320092b49715872ac7a7635eb7cd4531eba8c1013b4c73c090447b9f33bc1c8"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/06/table_04.json": {
+    "sha256": "681d4e751d4f694106c469f5686af1ceadb0fef18881ce5a108975b734fafe05",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:22.443296+00:00",
+    "metadata_sha256": "ce7153d99f557e3b319816988477e1a7e7acf68debaa117250a8f2f08702b8cd"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/07/table_04.json": {
+    "sha256": "49d88755b9ddb6c0f3a4d274cb2bfe31712813d6c533c33bcdadaaf913a639b6",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:23.136850+00:00",
+    "metadata_sha256": "a1cdf9ad8c316775c9ebad0f7600e864a6e3757b8d223ea01f7250eea3ddc15b"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/08/table_04.json": {
+    "sha256": "082422606d3c7dcda240842551f950c16ea11aa2512fbab6a1965aa22165b357",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:23.934777+00:00",
+    "metadata_sha256": "ef79bc09b49b324ce3f07332f3bc39b64379d4b9b67eb29b3b925ab55735f7b8"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/09/table_04.json": {
+    "sha256": "46580f9900bb593a18f7d0ec832cfa3076315f532e4bfb6f3d89beea1b1145cc",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:24.729942+00:00",
+    "metadata_sha256": "ea88296a43441714c3fca52336d9ac0e3c17ba62b144b4cd4991420bc29643ee"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/10/table_04.json": {
+    "sha256": "1e6ff5d26ecfe0c23eaf5a01e07754b682c7f5308588c5f35ebca278d00d3f37",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:25.426247+00:00",
+    "metadata_sha256": "082b99a6ca80a32d9fa5f5249c03746c9774623f84d2871be1fe52bb315dfdcd"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/11/table_04.json": {
+    "sha256": "46cbc24dbd7857357175e0048f5ae997bf334f8b514dc4991cd3e965dd5b35d2",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:26.205683+00:00",
+    "metadata_sha256": "fc2c63bd6f0a1ae64256d69a3a46f83a3d912aca3aad9fdac86df74c2e77dcc8"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json": {
+    "sha256": "b497b0e98a4fa55b5f06f012edec63cf0ed1ce4cb6b20c79d9a2fde62d817f29",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:26.983329+00:00",
+    "metadata_sha256": "17c9d1a7cbf766b46c690b050fd9cc5c7425dc7332798e6d677b10fa9ccbf28c"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/01/table_04.json": {
+    "sha256": "d7309c4a799df258ac498ba0a47e817fd5f738248727dd5f9b4e688c0eee47f6",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:27.664131+00:00",
+    "metadata_sha256": "c656747c3f2bb79804ee3d37a52019272ea498a7bac66afd6dd36d883a6b2932"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/02/table_04.json": {
+    "sha256": "dd5171fb348fecfac0c6d06eaa06b793a63fd85ecefc7118109c88ab2793c217",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:28.507923+00:00",
+    "metadata_sha256": "036d7aa50525e8ccd3ad26188db8a99beec0c32dfd6caa30a3b289289784175a"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/03/table_04.json": {
+    "sha256": "75019958a45ad68f14eba877fc18109603114556d8ad9ed07196920c56e205a5",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:29.327161+00:00",
+    "metadata_sha256": "c2ee94b406546da38db3a902b9f312ad797f6f6c469e61db8c60dd6e8bf34ea4"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/04/table_04.json": {
+    "sha256": "fa125b884d3d71c4fcfd3b37f5e80cf6b71eb73e72f7019bda014b6247fe1606",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:30.040527+00:00",
+    "metadata_sha256": "814da94b0529e6fe7e890505a5936c4c88a1d40201068855226f713f386d72c3"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/05/table_04.json": {
+    "sha256": "b466213c43dd4133181af9449219e7bede20b054881067c67f02f804230324b1",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:30.814476+00:00",
+    "metadata_sha256": "13551c9ec0d51426cc837e9107590987b790e0ceea9b1a53a4f2868ed9e7d342"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/06/table_04.json": {
+    "sha256": "9c3e569e3149a756435f8657952ad3c310c9bf271c97a10cac8b36651b45519b",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:31.610015+00:00",
+    "metadata_sha256": "9bf0b11296a689be0fb1ae002edc44d3c107c111227337e964716415c59e90a9"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/07/table_04.json": {
+    "sha256": "135c4238edc5eeb2d1f5d1ff69035325ca02c473688a3057c530a6f1542e112f",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:32.333640+00:00",
+    "metadata_sha256": "8592cbc9fda19167796176e8e26e65f6aaef5dfbd4f89e360224ba858a651120"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/08/table_04.json": {
+    "sha256": "bc8a6b13e21cfa61676e756c1ad4707e34db866c01d12d1d48e441719782266f",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:33.109336+00:00",
+    "metadata_sha256": "de37e6e9e06b1e162a0dbf227b8450e1c3d531407da11300a4161c8bf7f0811a"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/09/table_04.json": {
+    "sha256": "841582ba2eb2a7468de7b3bb15e419b9d967a2728cfc9eb6e3c92a7bd0d8c378",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:33.899501+00:00",
+    "metadata_sha256": "414471190cbb2d3a3a3dda2bfa75dfc59d5ea3c9fb3f67e79ed4875b85f95bbc"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/10/table_04.json": {
+    "sha256": "83542d1cf02b9083ed1e9e63c64f0f80fcc440227506645033f9f720b4402453",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:34.613833+00:00",
+    "metadata_sha256": "af2f3b8fff8caf361c0f4f1ffc4b36ba7a477716918af2b78bc33d7583b5abe1"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/11/table_04.json": {
+    "sha256": "6ce98b57f9019a8ce8444ceac6b457acf9c6566331a518b24238b5ae6f26b133",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:35.379704+00:00",
+    "metadata_sha256": "fab45941d224126e26b75009aa1cd288bd9380077c9cbb85c68b316b49aed5c1"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2025/12/table_04.json": {
+    "sha256": "056c23e79235babdb212cd50b700f1101b8dcca865cb8e119838ebc2011f0617",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:36.188723+00:00",
+    "metadata_sha256": "d67af0a48f64d1845ba435808847ab7101ae4ccfec68f3cb6031f7ba913837b6"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2026/01/table_04.json": {
+    "sha256": "263f0055e18d965762b3d2e394311f125d68f06ff58a1a369378e426bae45218",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:36.925759+00:00",
+    "metadata_sha256": "597a329c9a97218f7994e7dacf61beb85e0c403cbbf15bec7b7c12032a650c47"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2026/02/table_04.json": {
+    "sha256": "fc4b31b0d3358b65da57f0d4422a9bcace9fa6f22902159571122ab13759ec95",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:37.675209+00:00",
+    "metadata_sha256": "65ec69787c418964bc41a21513e087f2efd2d7f25e5f2d0ad04fb80d9825bb77"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2026/03/table_04.json": {
+    "sha256": "da787526e0a188f08fb92a7d1f1d21ae195e98b6d4fe8aed5f513ca132b505f4",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:38.438554+00:00",
+    "metadata_sha256": "29de26e6cd93215a6b94f9e1e8d0c5d67deef87238cd9f7ff6792a713e2cdfa7"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2026/04/table_04.json": {
+    "sha256": "6ec564686b6d9c5ecba7f4009487fb296348b24e55fb6d5395d9f581f7237125",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:39.167756+00:00",
+    "metadata_sha256": "bb6f8584f56fb7bdf9ebfb8a89d898d8e784aae5c8feca974752a7da3110815a"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2026/05/table_04.json": {
+    "sha256": "8686cf13cfd8819a785cdde4af0eabeb8a069ea01613ce0b3ba651a84129624c",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:39.981102+00:00",
+    "metadata_sha256": "df44a3377c28cf4d4105144b159ba003fffa1d00f4b0053021ab7a1be020d1af"
+  },
+  "data/raw/full_202101_202606/bddk/monthly/2026/06/table_04.json": {
+    "sha256": "41646140d23e396ee3e13c7e072f9095c2d0edc58d444d00bfeee11fb39fb425",
+    "url": "https://www.bddk.org.tr/BultenAylik/tr/Home/BasitRaporGetir",
+    "retrieved_at_utc": "2026-09-14T18:48:40.782250+00:00",
+    "metadata_sha256": "ce13a07b76ec66a4932d0a49b0051407ea2895c3ae02a6953e9e3e253d56cde8"
+  },
+  "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json": {
+    "sha256": "26b17b9e50f6f07648ea19ebfb5c3159ce8c09b95588d4d7e5bc45b2e1fe2e9b",
+    "url": "https://evds3.tcmb.gov.tr/igmevdsms-dis/fe",
+    "retrieved_at_utc": "2026-09-14T18:38:03.966593+00:00",
+    "metadata_sha256": "e34df6e06eb7e230693c901f25a7e054b44ecaa4178c24e9e35e5ce1479f4381"
+  },
+  "data/raw/full_202101_202606/evds/observations/bie_tukfiy2025/batch_0000.json": {
+    "sha256": "9f1d39b1309715275209d0ea280b72f21d907906f9ac3286fd41419c1cf7e453",
+    "url": "https://evds3.tcmb.gov.tr/igmevdsms-dis/fe",
+    "retrieved_at_utc": "2026-09-14T18:42:43.175811+00:00",
+    "metadata_sha256": "9fdd43d3791f4b0779718b98dab82734b5268e033527e816f976e283cf6baec0"
+  },
+  "data/raw/full_202101_202606/evds/observations/bie_kfe/batch_0000.json": {
+    "sha256": "40ae7ca65d7e8327f25d874d2314dcdf3fce98381dc901751f75b882ff31e065",
+    "url": "https://evds3.tcmb.gov.tr/igmevdsms-dis/fe",
+    "retrieved_at_utc": "2026-09-14T18:37:59.829102+00:00",
+    "metadata_sha256": "6021454addf93761a3d3a494e5fa406cb283913b60cf7d1d52904df306cb61c2"
+  }
+}

@@ -1,0 +1,776 @@
+[
+  {
+    "id": "L01-001",
+    "family": "L01",
+    "split": "dev",
+    "question": "2021-02 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2021-02",
+        "value": 276263.0,
+        "unit": "milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2021/02/table_04.json"
+    ],
+    "oracle_formula": "source Toplam cell; no aggregation",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L02-001",
+    "family": "L02",
+    "split": "dev",
+    "question": "2021-02 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2021-02",
+        "value": 17.985,
+        "unit": "%"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "sum(non-null weekly values)/count; observation date month",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L03-001",
+    "family": "L03",
+    "split": "dev",
+    "question": "2021-01 ile 2021-02 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2021-02",
+        "base_period": "2021-01",
+        "value": -0.4029999999999987,
+        "unit": "yüzde puan"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "rate[current]-rate[previous]",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L04-001",
+    "family": "L04",
+    "split": "dev",
+    "question": "2021-02 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2021-02",
+        "base_period": "2021-01",
+        "value": -0.18859403508137973,
+        "unit": "%"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2021/01/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2021/02/table_04.json"
+    ],
+    "oracle_formula": "100*(current/previous-1)",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "J01-001",
+    "family": "J01",
+    "split": "dev",
+    "question": "2021-02 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2021-02",
+            "housing_loans_million_try": 276263.0,
+            "housing_loan_rate_pct": 17.985
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2021/02/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "join on YYYY-MM; stock is month-end, rate is average",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L01-002",
+    "family": "L01",
+    "split": "dev",
+    "question": "2022-06 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2022-06",
+        "value": 346952.0,
+        "unit": "milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2022/06/table_04.json"
+    ],
+    "oracle_formula": "source Toplam cell; no aggregation",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L02-002",
+    "family": "L02",
+    "split": "dev",
+    "question": "2022-06 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2022-06",
+        "value": 18.177500000000002,
+        "unit": "%"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "sum(non-null weekly values)/count; observation date month",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L03-002",
+    "family": "L03",
+    "split": "dev",
+    "question": "2022-05 ile 2022-06 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2022-06",
+        "base_period": "2022-05",
+        "value": -0.24249999999999616,
+        "unit": "yüzde puan"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "rate[current]-rate[previous]",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L04-002",
+    "family": "L04",
+    "split": "dev",
+    "question": "2022-06 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2022-06",
+        "base_period": "2022-05",
+        "value": 4.5788986650028285,
+        "unit": "%"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2022/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2022/06/table_04.json"
+    ],
+    "oracle_formula": "100*(current/previous-1)",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "J01-002",
+    "family": "J01",
+    "split": "dev",
+    "question": "2022-06 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2022-06",
+            "housing_loans_million_try": 346952.0,
+            "housing_loan_rate_pct": 18.177500000000002
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2022/06/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "join on YYYY-MM; stock is month-end, rate is average",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L01-003",
+    "family": "L01",
+    "split": "dev",
+    "question": "2023-12 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2023-12",
+        "value": 438222.0,
+        "unit": "milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json"
+    ],
+    "oracle_formula": "source Toplam cell; no aggregation",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L02-003",
+    "family": "L02",
+    "split": "dev",
+    "question": "2023-12 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2023-12",
+        "value": 42.088,
+        "unit": "%"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "sum(non-null weekly values)/count; observation date month",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L03-003",
+    "family": "L03",
+    "split": "dev",
+    "question": "2023-11 ile 2023-12 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2023-12",
+        "base_period": "2023-11",
+        "value": -0.06199999999999761,
+        "unit": "yüzde puan"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "rate[current]-rate[previous]",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L04-003",
+    "family": "L04",
+    "split": "dev",
+    "question": "2023-12 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2023-12",
+        "base_period": "2023-11",
+        "value": -0.49726165499577313,
+        "unit": "%"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2023/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json"
+    ],
+    "oracle_formula": "100*(current/previous-1)",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "J01-003",
+    "family": "J01",
+    "split": "dev",
+    "question": "2023-12 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2023-12",
+            "housing_loans_million_try": 438222.0,
+            "housing_loan_rate_pct": 42.088
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2023/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "join on YYYY-MM; stock is month-end, rate is average",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L01-004",
+    "family": "L01",
+    "split": "dev",
+    "question": "2024-12 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2024-12",
+        "value": 512259.0,
+        "unit": "milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json"
+    ],
+    "oracle_formula": "source Toplam cell; no aggregation",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L02-004",
+    "family": "L02",
+    "split": "dev",
+    "question": "2024-12 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2024-12",
+        "value": 41.055,
+        "unit": "%"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "sum(non-null weekly values)/count; observation date month",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L03-004",
+    "family": "L03",
+    "split": "dev",
+    "question": "2024-11 ile 2024-12 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2024-12",
+        "base_period": "2024-11",
+        "value": -0.1810000000000045,
+        "unit": "yüzde puan"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "rate[current]-rate[previous]",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L04-004",
+    "family": "L04",
+    "split": "dev",
+    "question": "2024-12 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2024-12",
+        "base_period": "2024-11",
+        "value": 3.252627377943318,
+        "unit": "%"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2024/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json"
+    ],
+    "oracle_formula": "100*(current/previous-1)",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "J01-004",
+    "family": "J01",
+    "split": "dev",
+    "question": "2024-12 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2024-12",
+            "housing_loans_million_try": 512259.0,
+            "housing_loan_rate_pct": 41.055
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2024/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "join on YYYY-MM; stock is month-end, rate is average",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L01-005",
+    "family": "L01",
+    "split": "dev",
+    "question": "2025-12 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2025-12",
+        "value": 678970.0,
+        "unit": "milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2025/12/table_04.json"
+    ],
+    "oracle_formula": "source Toplam cell; no aggregation",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L02-005",
+    "family": "L02",
+    "split": "dev",
+    "question": "2025-12 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2025-12",
+        "value": 37.29,
+        "unit": "%"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "sum(non-null weekly values)/count; observation date month",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L03-005",
+    "family": "L03",
+    "split": "dev",
+    "question": "2025-11 ile 2025-12 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2025-12",
+        "base_period": "2025-11",
+        "value": -0.4725000000000037,
+        "unit": "yüzde puan"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "rate[current]-rate[previous]",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L04-005",
+    "family": "L04",
+    "split": "dev",
+    "question": "2025-12 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2025-12",
+        "base_period": "2025-11",
+        "value": 3.0663205671175087,
+        "unit": "%"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2025/11/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2025/12/table_04.json"
+    ],
+    "oracle_formula": "100*(current/previous-1)",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "J01-005",
+    "family": "J01",
+    "split": "dev",
+    "question": "2025-12 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2025-12",
+            "housing_loans_million_try": 678970.0,
+            "housing_loan_rate_pct": 37.29
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2025/12/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "join on YYYY-MM; stock is month-end, rate is average",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L01-006",
+    "family": "L01",
+    "split": "dev",
+    "question": "2026-06 itibarıyla BDDK aylık bülteninde Sektör, Toplam konut kredisi stoku kaç milyon TL?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2026-06",
+        "value": 801438.0,
+        "unit": "milyon TL"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2026/06/table_04.json"
+    ],
+    "oracle_formula": "source Toplam cell; no aggregation",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L02-006",
+    "family": "L02",
+    "split": "dev",
+    "question": "2026-06 ayında EVDS TP.KTF12 haftalık konut kredi faizinin gözlem tarihine göre aritmetik aylık ortalaması yüzde kaç?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2026-06",
+        "value": 40.335,
+        "unit": "%"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "sum(non-null weekly values)/count; observation date month",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L03-006",
+    "family": "L03",
+    "split": "dev",
+    "question": "2026-05 ile 2026-06 arasında aylık ortalama konut kredi faizi kaç yüzde puan değişti? TP.KTF12 kullan.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2026-06",
+        "base_period": "2026-05",
+        "value": 1.908999999999999,
+        "unit": "yüzde puan"
+      },
+      "sources": [
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "rate[current]-rate[previous]",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "L04-006",
+    "family": "L04",
+    "split": "dev",
+    "question": "2026-06 ayında BDDK aylık Sektör/Toplam konut kredisi stokunun önceki aya göre yüzde değişimi nedir?",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "period": "2026-06",
+        "base_period": "2026-05",
+        "value": 2.365509542506361,
+        "unit": "%"
+      },
+      "sources": [
+        "bddk_monthly:t04:r002"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2026/05/table_04.json",
+      "data/raw/full_202101_202606/bddk/monthly/2026/06/table_04.json"
+    ],
+    "oracle_formula": "100*(current/previous-1)",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  },
+  {
+    "id": "J01-006",
+    "family": "J01",
+    "split": "dev",
+    "question": "2026-06 için BDDK aylık Sektör/Toplam konut kredisi ve EVDS haftalık konut kredi faizinin aylık aritmetik ortalamasını aynı satırda getir.",
+    "turns": null,
+    "expected": {
+      "answer": {
+        "rows": [
+          {
+            "month": "2026-06",
+            "housing_loans_million_try": 801438.0,
+            "housing_loan_rate_pct": 40.335
+          }
+        ]
+      },
+      "sources": [
+        "bddk_monthly:t04:r002",
+        "evds:TP.KTF12"
+      ]
+    },
+    "evidence_files": [
+      "data/raw/full_202101_202606/bddk/monthly/2026/06/table_04.json",
+      "data/raw/full_202101_202606/evds/observations/bie_kt100h/batch_0000.json"
+    ],
+    "oracle_formula": "join on YYYY-MM; stock is month-end, rate is average",
+    "abs_tolerance": 0.01,
+    "rel_tolerance": 1e-09,
+    "review_status": "raw_hash_verified_and_independently_computed; human_review_pending"
+  }
+]

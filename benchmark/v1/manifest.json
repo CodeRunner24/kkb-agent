@@ -1,0 +1,24 @@
+{
+  "version": "v1",
+  "cases": 46,
+  "dev": 30,
+  "holdout": 16,
+  "split_policy": "family-disjoint; do not tune on holdout",
+  "source_files": 69,
+  "human_review": "pending",
+  "agent_executed": false,
+  "limits": [
+    "housing subset only",
+    "does not test OCR/web/anomaly/causality/FinTurk/weekly credit yet",
+    "multi-turn scoring checks final structured table; tool traces require separate review"
+  ],
+  "files": {
+    "dev_questions.json": "1bf5e9773d4645f82b6720682daec1321713a7efd7a58d431b7b603f2dde191b",
+    "holdout_questions.json": "e330b831e32fb2108705991b442820369c1f85ac35932c0b1f88def67f76d661",
+    "prediction_example.json": "6fda7c928f4d69aaf702c17c0f615e4b68538b4e776f3681c5762e35c4998e80",
+    "private/dev_answers.json": "7f3ace56bf6d184cf7bd106d771faedc45011a6f9aeb0bb863b4db19ec77aa28",
+    "private/holdout_answers.json": "4b13940a33d22a824d872c66a0110449b00bf4de9a3eb37b0e6829a4e052d882",
+    "private/reference_monthly.json": "3b29911f28d1c844dcf55f1ad91daa0ae8da0628ee3f1c91dc6e87359631237b",
+    "private/source_snapshot.json": "a702d795d293be096ad012de33c631f27d44373b36556121a38121cdc2b6b093"
+  }
+}

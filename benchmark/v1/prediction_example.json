@@ -1,0 +1,14 @@
+{
+  "id": "L01-001",
+  "answer": {
+    "period": "2021-02",
+    "value": null,
+    "unit": "milyon TL"
+  },
+  "sources": [
+    "bddk_monthly:t04:r002"
+  ],
+  "latency_seconds": null,
+  "tool_calls": null,
+  "output_tokens": null
+}
