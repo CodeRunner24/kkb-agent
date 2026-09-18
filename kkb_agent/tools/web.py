@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 
 import pandas as pd
 import requests
+import truststore
 from pydantic import BaseModel, Field
 
 from pathlib import Path
@@ -26,10 +27,15 @@ from kkb_agent.tools.base import Source, Tool, ToolError, ToolOutput, find_date_
 ROOT = Path(__file__).resolve().parents[2]
 from kkb_agent.tools.documents import parse_number, parse_period, read_html, tidy_table  # noqa: F401 (re-exported)
 
+# Some servers (bddk.org.tr) omit the intermediate certificate. Browsers and the OS fetch it themselves, the
+# certifi bundle behind requests does not: every download failed with CERTIFICATE_VERIFY_FAILED and went to the
+# headless browser. The data pipeline verifies against the OS store the same way (data_collection/http.py).
+truststore.inject_into_ssl()
+
 MAX_BYTES = 25_000_000
 TIMEOUT = (10, 40)
 MAX_TEXT = 6_000
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
+USER_AGENT = documents.USER_AGENT
 BLOCKED_STATUS = (401, 403, 429, 503)   # bot protection: a real browser often gets through
 # Some sites (sec.gov) require a user agent that names the caller and a contact address, and answer 403
 # otherwise. The address is read from .env (CONTACT_EMAIL) and is never hard-coded.
@@ -154,6 +160,17 @@ class BlockedError(ToolError):
     """The plain download failed in a way a real browser may get past (reset connection, 403, 429)."""
 
 
+# Firewall pages that come back as 200 OK with an HTML body (FortiWeb on bddk.org.tr: "Web Page Blocked …
+# Attack ID"). Read as a page, they looked like an empty bulletin and the model kept retrying the site.
+BLOCK_PAGE = re.compile(r"web page blocked|the requested url was rejected|attack id:\s*\d+", flags=re.IGNORECASE)
+
+
+def check_not_blocked(html: str, url: str) -> None:
+    if len(html) < 200_000 and BLOCK_PAGE.search(html):
+        raise ToolError(f"{urlparse(url).netloc} isteği güvenlik duvarıyla engelledi (sayfa yerine engel mesajı "
+                        "döndü). Bu siteyi şimdilik tekrar deneme; başka bir kaynak kullan veya engeli cevapta belirt.")
+
+
 def detect_kind(content: bytes, content_type: str, url: str) -> str:
     path = urlparse(url).path.lower()
     if content.startswith(b"%PDF") or "pdf" in content_type:
@@ -210,6 +227,7 @@ def read_document(url: str) -> tuple[documents.Document, str, str, int]:
             return _browser_document(url, reason=str(error))
     kind = detect_kind(content, content_type, final_url)
     if kind == "html":
+        check_not_blocked(content.decode("utf-8", "ignore"), final_url)
         document = read_html(content, final_url)
         if documents.needs_browser(content, document):
             try:
@@ -246,6 +264,7 @@ def _browser_document(url: str, reason: str) -> tuple[documents.Document, str, s
     except Exception as error:
         raise ToolError(f"{reason}; tarayıcıyla da açılamadı: {str(error).splitlines()[0][:200]}. "
                         "Site bu ağdan erişimi engelliyor olabilir.") from None
+    check_not_blocked(html, url)
     document = read_html(html.encode("utf-8"), url)
     document.notes.append(f"Sayfa tarayıcıda açıldı ({reason}).")
     if not document.tables:
@@ -299,9 +318,10 @@ def view_page(args: ViewPageArgs, workspace) -> ToolOutput:
     For pages whose numbers live in canvas charts or scripts, where the HTML carries no table."""
     check_public_url(args.url)
     try:
-        _, screenshot = documents.render_page(args.url, check_public_url)
+        html, screenshot = documents.render_page(args.url, check_public_url)
     except Exception as error:
         raise ToolError(f"Sayfa tarayıcıda açılamadı: {str(error).splitlines()[0][:200]}") from None
+    check_not_blocked(html, args.url)   # a screenshot of a firewall page is not the page
     text, tables, slices = documents.screenshot_tables(screenshot, reader=args.reader, question=args.question)
     tables = [t for t in (tidy_table(t) for t in tables) if not t.empty]
     reader_name = "Qwen görsel modeli" if args.reader == "qwen" else "Unlimited-OCR"

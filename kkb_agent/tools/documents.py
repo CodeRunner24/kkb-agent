@@ -21,6 +21,9 @@ SCREENSHOT_SLICE = 1800      # px; tall screenshots are read in slices
 MAX_SCREENSHOT_SLICES = 4
 HEADER_SCAN_ROWS = 15
 FETCH_ATTEMPTS = 4           # sites that reset connections at random (Borsa İstanbul) need a few tries
+# Sent by requests and by the headless browser alike. Left alone, headless Chromium announces itself as
+# "HeadlessChrome", which bot filters block outright (bddk.org.tr answered it with a firewall page).
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36"
 
 
 @dataclass
@@ -475,7 +478,7 @@ def browser_fetch(url: str, allow) -> tuple[bytes, str]:
     with sync_playwright() as playwright:
         browser = _launch(playwright)
         try:
-            context = browser.new_context(locale="tr-TR")
+            context = browser.new_context(locale="tr-TR", user_agent=USER_AGENT)
             problems = []
             for attempt in range(FETCH_ATTEMPTS):   # these sites reset roughly two connections in three
                 try:
@@ -510,7 +513,7 @@ def render_page(url: str, allow) -> tuple[str, bytes]:
     with sync_playwright() as playwright:
         browser = _launch(playwright)
         try:
-            page = browser.new_page(viewport={"width": 1400, "height": 1000}, locale="tr-TR")
+            page = browser.new_page(viewport={"width": 1400, "height": 1000}, locale="tr-TR", user_agent=USER_AGENT)
             page.route("**/*", guard)
             _goto(page, url)
             try:

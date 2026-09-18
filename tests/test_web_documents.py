@@ -433,3 +433,11 @@ def test_source_check_notices_when_the_period_is_lost():
     table = pd.DataFrame({"month": pd.date_range("2023-01-01", periods=12, freq="MS"), "value": range(12)})
     problems = hybrid.period_problems(plan.start, plan.end, table)
     assert len(problems) == 2 and "2023-01" in problems[0] and "2025-12" in problems[1]
+
+
+def test_a_firewall_page_is_reported_as_blocked_not_read_as_the_page():
+    from kkb_agent.tools import web
+    page = "<html><title>Web Page Blocked</title><body>Attack ID: 20000051 Message ID: 1</body></html>"
+    with pytest.raises(web.ToolError, match="güvenlik duvarıyla engelledi"):
+        web.check_not_blocked(page, "https://www.bddk.org.tr/BultenAylik/")
+    web.check_not_blocked("<html><body>Nakit Değerler 1.234</body></html>", "https://www.bddk.org.tr/")
