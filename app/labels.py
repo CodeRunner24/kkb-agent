@@ -5,6 +5,42 @@ from kkb_agent.tools import tool_name
 from kkb_agent.tools.base import Result
 
 
+# Which layer a result's numbers come from, so an answer's source can be traced without opening the data map.
+LAYER_ORDER = ("raw", "bronze", "silver", "gold", "meta", "web")
+LAKE_TABLE = re.compile(r"\b(gold|silver|bronze|meta)\.\w+")
+WEB_TOOLS = ("web_search", "read_url", "view_page", "to_monthly")
+TOOL_TABLES = {   # tools that read fixed tables (kkb_agent.tools.lakehouse)
+    "get_series": ("silver.series", "silver.observations", "silver.observations_monthly"),
+    "search_catalog": ("silver.series", "gold.housing_finance_monthly_columns"),
+}
+
+
+def result_layers(result: Result, results: list[Result] = ()) -> dict[str, list[str]]:
+    """{layer: [tables]} for one result: from its SQL, the tables its tool reads, and the results it builds on."""
+    if result.tool in WEB_TOOLS:
+        found = {"web": [str(result.arguments.get("url") or result.arguments.get("query") or "web")]}
+    else:
+        tables = set(TOOL_TABLES.get(result.tool, ()))
+        for value in result.arguments.values():
+            if isinstance(value, str):
+                tables |= {match.group(0) for match in LAKE_TABLE.finditer(value)}
+        for source in (result.output.sources if result.output else []):
+            tables |= {m.group(0) for m in LAKE_TABLE.finditer(f"{source.label} {source.detail}")}
+        found = {}
+        for table in sorted(tables):
+            found.setdefault(table.split(".")[0], []).append(table)
+    for earlier in _referenced(result, results):   # analysis tools and extend_table build on another result
+        for layer, tables in result_layers(earlier, [r for r in results if r.id != result.id]).items():
+            found.setdefault(layer, [])
+            found[layer] += [t for t in tables if t not in found[layer]]
+    return {layer: found[layer] for layer in LAYER_ORDER if layer in found}
+
+
+def _referenced(result: Result, results: list[Result]) -> list[Result]:
+    ids = set(re.findall(r"\b[RT]\d+\b", str(result.arguments)))
+    return [r for r in results if r.id in ids and r.id != result.id]
+
+
 def _first_line(summary: str | None, limit: int = 80) -> str:
     if not summary:
         return ""

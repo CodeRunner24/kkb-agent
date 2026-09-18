@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app import dataflow, engine_diagram, ui
-from app.labels import event_title, result_heading, result_label, result_subtitle
+from app.labels import event_title, result_heading, result_label, result_layers, result_subtitle
 from kkb_agent.tools import tool_name
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
@@ -94,6 +94,7 @@ def _cite_dialog(result, result_id: str) -> None:
         return
     st.markdown(result_heading(item))
     st.caption(result_subtitle(item))
+    ui.layer_badges(result_layers(item, [*result.workspace.prior, *result.workspace.results]))
     if item.error:
         st.error(item.error)
         return
@@ -373,7 +374,9 @@ def _charts(result, key: str) -> None:
 
 
 def _sources(result) -> None:
-    rows = [{"sonuç": item.id, "ad": result_label(item), "tool": tool_name(item.tool),
+    every = [*result.workspace.prior, *result.workspace.results]
+    rows = [{"sonuç": item.id, "ad": result_label(item), "katman": ", ".join(result_layers(item, every)) or "—",
+             "tool": tool_name(item.tool),
              "kaynak": source.label, "ayrıntı": source.detail, "adres": source.url or ""}
             for item in result.workspace.results if item.output for source in item.output.sources]
     if not rows:

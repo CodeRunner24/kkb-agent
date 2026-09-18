@@ -203,6 +203,10 @@ footer, #MainMenu {visibility:hidden;}
   background:linear-gradient(135deg,#7B5CFA,#4F9CF9) !important; border:none !important; color:white !important;
   border-radius:12px !important; font-weight:600 !important; box-shadow:0 8px 20px rgba(108,92,231,.25) !important;
 }
+.layer-row {display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 10px;}
+.layer-chip {display:inline-flex; align-items:center; gap:7px; color:white; font-weight:800; font-size:11.5px;
+  letter-spacing:.06em; padding:4px 10px; border-radius:999px;}
+.layer-chip em {font-style:normal; font-weight:500; font-size:11px; opacity:.85;}
 div.stButton > button[kind="secondary"] {border-radius:10px !important; border-color:#E2E8F0 !important;}
 [data-testid="stVerticalBlockBorderWrapper"] {background:white !important; border:1px solid #EEF2F7 !important;
   border-radius:16px !important; box-shadow:0 4px 24px rgba(15,23,42,.05); padding:6px 10px 10px;}
@@ -316,6 +320,23 @@ def hero_banner(title: str, subtitle: str) -> None:
         f'<p>{html.escape(subtitle)}</p></div></div>',
         unsafe_allow_html=True,
     )
+
+
+LAYER_COLORS = {"raw": "#6B7280", "bronze": "#A0522D", "silver": "#64748B", "gold": "#B8860B", "meta": "#0F766E",
+                "web": "#0891B2"}
+LAYER_HINTS = {"raw": "kaynaktan indirildiği gibi", "bronze": "kaynağa sadık tablo", "silver": "temiz ve hizalı",
+               "gold": "senaryoya hazır", "meta": "katalog ve kalite", "web": "internetten okundu"}
+
+
+def layer_badges(layers: dict[str, list[str]]) -> None:
+    """Which lakehouse layer (or the web) a result's numbers come from."""
+    if not layers:
+        return
+    chips = "".join(
+        f'<span class="layer-chip" style="background:{LAYER_COLORS.get(layer, "#64748B")}" '
+        f'title="{html.escape(", ".join(tables))} · {html.escape(LAYER_HINTS.get(layer, ""))}">{html.escape(layer.upper())}'
+        f'<em>{html.escape(", ".join(tables)[:70])}</em></span>' for layer, tables in layers.items())
+    st.markdown(f'<div class="layer-row">{chips}</div>', unsafe_allow_html=True)
 
 
 def number(value):

@@ -77,3 +77,21 @@ def test_every_screen_uses_the_brief_names_for_tools():
     event = Event("tool", "R1 · Web URL Agent Tool · read_url", seconds=0.1)
     assert labels.event_title(event, [result]).startswith(event.title)
     assert _duration_short(0.03) == "30 ms" and _duration_short(2.5) == "2,5 sn" and _duration_short(0.0) == "<10 ms"
+
+
+def test_a_result_says_which_layer_its_numbers_come_from():
+    from app.labels import result_layers
+    from kkb_agent.tools.base import Result, Source, ToolOutput
+    sql = Result("R1", "run_sql", "Lakehouse Tool",
+                 {"sql": "SELECT month, housing_loans_million_try FROM gold.housing_finance_monthly", "purpose": "kredi"},
+                 0.1, output=ToolOutput("SQL sonucu", sources=[Source("DuckDB SQL · gold.housing_finance_monthly", "")]))
+    series = Result("R2", "get_series", "Lakehouse Tool", {"series_ids": ["evds:TP.KTF12"]}, 0.1,
+                    output=ToolOutput("2 seri"))
+    web = Result("R3", "read_url", "Web URL Agent Tool", {"url": "http://x/a.csv"}, 0.1, output=ToolOutput("CSV"))
+    anomaly = Result("R4", "detect_anomalies", "Anomali Tool", {"series": {"result_id": "R2", "column": "x"}}, 0.1,
+                     output=ToolOutput("1 anomali"))
+    every = [sql, series, web, anomaly]
+    assert result_layers(sql, every) == {"gold": ["gold.housing_finance_monthly"]}
+    assert list(result_layers(series, every)) == ["silver"]
+    assert result_layers(web, every) == {"web": ["http://x/a.csv"]}
+    assert list(result_layers(anomaly, every)) == ["silver"]   # inherits the layer of the result it analysed
