@@ -148,6 +148,17 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
                  None, _step_status(it.verify), "revision", "revision"),
         FlowNode("answer", "Çıktı", "Özet · tablo · grafik · kaynak", None, "pending", "answer", "answer"),
     ])
+    if iteration == 5:
+        for node in nodes:
+            if node.node_id == 'plan':
+                node.label = 'Uyarlanabilir plan'
+                node.subtitle = 'Basit soruda atlanır · düşük/orta düşünme'
+            elif node.node_id == 'review':
+                node.label = 'Kodla kanıt kontrolü'
+                node.subtitle = 'Sayı · kaynak · dönem; model hakem çağrısı yok'
+                node.kind = 'verify'
+            elif node.node_id == 'revision':
+                node.subtitle = 'Somut hatada tek geçiş · doğrulanmış sayıları koru'
     return nodes
 
 
@@ -192,7 +203,9 @@ def apply_run_status(nodes: list[FlowNode], result: RunResult | None, events: li
         if key == "question":
             copy.status = "done"
         elif key == "plan":
-            if "plan" in kinds:
+            if "plan_skip" in kinds:
+                copy.status, copy.subtitle = 'not_needed', 'Basit soru · doğrudan araç döngüsü'
+            elif "plan" in kinds:
                 copy.status, copy.seconds = "done", _event_seconds(events, "plan")
             elif any(e.kind == "error" and e.title.startswith("Plan") for e in events):
                 copy.status, copy.subtitle = "error", "Plan çıkarılamadı · plansız devam"

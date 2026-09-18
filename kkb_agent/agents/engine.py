@@ -8,6 +8,8 @@ on the same questions (app "Karşılaştırma" screen, scripts/50_evaluate.py, t
   2  + planner: a JSON plan first, then the loop follows it
   3  + verifier: numbers checked by code, claims reviewed by Qwen, one revision if needed
   4  = 3 with thinking always on for planning and review
+  5  adaptive: no plan for single-value questions, a data glossary on every call, a revision only on code
+     findings that may not lose a verified number (kkb_agent.agents.iteration5, config/iteration5.json)
   6  fast mode: iteration 1's loop with fewer Qwen calls (see fast_start); thinking always off
 
 Almost all of a turn's time is Qwen calls: tools take ~0.2 s per answer (dev_v2), a call 2–20 s. The fast mode
@@ -42,7 +44,8 @@ ITERATIONS = {
                  plan=True, verify=True, meta_thinking=False),
     4: Iteration(4, "İter 4 · Doğrulama + thinking", "İter 3; planlama ve kontrolde thinking her zaman açık.",
                  plan=True, verify=True, meta_thinking=True),
-    # 5 is kept free for the next accuracy iteration.
+    5: Iteration(5, "İter 5 · Uyarlanabilir + kanıt", "Basit soruda plansız; veri sözlüğü ve korumalı düzeltme.",
+                 plan=True, verify=True, meta_thinking=True),
     6: Iteration(6, "İter 6 · Hızlı mod", "İter 1 yolu, daha az Qwen çağrısıyla: katalog kodla önceden aranır, "
                  "en fazla 4 tur, thinking kapalı.", plan=False, verify=False, meta_thinking=False, fast=True),
     # Last, so the app's default stays İter 1.
@@ -62,11 +65,14 @@ CHAT = llm_client.chat  # replaced in tests
 
 def run(question: str, iteration: int = 1, thinking: bool = False,
         on_event: Callable[[Event], None] | None = None, session: Session | None = None,
-        vision: bool = False) -> RunResult:
+        vision: bool = False, iteration5_options: dict | None = None) -> RunResult:
     """Answer one question. With a session, earlier turns and their tables (T1, T2 …) are available.
 
     vision: offer view_page, which reads a page's screenshot with the vision model. Off by default, so a
     normal question never spends a screenshot call; the chat page has a toggle."""
+    if iteration == 5:
+        from kkb_agent.agents.iteration5 import run as run_iteration5
+        return run_iteration5(question, thinking, on_event, session, vision, iteration5_options)
     state = RunResult(question=question, iteration=ITERATIONS[iteration], thinking=thinking, vision=vision,
                       workspace=Workspace(prior=session.tables if session else None))
     start = time.perf_counter()
@@ -122,6 +128,9 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
 
 
 def _chat(state: RunResult, messages: list[dict], **options):
+    if state.iteration.number == 5:
+        from kkb_agent.agents.iteration5 import chat_options
+        messages, options = chat_options(state, messages, options)
     reply = CHAT(messages, **options)
     state.track(reply)
     return reply

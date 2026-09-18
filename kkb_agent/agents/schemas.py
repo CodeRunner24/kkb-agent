@@ -110,6 +110,7 @@ class RunResult:
     known_numbers: list[float] = field(default_factory=list)  # numbers verified in earlier turns
     sources_check: object | None = None  # kkb_agent.agents.hybrid.SourcesCheck
     vision: bool = False               # visual page reading (view_page) offered to the model
+    execution: dict = field(default_factory=dict)  # isolated experiment decisions/settings
 
     @property
     def main_result(self):

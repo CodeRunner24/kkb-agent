@@ -65,7 +65,9 @@ def get_client() -> OpenAI:
 
 
 def chat(messages: list[dict], tools: list[dict] | None = None, thinking: bool = False,
-         max_tokens: int | None = None, json_mode: bool = False) -> Reply:
+         max_tokens: int | None = None, json_mode: bool = False,
+         reasoning_effort: str | None = None, preserve_thinking: bool | None = None,
+         sampling_profile: str | None = None, timeout_seconds: float | None = None) -> Reply:
     """One chat completion. Sampling comes from config/llm.json for the chosen thinking mode."""
     cfg = load_llm_config()
     sampling = cfg["sampling"]["thinking" if thinking else "no_thinking"]
@@ -77,6 +79,15 @@ def chat(messages: list[dict], tools: list[dict] | None = None, thinking: bool =
     if json_mode:
         options["response_format"] = {"type": "json_object"}
     body = {"chat_template_kwargs": {"enable_thinking": thinking}, "top_k": sampling["top_k"]}
+    # Legacy callers send none of these: their request and defaults are unchanged.
+    if reasoning_effort is not None:
+        options['reasoning_effort'] = reasoning_effort
+    if preserve_thinking is not None:
+        body['chat_template_kwargs']['preserve_thinking'] = preserve_thinking
+    if sampling_profile == 'model_card':
+        options.update(temperature=1.0 if thinking else 0.7, top_p=0.95 if thinking else 0.8,
+                       presence_penalty=0.0 if thinking else 1.5)
+        body['top_k'] = 20
 
     client = get_client()
     if thinking:
@@ -84,6 +95,8 @@ def chat(messages: list[dict], tools: list[dict] | None = None, thinking: bool =
         # every time). It gets a longer limit and no silent retries: three hidden 180 s attempts looked like an
         # outage; a caller that wants to try again (the benchmark runner) decides that itself.
         client = client.with_options(timeout=cfg.get("thinking_timeout_seconds", 600), max_retries=0)
+    if timeout_seconds is not None:
+        client = client.with_options(timeout=timeout_seconds, max_retries=0)
     start = time.perf_counter()
     response = client.chat.completions.create(model=cfg["chat_model"], messages=messages,
                                               extra_body=body, **options)

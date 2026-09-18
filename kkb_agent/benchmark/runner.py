@@ -116,6 +116,7 @@ def record(item: dict, turn_index: int, iteration: int, question: str, run) -> d
         "item": item["id"], "template": item["template"], "family": item["family"], "split": item["split"],
         "difficulty": item["difficulty"], "iteration": iteration, "turn": turn_index, "question": question,
         "answer": run.answer, "draft_answer": run.draft_answer, "error": run.error,
+        "execution": getattr(run, "execution", {}),
         "tool_groups": sorted({r.group for r in run.workspace.results if not r.error}),
         "tool_calls": [{"id": r.id, "tool": r.tool, "group": r.group, "error": r.error, "seconds": r.seconds,
                         "arguments": _arguments(r.arguments)} for r in run.workspace.results],
