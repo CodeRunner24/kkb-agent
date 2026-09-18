@@ -3,5 +3,5 @@
   "preserve_thinking": false,
   "sampling_profile": "baseline",
   "max_tokens": 4096,
-  "timeout_seconds": 120
+  "timeout_seconds": 600
 }
