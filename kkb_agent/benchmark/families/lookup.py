@@ -263,10 +263,10 @@ def l11():
         name = province_name(province)
         turn = Turn(f"{name} ilinde {PROVINCE_AMOUNTS[suffix]} {data.quarter_tr(quarter)} sonunda ne kadardı?",
                     [Fact(f"{name} {data.quarter_tr(quarter)}", value, "milyon TL")], expected_tools=LAKE,
-                    sources=[source(f"bddk_finturk:{suffix}", [quarter], "SEKTÖR", province=province,
+                    sources=[source(f"bddk_finturk:{suffix}", [quarter], "Sektör", province=province,
                                     table="silver.observations")])
         items.append(_item("L11", index, (1, 4, 5), turn,
-                           f"silver.observations bddk_finturk:{suffix} province='{province}' bank_group='SEKTÖR' "
+                           f"silver.observations bddk_finturk:{suffix} province='{province}' bank_group='Sektör' "
                            f"period_date='{quarter:%Y-%m-%d}'", "orta"))
     return items
 
@@ -284,10 +284,10 @@ def l12():
         turn = Turn(f"{data.quarter_tr(quarter)} itibarıyla {PROVINCE_RATIOS[suffix]} {word} olan il hangisi? Oran kaç?",
                     [Fact(f"{province_name(province)} oranı", values[province], "%", 1.0)],
                     answer_contains=[province_name(province)], expected_tools=LAKE,
-                    sources=[source(f"bddk_finturk:{suffix}", [quarter], "SEKTÖR", province=province,
+                    sources=[source(f"bddk_finturk:{suffix}", [quarter], "Sektör", province=province,
                                     table="silver.observations")])
         items.append(_item("L12", index, (1, 2, 4), turn,
-                           f"arg{'max' if highest else 'min'} province bddk_finturk:{suffix} {quarter:%Y-%m} (SEKTÖR)", "zor"))
+                           f"arg{'max' if highest else 'min'} province bddk_finturk:{suffix} {quarter:%Y-%m} (Sektör)", "zor"))
     return items
 
 

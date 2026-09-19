@@ -5,7 +5,9 @@ profile (coverage, units, value type) describes silver.observations.
 Names come from meta.series_catalog; BDDK monthly names come from the latest source label.
 """
 
-QUERY = """
+from kkb_agent.lakehouse.silver import spellings
+
+QUERY = f"""
 WITH profile AS (
     SELECT series_id, source,
            any_value(frequency) AS frequency,
@@ -17,9 +19,9 @@ WITH profile AS (
            max(period_date) AS last_period,
            count(*) AS observation_count,
            bool_or(obs_status = 'B') AS has_definition_break,
-           to_json({'bank_group': list(DISTINCT bank_group ORDER BY bank_group) FILTER (bank_group IS NOT NULL),
+           to_json({{'bank_group': list(DISTINCT bank_group ORDER BY bank_group) FILTER (bank_group IS NOT NULL),
                     'breakdown': list(DISTINCT breakdown ORDER BY breakdown) FILTER (breakdown IS NOT NULL),
-                    'province': list(DISTINCT province ORDER BY province) FILTER (province IS NOT NULL)}) AS dimensions
+                    'province': list(DISTINCT province ORDER BY province) FILTER (province IS NOT NULL)}}) AS dimensions
     FROM silver.observations GROUP BY series_id, source
 ),
 bddk_monthly_names AS (
@@ -33,7 +35,7 @@ bddk_monthly_tables AS (
            any_value(metadata_url) AS metadata_url
     FROM meta.series_catalog WHERE source = 'BDDK Aylık Bülten' GROUP BY 1
 ),
-names AS (
+source_names AS (
     SELECT series_id, name_tr, name_en, group_title, category_title, metadata_url, notes
     FROM meta.series_catalog WHERE source <> 'BDDK Aylık Bülten'
     UNION ALL
@@ -41,6 +43,12 @@ names AS (
            CASE WHEN contains(n.series_id, '_20')
                 THEN 'Kaynakta ' || right(n.series_id, 7) || ' sonrasında yok; ayrı seri olarak tutuluyor' END
     FROM bddk_monthly_names n JOIN bddk_monthly_tables t USING (table_prefix)
+),
+names AS (   -- Kural 7: cleaned text; source spelling stays in meta.series_catalog / bronze
+    SELECT series_id, {spellings.text_sql("name_tr")} AS name_tr, {spellings.text_sql("name_en")} AS name_en,
+           {spellings.text_sql("group_title", final_period=True)} AS group_title,
+           {spellings.text_sql("category_title", final_period=True)} AS category_title, metadata_url, notes
+    FROM source_names
 )
 SELECT p.series_id, p.source, n.name_tr, n.name_en, n.group_title, n.category_title,
        p.unit, p.frequency, p.value_type, p.monthly_aggregation, p.value_basis,

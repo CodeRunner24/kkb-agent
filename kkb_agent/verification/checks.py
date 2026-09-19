@@ -13,6 +13,7 @@ import gc
 import numpy as np
 import pandas as pd
 
+from kkb_agent.lakehouse.silver import spellings
 from kkb_agent.verification import raw_reader
 from kkb_agent.verification.result import Check, examples
 
@@ -118,6 +119,14 @@ def evds(con) -> list[Check]:
     return checks
 
 
+def _silver_spelling(con, source: str, party: pd.Series, column: pd.Series | None = None):
+    """Raw bank group / breakdown in the one spelling silver uses across sources (silver/spellings.py)."""
+    groups, breakdowns = (
+        [v for (v,) in con.execute(f"SELECT DISTINCT {f} FROM silver.observations WHERE {f} IS NOT NULL").fetchall()]
+        for f in ("bank_group", "breakdown"))
+    return (spellings.to_silver(party, groups), None if column is None else spellings.to_silver(column, breakdowns))
+
+
 def bddk_monthly(con) -> list[Check]:
     raw, problems = raw_reader.bddk_monthly()
     checks = [_problems("2 Raw → Bronze", "BDDK aylık: dosya dönemi başlıktaki dönemle aynı", problems, raw.file.nunique())]
@@ -128,6 +137,7 @@ def bddk_monthly(con) -> list[Check]:
 
     # Silver ids come from row-identity rules, so values are matched as a multiset per file / party / column / value.
     raw["period_date"] = pd.to_datetime(dict(year=raw.year, month=raw.month, day=1))
+    raw["party"], raw["column"] = _silver_spelling(con, "BDDK Aylık Bülten", raw.party, raw.column)
     counts = raw.groupby(["file", "party", "column", "value"], dropna=False).size().reset_index(name="n")
     checks.append(reconcile(
         con, "3 Raw → Silver", "BDDK aylık: her ham hücre Silver'da bir kez (değer çoklu kümesi)",
@@ -203,6 +213,7 @@ def bddk_finturk(con) -> list[Check]:
         ["file", "province", "party_code", "column_key"]))
     raw["series_id"] = "bddk_finturk:t" + raw.table_no.map("{:02d}".format) + ":" + raw.column_key
     raw["period_date"] = pd.to_datetime(dict(year=raw.year, month=(raw.month - 1) // 3 * 3 + 1, day=1))
+    raw["party"], _ = _silver_spelling(con, "BDDK FinTürk", raw.party)
     checks.append(reconcile(
         con, "3 Raw → Silver", "FinTürk: her ham hücre Silver'da aynı", "Seri kimliği ve çeyrek başı tarihi bağımsız kuruldu",
         raw.rename(columns={"value": "value_reported", "party": "bank_group"}),
@@ -222,6 +233,7 @@ def bddk_weekly(con) -> list[Check]:
     raw["series_id"] = "bddk_weekly:k" + raw.item_id.astype(str)
     raw["period_date"] = pd.to_datetime(raw.date_text, format="%d.%m.%Y")
     raw["unit_reported"] = raw.unit.str.replace("Birim: ", "", regex=False)
+    raw["party"], raw["column"] = _silver_spelling(con, "BDDK Haftalık Bülten", raw.party, raw.column)
     checks.append(reconcile(
         con, "3 Raw → Silver", "BDDK haftalık: her ham hücre Silver'da aynı", "Tarih ve seri kimliği bağımsız kuruldu",
         raw.rename(columns={"value": "value_reported", "party": "bank_group", "column": "breakdown"}),
@@ -258,8 +270,9 @@ def silver_values(con) -> list[Check]:
             value[first] = part.scaled[first]
             value[follows] = (part.scaled - previous_value)[follows]
             frame.loc[part.index, "expected"] = value
-        unit_expected = np.where(frame.unit_reported.fillna("").str.lower().isin(["bin tl", "milyon tl"]), "milyon TL",
-                                 frame.unit_reported.fillna(""))
+        unit_expected = pd.Series(np.where(frame.unit_reported.fillna("").str.lower().isin(["bin tl", "milyon tl"]),
+                                           "milyon TL", frame.unit_reported.fillna("")), index=frame.index)
+        unit_expected = spellings.to_silver(unit_expected, frame.unit.dropna().unique())   # Kural 7: one spelling
         bad_value = ~_close(frame.expected, frame.value)
         bad_unit = unit_expected != frame.unit.fillna("")
         checks.append(Check("3 Raw → Silver", f"{source}: her Silver değeri yeniden hesaplandı", len(frame),
@@ -359,7 +372,7 @@ def cross_source(con) -> list[Check]:
     checks = []
     finturk = con.execute("""
         SELECT period_date, sum(value) AS finturk FROM silver.observations
-        WHERE series_id = 'bddk_finturk:t03:KonutKredisi' AND bank_group = 'SEKTÖR' GROUP BY 1""").fetchdf()
+        WHERE series_id = 'bddk_finturk:t03:KonutKredisi' AND bank_group = 'Sektör' GROUP BY 1""").fetchdf()
     monthly = con.execute("""
         SELECT month, value AS bulten FROM silver.observations_monthly
         WHERE series_id = 'bddk_monthly:t04:r002' AND bank_group = 'Sektör' AND breakdown = 'Toplam'""").fetchdf()
@@ -374,7 +387,7 @@ def cross_source(con) -> list[Check]:
 
     weekly = con.execute("""
         SELECT month, value AS haftalik FROM silver.observations_monthly
-        WHERE series_id = 'bddk_weekly:k5690' AND bank_group = 'Sektör' AND breakdown = 'TOPLAM'""").fetchdf()
+        WHERE series_id = 'bddk_weekly:k5690' AND bank_group = 'Sektör' AND breakdown = 'Toplam'""").fetchdf()
     merged = weekly.merge(monthly, on="month")
     merged["oran"] = merged.haftalik / merged.bulten
     off = merged[(merged.oran - 1).abs() > 0.05]

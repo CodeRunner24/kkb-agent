@@ -42,7 +42,7 @@ def _computations() -> dict[tuple[str, int], tuple[float, str]]:
         ("lh08", 0): (_at("personal_rate", "2026-06"), "TP.KTF10 2026-06"),
         ("lh09", 0): (_at("unemployment", "2025-12"), "TP.TIG08 2025-12"),
         ("lh10", 0): (data.monthly("bddk_monthly:t04:r002", "Katılım", "Toplam")[pd.Timestamp("2025-12")], "t04:r002 Katılım 2025-12"),
-        ("lh11", 0): (ankara, "FinTürk t03 KonutKredisi ANKARA SEKTÖR 2026-Ç2"),
+        ("lh11", 0): (ankara, "FinTürk t03 KonutKredisi ANKARA Sektör 2026-Ç2"),
         ("lh12", 0): (_at("roe", "2025-12"), "t15:r009 Sektör 2025-12"),
         ("lh13", 0): (_at("eur", "2026-06"), "TP.DK.EUR.A.YTL 2026-06"),
         ("lh14", 0): (at("housing_loan_rate_pct", "2025-12"), "gold housing_loan_rate_pct 2025-12"),

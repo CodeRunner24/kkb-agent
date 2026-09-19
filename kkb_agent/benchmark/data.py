@@ -50,7 +50,7 @@ def gold() -> pd.DataFrame:
 
 
 @lru_cache(maxsize=None)
-def provinces(series_id: str, quarter_start: str, bank_group: str = "SEKTÖR") -> pd.Series:
+def provinces(series_id: str, quarter_start: str, bank_group: str = "Sektör") -> pd.Series:
     frame = query("SELECT province, value FROM silver.observations WHERE series_id = ? AND period_date = ? "
                   "AND bank_group = ? AND province IS NOT NULL AND province <> 'YURT DIŞI' AND value IS NOT NULL",
                   [series_id, quarter_start, bank_group])

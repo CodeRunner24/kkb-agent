@@ -1,73 +1,10 @@
 {
- "created_at": "2026-09-15T23:53:48",
- "seconds": 268,
- "values_checked": 32982858,
+ "created_at": "2026-09-19T20:39:25",
+ "seconds": 98,
+ "values_checked": 32713047,
  "errors": 0,
- "review": 8,
+ "review": 1,
  "checks": [
-  {
-   "stage": "0 Kaynak",
-   "name": "EVDS: arşiv bugünkü kaynakla aynı (40 rastgele dosya)",
-   "checked": 153200,
-   "errors": 0,
-   "method": "Aynı istek (URL + parametreler) yeniden gönderildi, yanıttaki her değer arşivle karşılaştırıldı; kaynağın bugün hata verdiği dosya doğrulanamadı sayılır (hata değil, incelenecek)",
-   "examples": [
-    {
-     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbilab15a/batch_0000.json",
-     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
-    },
-    {
-     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbila3051/batch_0000.json",
-     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
-    },
-    {
-     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbila5020/batch_0002.json",
-     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
-    },
-    {
-     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbila5010/batch_0002.json",
-     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
-    },
-    {
-     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbilaypn/batch_0003.json",
-     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
-    },
-    {
-     "dosya": "data/raw/full_202101_202606/evds/observations/bie_sekbilay01a/batch_0001.json",
-     "sorun": "indirilemedi: HTTPSConnectionPool(host='evds3.tcmb.gov.tr', port=443): Max retries exceeded with url: /igmevdsms-dis/fe (Caused by Res"
-    }
-   ],
-   "review": 6,
-   "note": "değişen 0 · kaynakta artık olmayan 0 · yeni eklenen 0 · indirilemeyen dosya 6",
-   "status": "İNCELE"
-  },
-  {
-   "stage": "0 Kaynak",
-   "name": "BDDK aylık: arşiv bugünkü kaynakla aynı (25 rastgele dosya)",
-   "checked": 21990,
-   "errors": 0,
-   "method": "Aynı istek (URL + parametreler) yeniden gönderildi, yanıttaki her değer arşivle karşılaştırıldı; kaynağın bugün hata verdiği dosya doğrulanamadı sayılır (hata değil, incelenecek)",
-   "examples": [
-    {
-     "dosya": "data/raw/full_202101_202606/bddk/monthly/2024/02/table_15.json",
-     "sorun": "indirilemedi: HTTPSConnectionPool(host='www.bddk.org.tr', port=443): Max retries exceeded with url: /BultenAylik/tr/Home/BasitRaporGet"
-    }
-   ],
-   "review": 1,
-   "note": "değişen 0 · kaynakta artık olmayan 0 · yeni eklenen 0 · indirilemeyen dosya 1",
-   "status": "İNCELE"
-  },
-  {
-   "stage": "0 Kaynak",
-   "name": "FinTürk: arşiv bugünkü kaynakla aynı (10 rastgele dosya)",
-   "checked": 94621,
-   "errors": 0,
-   "method": "Aynı istek (URL + parametreler) yeniden gönderildi, yanıttaki her değer arşivle karşılaştırıldı; kaynağın bugün hata verdiği dosya doğrulanamadı sayılır (hata değil, incelenecek)",
-   "examples": [],
-   "review": 0,
-   "note": "değişen 0 · kaynakta artık olmayan 0 · yeni eklenen 0 · indirilemeyen dosya 0",
-   "status": "TAMAM"
-  },
   {
    "stage": "1 Raw",
    "name": "Ham dosyalar indirildiği gibi duruyor",

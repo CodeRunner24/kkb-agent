@@ -5,7 +5,7 @@ docs/lakehouse/kurallar.md,Net Faiz Geliri Şubat 2025 kaynakta 194.319,194319.0
 docs/lakehouse/kurallar.md,Net Faiz Geliri Şubat 2025 dönem değeri 100.426,100426.0,100426.0,uyuşuyor
 docs/lakehouse/kurallar.md,Net Faiz Geliri Mart 2025 kaynakta 317.704,317704.0,317704.0,uyuşuyor
 docs/lakehouse/kurallar.md,Net Faiz Geliri Mart 2025 dönem değeri 123.385,123385.0,123385.0,uyuşuyor
-docs/lakehouse/kurallar.md,Silver 12 denetim,12.0,12.0,uyuşuyor
+docs/lakehouse/kurallar.md,Silver 16 denetim,16.0,16.0,uyuşuyor
 docs/lakehouse/kurallar.md / lakehouse audits,Konut kredisi Aralık 2025 = 678.970 milyon TL,678970.0,678970.0,uyuşuyor
 docs/lakehouse/kurallar.md / lakehouse audits,"Konut faizi Aralık 2025 ortalaması %37,29",37.29,37.29,uyuşuyor
 docs/lakehouse/tables.md,TP.KTF12 Aralık 2025 = 4 haftanın ortalaması,4.0,4.0,uyuşuyor
@@ -43,7 +43,7 @@ docs/data-sources.md,BDDK aylık 339.650 satır,339650.0,339650.0,uyuşuyor
 docs/data-sources.md,FinTürk 154 ham JSON,154.0,154.0,uyuşuyor
 docs/data-sources.md,FinTürk 84.484 satır,84484.0,84484.0,uyuşuyor
 docs/data-sources.md,BDDK haftalık 21 ham HTML paketi,21.0,21.0,uyuşuyor
-docs/data-sources.md,"Ham arşiv yaklaşık 1,09 GiB (metaveri dahil)",1.09,1.093254,uyuşuyor
+docs/data-sources.md,"Ham arşiv yaklaşık 1,09 GiB (metaveri dahil)",1.09,1.09326,uyuşuyor
 kkb_agent/agents/prompts.py,"Örnek hesap: 1.716.481,8 ÷ 616.538,2 ≈ 2,78",2.78,2.784064,uyuşuyor
 kkb_agent/agents/prompts.py,"Örnek hesap: (801.438 − 276.785) ÷ 276.785 × 100 ≈ %189,6",189.6,189.552541,uyuşuyor
 kkb_agent/agents/prompts.py,Örnekteki 276.785 = konut kredisi Ocak 2021,276785.0,276785.0,uyuşuyor
