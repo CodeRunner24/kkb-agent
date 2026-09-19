@@ -112,7 +112,8 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
             if args.end:
                 where.append(f"{source_date} <= CAST(? AS DATE)")
                 params.append(_month(args.end, end=True))
-            frame = con.execute(f"SELECT {source_date} AS {date_column}, value, obs_status FROM {table} "
+            count = "observation_count" if use_monthly else "NULL AS observation_count"
+            frame = con.execute(f"SELECT {source_date} AS {date_column}, value, obs_status, {count} FROM {table} "
                                 f"WHERE {' AND '.join(where)} ORDER BY {source_date}", params).df()
             if frame.empty:
                 raise ToolError(f"{info.series_id} için bu dönemde/kırılımda gözlem yok.")
@@ -121,6 +122,12 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
             flags = []
             if (frame.obs_status == "B").any():
                 flags.append("tanım kırılması olan gözlemler var (obs_status=B)")
+            if use_monthly and len(frame) > 2 and info.frequency != "AYLIK":
+                # The last month of a weekly/daily series may hold only the weeks published so far.
+                last, usual = frame.observation_count.iloc[-1], frame.observation_count.iloc[:-1].median()
+                if last < 0.75 * usual:
+                    flags.append(f"son ay ({frame[date_column].iloc[-1]:%Y-%m}) kısmi: {last} gözlemden "
+                                 f"hesaplandı (normalde {usual:.0f})")
             if info.value_basis and info.value_basis != "kaynak_degeri":
                 flags.append(f"değer tabanı: {info.value_basis}")
             label = explorer.series_label(info.series_id, info.name_tr, info.group_title)

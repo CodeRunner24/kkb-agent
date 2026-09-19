@@ -301,3 +301,22 @@ def test_the_catalog_the_model_sees_tells_look_alike_series_apart():
     from kkb_agent.retrieval.search import catalog
     names = catalog().loc[["evds:TP.KFE.TR51", "evds:TP.YKKE.TR51"], "name"].tolist()
     assert names == ["Konut Fiyat Endeksi · TR51 (Ankara)", "Yeni Kiracı Kira Endeksi · TR51 (Ankara)"]
+
+
+def test_quarterly_dates_carry_their_quarter_for_the_model():
+    from kkb_agent.tools.base import render_table
+    quarters = pd.DataFrame({"period_date": pd.to_datetime(["2025-07-01", "2025-10-01", "2026-04-01"]), "v": [1, 2, 3]})
+    assert "2025-10-01 (2025 Q4)" in render_table(quarters)
+    for dates, column in ((["2025-07-01", "2025-10-01"], "month"), (["2024-01-01", "2025-01-01"], "period_date"),
+                          (["2025-01-01", "2025-02-01"], "period_date")):   # monthly, annual, monthly
+        assert " Q" not in render_table(pd.DataFrame({column: pd.to_datetime(dates), "v": [1, 2]}))
+
+
+def test_repeated_sub_rows_are_embedded_with_their_parent():
+    from types import SimpleNamespace
+    from kkb_agent.retrieval.documents import series_text
+    row = SimpleNamespace(name_tr="a) Gerçek Kişiler", name_en="", category_title="BDDK", group_title="Mevduat",
+                          unit="milyon TL", value_type="stok", source="BDDK Aylık Bülten", frequency="AYLIK",
+                          dimensions=None)
+    assert series_text(row, [], "TP Mevduat").startswith("TP Mevduat › a) Gerçek Kişiler")
+    assert series_text(row, []).startswith("a) Gerçek Kişiler")

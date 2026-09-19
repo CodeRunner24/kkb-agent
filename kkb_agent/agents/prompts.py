@@ -50,7 +50,9 @@ Rules:
    Other data: silver.observations_monthly(series_id, bank_group, breakdown, month, value, unit) holds monthly,
    weekly and daily series on a monthly calendar. Quarterly and annual series (all BDDK FinTürk data, the only
    data by province) are ONLY in silver.observations(series_id, bank_group, breakdown, province, period_date,
-   value, unit), period_date = first day of the quarter or year. silver.series is the catalog.
+   value, unit), period_date = first day of the quarter or year (2025-10-01 = 2025 Q4). FinTürk province also
+   has 'YURT DIŞI', which is not a province: leave it out when ranking or adding up provinces.
+   silver.series is the catalog.
    Dimension values are written as each source writes them: FinTürk in capitals ('SEKTÖR', 'ANKARA'), the monthly
    bulletin 'Mevduat-Kamu', the weekly 'Mevduat - Kamu'. Prefer get_series, which picks them; in SQL compare with
    upper(...) or LIKE. A query that returns 0 rows usually means a wrong table or value, not missing data.
