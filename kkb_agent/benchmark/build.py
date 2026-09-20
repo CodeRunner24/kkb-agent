@@ -7,6 +7,7 @@ files/            documents and synthetic series the questions attach
 """
 import hashlib
 import json
+import os
 import random
 from datetime import datetime
 from pathlib import Path
@@ -19,7 +20,10 @@ from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES, Item
 from kkb_agent.lakehouse.paths import ROOT, DATA_ROOT
 
 VERSION = "benchmark_v1"
-OUTPUT = ROOT / "evals" / f"{VERSION}_{DATA_ROOT.name}"
+# Which set the runner, the scorer and the app read. The default is the v1 set built for the active
+# data tree; KKB_BENCHMARK_SET names another folder under evals/ (for example benchmark_data_new).
+SET_NAME = os.environ.get("KKB_BENCHMARK_SET", "").strip() or f"{VERSION}_{DATA_ROOT.name}"
+OUTPUT = ROOT / "evals" / SET_NAME
 DEV_SHARE = 0.33
 TEMPLATES = [*lookup.TEMPLATES, *chain.TEMPLATES, *analysis.TEMPLATES, *documents.TEMPLATES,
              *unanswerable.TEMPLATES, *mixed.TEMPLATES]

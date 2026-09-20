@@ -195,12 +195,19 @@ def test_accuracy_page_shows_one_question_with_its_right_answer_and_takes_an_own
     app.run()
     app.sidebar.radio(key="page").set_value("Doğruluk kontrolü").run()
     assert not app.exception, app.exception
-    assert app.multiselect(key="acc_iterations").value                # the run's iterations, all of them
+    runs = app.selectbox(key="acc_run")
+    finished = next((r for r in runs.options if getattr(r, "name", "") == "dev_v3"), None)
+    if finished is not None:                       # pin a finished run: the newest one may still be empty
+        runs.set_value(finished).run()
+        assert not app.exception, app.exception
+    assert app.selectbox(key="acc_set").value      # the set is chosen to match the run
+    assert app.multiselect(key="acc_iterations").value
     assert app.selectbox(key="acc_item").options                      # one question per template
     page = " ".join(" ".join(m.value.split()) for m in app.markdown)
     assert "user-panel-text" in page                                   # the question, in full
     assert "Doğru cevap" in page                                       # what the set computed
-    assert "Kontrol tablosu" in page                                   # the checks against every iteration
+    if finished is not None:
+        assert "Kontrol tablosu" in page                               # the checks against every iteration
 
     app.radio(key="acc_mode").set_value("kendi").run()                # no model call until the form is sent
     assert not app.exception, app.exception

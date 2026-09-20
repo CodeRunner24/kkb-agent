@@ -11,6 +11,8 @@ question style in the set. Answers come from a finished run where there is one; 
 reached can be run here, and that answer stays in the session rather than in the run folder. The same page
 also takes a question of your own, which has no right answer to compare against.
 """
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -20,6 +22,7 @@ from kkb_agent.agents import engine
 from kkb_agent.agents.session import Session
 from kkb_agent.benchmark import runner, scoring
 from kkb_agent.benchmark.schema import FAMILIES
+from kkb_agent.lakehouse.paths import ROOT
 
 MODES = {"set": "Benchmark sorusu", "kendi": "Kendi sorum"}
 VERDICTS = {True: "doğru", False: "yanlış", None: "puansız"}
@@ -80,9 +83,28 @@ def _label(item: dict) -> str:
     return f"{item['id']} · {FAMILIES.get(item['family'], item['family'])} · {monitor.short(question, 90)}"
 
 
+def sets() -> list[Path]:
+    """Every benchmark set under evals/, newest first: a set is a folder with a questions.jsonl."""
+    root = ROOT / "evals"
+    found = [d for d in root.iterdir() if d.is_dir() and (d / "questions.jsonl").exists()] if root.exists() else []
+    return sorted(found, key=lambda d: (d / "questions.jsonl").stat().st_mtime, reverse=True)
+
+
 @st.cache_data(show_spinner=False)
-def _questions() -> list[dict]:
-    return runner.questions()
+def _questions(folder: str) -> list[dict]:
+    return runner.questions(Path(folder))
+
+
+def set_for_run(available: list[Path], records: list[dict]) -> Path:
+    """The set a run was made from: the one holding most of the item ids the run answered.
+
+    A run folder does not name its set, and pairing the wrong set with a run shows a page of questions that
+    have no answers. Matching on the ids the run actually wrote finds the right one without a schema change,
+    and falls back to the newest set when a run has no records yet."""
+    answered = {r["item"] for r in records}
+    if not answered:
+        return available[0]
+    return max(available, key=lambda d: sum(1 for i in _questions(str(d)) if i["id"] in answered))
 
 
 def _records(folder) -> list[dict]:
@@ -93,21 +115,26 @@ def render():
     ui.dash_header("Doğruluk kontrolü",
                    "Tek bir benchmark sorusunu aç: setin doğru cevabı ile iterasyonların cevabı yan yana, "
                    "her kontrol için ayrı ayrı. Hangi iterasyonun nerede saptığını buradan görürsün.")
-    try:
-        items = _questions()
-    except FileNotFoundError as error:
-        st.error(str(error))
+    available = sets()
+    if not available:
+        st.error("evals/ altında soru seti yok. Önce scripts/49_build_benchmark.py ya da "
+                 "scripts/48_build_data_new_set.py çalıştır.")
         return
-
     folders = monitor.run_dirs()
-    top = st.columns([1.4, 2.2, 1.4])
+    top = st.columns([1.4, 1.5, 2.0, 1.3])
     folder = top[0].selectbox("Koşu", folders or [None], key="acc_run",
                               format_func=lambda f: f.name if f else "(bitmiş koşu yok)")
     records = _records(folder)
+    matched = set_for_run(available, records)
+    chosen_set = top[1].selectbox("Soru seti", available, index=available.index(matched), key="acc_set",
+                                  format_func=lambda d: d.name)
+    items = _questions(str(chosen_set))
+    if chosen_set != matched and records:
+        st.caption(f"Bu koşu `{matched.name}` setiyle yapılmış; başka bir set seçtiğin için cevaplar boş görünebilir.")
     in_run = sorted({int(r["iteration"]) for r in records}) or [5]
-    iterations = top[1].multiselect("İterasyonlar", list(engine.ITERATIONS), default=in_run, key="acc_iterations",
+    iterations = top[2].multiselect("İterasyonlar", list(engine.ITERATIONS), default=in_run, key="acc_iterations",
                                     format_func=lambda n: f"İter {n} — {engine.ITERATIONS[n].name}")
-    mode = top[2].radio("Soru", list(MODES), format_func=MODES.get, horizontal=True, key="acc_mode")
+    mode = top[3].radio("Soru", list(MODES), format_func=MODES.get, horizontal=True, key="acc_mode")
     if not iterations:
         st.caption("Karşılaştırmak için en az bir iterasyon seç.")
         return
