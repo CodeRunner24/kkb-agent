@@ -195,7 +195,7 @@ def body(folder: Path):
         current_block(status)
     kpis(status, scores, records)
 
-    tabs = st.tabs(["Karne", "Bileşenler", "Grafikler", "İnceleme", "Doğru cevap ↔ model",
+    tabs = st.tabs(["Karne", "Bileşenler", "Grafikler", "İnceleme", "Beklenen ↔ Model",
                     "Hatalar ve yeniden denemeler", "Testler", "Günlük"])
     with tabs[0]:
         scorecard_tab(scores, items)
