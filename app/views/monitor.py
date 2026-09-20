@@ -806,7 +806,7 @@ def _review_side(folder: Path, item_id: str, turn: int, iteration: int, run: dic
     with ui.panel(f"İter {iteration}", subtitle, verdict or f"{ui.number(ok['token'])} token"):
         if run.get("error"):
             st.error(run["error"])
-        _marked_answer(run)
+        marked_answer(run)
         if run.get("plan_steps"):
             with st.expander(f"Plan ({len(run['plan_steps'])} adım)"):
                 steps = pd.DataFrame(run["plan_steps"]).assign(tool=lambda f: f["tool"].map(tool_name))
@@ -846,7 +846,7 @@ def _review_side(folder: Path, item_id: str, turn: int, iteration: int, run: dic
             st.caption(f"Son etiket: {label['category']} · {local_time(label.get('at'), '%d.%m %H:%M')}")
 
 
-def _marked_answer(run: dict) -> None:
+def marked_answer(run: dict) -> None:
     """The answer as the model wrote it, numbers no tool result contains marked ⚠️."""
     numbers = run.get("numbers") or {}
     answer = run.get("answer") or "_(cevap yok)_"
@@ -883,10 +883,10 @@ def answer_text(answer: str | None, limit: int = 220) -> str:
     """The answer in one line: without its first heading, Markdown marks and [R#] citations."""
     text = re.sub(r"^\s*\*\*[^*\n]+\*\*\s*\n", "", answer or "", count=1)
     text = re.sub(r"\s*\[[RT]\d+(?:\s*,\s*[RT]\d+)*\]|[*_`#>]", "", text)
-    return _short(" ".join(text.split()), limit) or "(cevap yok)"
+    return short(" ".join(text.split()), limit) or "(cevap yok)"
 
 
-def _short(text: str, limit: int) -> str:
+def short(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
@@ -977,8 +977,8 @@ def expected_tab(scores: pd.DataFrame, records: list[dict], items: dict):
         keys.append(f"{row.item}|{row.turn}")
         overview.append({"Soru": f"{row.item} · tur {row.turn + 1}",
                          "Sonuç": MARK[_as_bool(row.dogru_cevap)] + (" hata" if row.hata else ""),
-                         "Aile": FAMILIES.get(row.family, row.family), "Soru metni": _short(question, 120),
-                         "Beklenen (benchmark)": _short(expected_text(turn), 160),
+                         "Aile": FAMILIES.get(row.family, row.family), "Soru metni": short(question, 120),
+                         "Beklenen (benchmark)": short(expected_text(turn), 160),
                          "Modelin cevabı": answer_text(run.get("answer"))})
     ui.table(pd.DataFrame(overview), height=min(420, 38 + 35 * len(overview)))
 
@@ -1003,10 +1003,10 @@ def expected_tab(scores: pd.DataFrame, records: list[dict], items: dict):
                       badge=f"{MARK[verdict]} {'doğru' if verdict else 'yanlış' if verdict is False else 'puansız'}"):
             if run.get("error"):
                 st.error(run["error"])
-            _marked_answer(run)
+            marked_answer(run)
     with expected_column:
         with ui.panel("Benchmark'ın doğru cevabı", "Setin ham veriden kodla hesapladığı değerler", badge="Beklenen"):
-            st.markdown(_expected_markdown(turn))
+            st.markdown(expected_markdown(turn))
             if item.get("truth"):
                 st.caption(f"Doğru cevap nasıl hesaplandı: {item['truth']}")
     with ui.panel("Kontrol kontrol", "Her beklenen değer için modelin cevabındaki en yakın karşılık ve fark"):
@@ -1015,7 +1015,7 @@ def expected_tab(scores: pd.DataFrame, records: list[dict], items: dict):
                    "0,046 ↔ %4,6). Sayı, tolerans içindeyse ✅ olur.")
 
 
-def _expected_markdown(turn: dict) -> str:
+def expected_markdown(turn: dict) -> str:
     from kkb_agent.benchmark.build import _signal, _table
     lines = [f"- **{fact['label']}:** {_value(fact['value'])} {fact['unit']} "
              f"_(tolerans ±%{ui.decimal(fact.get('tolerance_pct', 0.5), 1)})_" for fact in turn.get("facts") or []]

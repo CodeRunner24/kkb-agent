@@ -500,3 +500,15 @@ def test_family_table_counts_turns_per_iteration_and_shows_n():
     table = monitor.family_table(scores, {"X01-001": first, "X01-002": second}, [1, 2]).iloc[0]
     assert table["Tur"] == 2   # the family has two turns per iteration, not three records in total
     assert table["İter 1"] == "%50,0 (n=2)" and table["İter 2"] == "%100,0 (n=1)"
+
+
+def test_the_showcase_offers_one_question_per_template_and_prefers_answered_ones():
+    """Vitrin is a small readable set: every question style once, filled in from the run where it can be."""
+    from app.views import showcase
+    items = [{**item(), "id": f"{template}-{number:03d}", "template": template}
+             for template in ("X01", "X02") for number in (1, 2)]
+    plain = showcase.showcase_items(items, answered=set())
+    assert [i["id"] for i in plain] == ["X01-001", "X02-001"]          # one per template, lowest id
+    picked = showcase.showcase_items(items, answered={"X01-002"})
+    assert [i["id"] for i in picked] == ["X01-002", "X02-001"]         # an answered question wins its template
+    assert "X01-002" in showcase._label(picked[0]) and "soru" in showcase._label(picked[0])
