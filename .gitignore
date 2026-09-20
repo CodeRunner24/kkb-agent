@@ -14,5 +14,5 @@ outputs/monitor/
 outputs/sync.log
 data/*
 !data/.gitkeep
-data_new/*
-!data_new/.gitkeep
+# other data trees selected with KKB_DATA_DIR (data_new, ...)
+data_*/
