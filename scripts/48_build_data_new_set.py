@@ -21,12 +21,13 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import pandas as pd  # noqa: E402
 
-from kkb_agent.benchmark import data, data_new_set  # noqa: E402
+from kkb_agent.benchmark import data, data_new_nested, data_new_set  # noqa: E402
 from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES  # noqa: E402
 from kkb_agent.lakehouse.paths import DATA_ROOT  # noqa: E402
 
 OUTPUT = ROOT / "evals" / "benchmark_data_new"
 NAME = "benchmark_data_new"
+TEMPLATES = [*data_new_set.TEMPLATES, *data_new_nested.TEMPLATES]
 
 
 def turns_frame(records: list[dict]) -> pd.DataFrame:
@@ -66,7 +67,7 @@ def main() -> None:
         "questions": len(turns),
         "split": turns["Bölüm"].value_counts().to_dict(),
         "families": turns["Aile"].value_counts().to_dict(),
-        "templates": {t.id: t.title for t in data_new_set.TEMPLATES},
+        "templates": {t.id: t.title for t in TEMPLATES},
         "capabilities": {f"{n}. {name}": int(sum(n in i.capabilities for i in items for _ in i.turns))
                          for n, name in CAPABILITIES.items()},
         "facts": int(sum(len(t["facts"]) for r in records for t in r["turns"])),
@@ -76,10 +77,10 @@ def main() -> None:
                                           encoding="utf-8", newline="\n")
     with pd.ExcelWriter(OUTPUT / f"{NAME}.xlsx", engine="xlsxwriter") as writer:
         turns.to_excel(writer, sheet_name="Sorular", index=False)
-        pd.DataFrame([(t.id, t.title, t.description) for t in data_new_set.TEMPLATES],
+        pd.DataFrame([(t.id, t.title, t.description) for t in TEMPLATES],
                      columns=["Şablon", "Başlık", "Açıklama"]).to_excel(writer, sheet_name="Şablonlar", index=False)
 
-    print(f"{manifest['questions']} soru ({manifest['items']} madde, {len(data_new_set.TEMPLATES)} şablon) → {OUTPUT}")
+    print(f"{manifest['questions']} soru ({manifest['items']} madde, {len(TEMPLATES)} şablon) → {OUTPUT}")
     print("Bölüm:", manifest["split"])
     print("Aileler:", manifest["families"])
     print("Beklenen sayı adedi:", manifest["facts"])

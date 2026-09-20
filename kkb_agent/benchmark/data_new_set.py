@@ -64,10 +64,12 @@ PROVINCE_ITEMS = [(FINTURK_HOUSING, "konut kredisi"), (FINTURK_DEPOSITS, "toplam
 
 
 def build() -> list[Item]:
+    from kkb_agent.benchmark import data_new_nested   # imports constants from here
     gold = data.gold().set_index("month")
     gold.index = pd.to_datetime(gold.index)
     items = [*_chain(gold), *_real_chain(), *_bank_groups(), *_provinces(), *_peaks(gold), *_ratios(gold),
-             *_rate_and_loans(gold), *_cross_source(), *_unanswerable(), *_growth()]
+             *_rate_and_loans(gold), *_cross_source(), *_unanswerable(), *_growth(),
+             *data_new_nested.build()]
     for index, item in enumerate(items):
         item.split = "test" if index % 3 else "dev"     # a third to dev, the rest held for reporting
     return items

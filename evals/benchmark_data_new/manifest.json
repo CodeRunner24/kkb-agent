@@ -1,17 +1,17 @@
 {
  "version": "benchmark_data_new",
- "created_at": "2026-09-20T19:40:43",
+ "created_at": "2026-09-20T19:57:51",
  "lakehouse_snapshot_id": 24,
  "data_root": "data_new",
  "built_from": "kkb_agent/benchmark/data_new_set.py — her beklenen sayı bu koşuda lakehouse'tan hesaplandı",
- "items": 51,
- "questions": 69,
+ "items": 67,
+ "questions": 85,
  "split": {
-  "test": 45,
-  "dev": 24
+  "test": 55,
+  "dev": 30
  },
  "families": {
-  "Tek değer, karşılaştırma": 33,
+  "Tek değer, karşılaştırma": 49,
   "Çok adım, PDF zinciri": 31,
   "Cevap verilemez": 5
  },
@@ -25,17 +25,22 @@
   "N07": "Faiz ile kredi arasındaki ilişki",
   "N08": "Kaynaklar arası tutarlılık",
   "N09": "Veride olmayan soru",
-  "N10": "Yıllık değişim ve büyüme"
+  "N10": "Yıllık değişim ve büyüme",
+  "N11": "İki koşulu aynı anda sağlayan aylar",
+  "N12": "Ortalamanın üstündeki iller",
+  "N13": "Üst üste süren aylar",
+  "N14": "İki seriden türetilen oranla sıralama",
+  "N15": "Sektör oranını aşan banka grupları"
  },
  "capabilities": {
-  "1. Soruyu anlama": 69,
-  "2. Planlama": 31,
-  "3. Doğru araç": 64,
-  "4. Doğru sonuç": 69,
-  "5. Güven katmanı": 27,
+  "1. Soruyu anlama": 85,
+  "2. Planlama": 47,
+  "3. Doğru araç": 80,
+  "4. Doğru sonuç": 85,
+  "5. Güven katmanı": 36,
   "6. Karar destek çıktısı": 31,
   "7. Yeni girdiye dayanıklılık": 0
  },
- "facts": 91,
+ "facts": 113,
  "files": {}
 }
