@@ -10,7 +10,7 @@ from kkb_agent.lakehouse.paths import CATALOG_PATH
 
 # Absolute: newer Streamlit resolves a relative AppTest path against this file, not the project root.
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
-PAGES = ["Sohbet", "Karşılaştırma", "Benchmark", "Vitrin", "Canlı koşu", "Veri katmanları", "Veri haritası", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
+PAGES = ["Sohbet", "Karşılaştırma", "Benchmark", "Doğruluk kontrolü", "Canlı koşu", "Veri katmanları", "Veri haritası", "Seri keşfi", "Kaynak ve dönüşüm", "Konut analizi"]
 
 
 @pytest.mark.parametrize("path", [".env", "../.env", "data/raw/../../.env", "C:/Windows/win.ini"])
@@ -187,20 +187,21 @@ def test_numbers_typed_into_sql_are_traced_to_the_result_they_came_from():
     assert copied_from(unrelated, [*every, unrelated]) == [] and copied_from(series, every) == []
 
 
-def test_vitrin_shows_one_question_with_its_right_answer_and_takes_an_own_question(lakehouse):
-    """The showcase pairs the set's answer with the chosen iteration's; the own-question mode calls no model."""
+def test_accuracy_page_shows_one_question_with_its_right_answer_and_takes_an_own_question(lakehouse):
+    """The page pairs the set's answer with every chosen iteration's; the own-question mode calls no model."""
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file(APP, default_timeout=240)
     app.run()
-    app.sidebar.radio(key="page").set_value("Vitrin").run()
+    app.sidebar.radio(key="page").set_value("Doğruluk kontrolü").run()
     assert not app.exception, app.exception
-    assert app.multiselect(key="show_iterations").value                # the run's iterations, all of them
-    assert app.selectbox(key="show_item").options                      # one question per template
+    assert app.multiselect(key="acc_iterations").value                # the run's iterations, all of them
+    assert app.selectbox(key="acc_item").options                      # one question per template
     page = " ".join(" ".join(m.value.split()) for m in app.markdown)
     assert "user-panel-text" in page                                   # the question, in full
-    assert "Doğru cevap" in page and "İterasyonlar" in page            # right answer and every iteration
+    assert "Doğru cevap" in page                                       # what the set computed
+    assert "Kontrol tablosu" in page                                   # the checks against every iteration
 
-    app.radio(key="show_mode").set_value("kendi").run()                # no model call until the form is sent
+    app.radio(key="acc_mode").set_value("kendi").run()                # no model call until the form is sent
     assert not app.exception, app.exception
-    assert app.text_area(key="show_own_text").value in (None, "")
+    assert app.text_area(key="acc_own_text").value in (None, "")

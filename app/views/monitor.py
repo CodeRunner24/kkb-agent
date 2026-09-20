@@ -1009,7 +1009,7 @@ def expected_tab(scores: pd.DataFrame, records: list[dict], items: dict):
             st.markdown(expected_markdown(turn))
             if item.get("truth"):
                 st.caption(f"Doğru cevap nasıl hesaplandı: {item['truth']}")
-    with ui.panel("Kontrol kontrol", "Her beklenen değer için modelin cevabındaki en yakın karşılık ve fark"):
+    with ui.panel("Kontrol tablosu", "Her beklenen değer için modelin cevabındaki en yakın karşılık ve fark"):
         ui.table(expected_rows(turn, run, previous))
         st.caption("Fark, modelin yazdığı sayının beklenen değerden sapmasıdır (birim dönüşümü dahil: milyon ↔ milyar, "
                    "0,046 ↔ %4,6). Sayı, tolerans içindeyse ✅ olur.")

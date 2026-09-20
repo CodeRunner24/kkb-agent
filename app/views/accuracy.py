@@ -1,14 +1,15 @@
-"""Vitrin: one question read closely, the set's right answer next to every iteration's answer.
+"""Doğruluk kontrolü: is one question answered correctly, and by which iteration?
 
-Benchmark reports the whole set and Canlı koşu follows a run; neither is a place to read a single question
-closely. Vitrin shows one question per template — the styles the set covers, few enough to go through — with
-its full text, what the benchmark expects, and what each chosen iteration answered. Under the answers a
-matrix puts the checks (the numbers the set computed from the data, the tools it expects) against the
-iterations, so which iteration brought the right figure out of the lakehouse is one glance.
+Benchmark describes the whole set and Canlı koşu follows a run; both report rates. This page answers the
+question those rates raise — where does an iteration go wrong — by opening one question at a time: its full
+text, the answer the set computed from the data, and what each iteration replied. Under the answers a matrix
+puts the set's checks against the iterations, one cell per check and iteration, so which iteration brought
+the right figure out of the lakehouse is one glance rather than a reading exercise.
 
-Answers come from a finished run where there is one; an iteration the run never reached can be run here, and
-that answer stays in the session rather than in the run folder. The same page also takes a question of your
-own, which has no right answer to compare against.
+The page shows one question per template, which is few enough to go through by hand and still covers every
+question style in the set. Answers come from a finished run where there is one; an iteration the run never
+reached can be run here, and that answer stays in the session rather than in the run folder. The same page
+also takes a question of your own, which has no right answer to compare against.
 """
 import pandas as pd
 import streamlit as st
@@ -24,11 +25,11 @@ MODES = {"set": "Benchmark sorusu", "kendi": "Kendi sorum"}
 VERDICTS = {True: "doğru", False: "yanlış", None: "puansız"}
 
 
-def showcase_items(items: list[dict], answered: set[str]) -> list[dict]:
-    """One question per template, so every question style in the set is represented exactly once.
+def sample_questions(items: list[dict], answered: set[str]) -> list[dict]:
+    """One question per template: every question style in the set, exactly once, short enough to read through.
 
-    A template that the chosen run answered contributes one of its answered questions, so the comparison is
-    filled in on arrival; a template the run never reached contributes its first question, which can be run here."""
+    A template the run answered contributes one of its answered questions, so the comparison is filled in on
+    arrival; a template the run never reached contributes its first question, which can be run here."""
     by_template: dict[str, list[dict]] = {}
     for item in sorted(items, key=lambda i: i["id"]):
         by_template.setdefault(item["template"], []).append(item)
@@ -89,8 +90,9 @@ def _records(folder) -> list[dict]:
 
 
 def render():
-    ui.dash_header("Vitrin", "Bir soruyu tam metniyle oku: setin doğru cevabı ve her iterasyonun cevabı "
-                             "yan yana, kontrol kontrol.")
+    ui.dash_header("Doğruluk kontrolü",
+                   "Tek bir benchmark sorusunu aç: setin doğru cevabı ile iterasyonların cevabı yan yana, "
+                   "her kontrol için ayrı ayrı. Hangi iterasyonun nerede saptığını buradan görürsün.")
     try:
         items = _questions()
     except FileNotFoundError as error:
@@ -99,13 +101,13 @@ def render():
 
     folders = monitor.run_dirs()
     top = st.columns([1.4, 2.2, 1.4])
-    folder = top[0].selectbox("Koşu", folders or [None], key="show_run",
+    folder = top[0].selectbox("Koşu", folders or [None], key="acc_run",
                               format_func=lambda f: f.name if f else "(bitmiş koşu yok)")
     records = _records(folder)
     in_run = sorted({int(r["iteration"]) for r in records}) or [5]
-    iterations = top[1].multiselect("İterasyonlar", list(engine.ITERATIONS), default=in_run, key="show_iterations",
+    iterations = top[1].multiselect("İterasyonlar", list(engine.ITERATIONS), default=in_run, key="acc_iterations",
                                     format_func=lambda n: f"İter {n} — {engine.ITERATIONS[n].name}")
-    mode = top[2].radio("Soru", list(MODES), format_func=MODES.get, horizontal=True, key="show_mode")
+    mode = top[2].radio("Soru", list(MODES), format_func=MODES.get, horizontal=True, key="acc_mode")
     if not iterations:
         st.caption("Karşılaştırmak için en az bir iterasyon seç.")
         return
@@ -120,17 +122,17 @@ def render():
 
 def _set_question(items: list[dict], records: list[dict], iterations: list[int]) -> None:
     answered = {r["item"] for r in records if r["iteration"] in iterations}
-    shown = showcase_items(items, answered)
+    shown = sample_questions(items, answered)
     st.caption(f"{len(shown)} soru: setin {len(shown)} şablonundan birer örnek. Tamamı için Benchmark ve "
                "Canlı koşu sayfaları. ✓ = seçili iterasyonların en az biriyle cevaplanmış.")
-    chosen = st.selectbox("Soru", [i["id"] for i in shown], key="show_item",
+    chosen = st.selectbox("Soru", [i["id"] for i in shown], key="acc_item",
                           format_func=lambda i: ("✓ " if i in answered else "○ ") + _label(_by_id(shown, i)))
     item = _by_id(shown, chosen)
 
     turns = item["turns"]
     index = 0
     if len(turns) > 1:
-        index = st.radio("Tur", range(len(turns)), horizontal=True, key="show_turn",
+        index = st.radio("Tur", range(len(turns)), horizontal=True, key="acc_turn",
                          format_func=lambda i: f"Tur {i + 1}")
         st.caption("Çok turlu soru: her tur bir öncekinin cevabının üstüne konuşur, tek sohbet içinde çalışır.")
 
@@ -138,7 +140,7 @@ def _set_question(items: list[dict], records: list[dict], iterations: list[int])
     if item["attachments"]:
         st.caption("Ek dosya: " + ", ".join(item["attachments"]) + " — ajan bunları bir adresten okur.")
 
-    live = st.session_state.setdefault("showcase_runs", {})
+    live = st.session_state.setdefault("accuracy_runs", {})
     runs = {it: _look_up(records, live, item["id"], index, it) for it in iterations}
     previous = {it: _look_up(records, live, item["id"], index - 1, it) if index else None for it in iterations}
 
@@ -151,9 +153,10 @@ def _set_question(items: list[dict], records: list[dict], iterations: list[int])
     if all(run is None for run in runs.values()):
         return
 
-    with ui.panel("İterasyonlar", "Aynı soru, aynı doğru cevap; hangi kurulum tutturmuş"):
+    with ui.panel("Özet", "Aynı soru, aynı doğru cevap: hangi iterasyon tutturmuş, kaç saniyede"):
         ui.table(verdict_row(turns[index], runs, previous))
-    with ui.panel("Kontrol kontrol", "Satır = setin kontrolü, sütun = iterasyonun o kontrolde yazdığı"):
+    with ui.panel("Kontrol tablosu", "Satır = setin beklediği bir kontrol, sütun = iterasyon, "
+                  "hücre = o iterasyonun cevabında bulunan karşılık"):
         ui.table(check_matrix(turns[index], runs, previous))
         st.caption("Sayı satırında ✅, iterasyonun lakehouse'tan getirdiği değerin tolerans içinde olduğu "
                    "anlamına gelir; Tool satırı beklenen aracı gerçekten çağırıp çağırmadığını gösterir.")
@@ -176,7 +179,7 @@ def _missing(item: dict, runs: dict[int, dict | None], live: dict) -> None:
     st.caption(f"Seçili koşuda cevabı olmayan iterasyon: {', '.join(f'İter {i}' for i in absent)}. "
                "Burada çalıştırırsan cevap oturumda kalır, koşu dosyalarına yazılmaz.")
     for column, iteration in zip(st.columns(min(len(absent), 4)), absent):
-        if column.button(f"İter {iteration} ile çalıştır", key=f"show_run_{iteration}", width="stretch"):
+        if column.button(f"İter {iteration} ile çalıştır", key=f"acc_run_{iteration}", width="stretch"):
             with st.spinner(f"İter {iteration} çalışıyor…"):
                 with runner.serve_attachments() as base_url:
                     live[(item["id"], iteration)] = runner.run_item(item, iteration, base_url)
@@ -216,16 +219,16 @@ def _own_question(iterations: list[int]) -> None:
                "sayıları kaynak izinden kontrol et. Aynı soruyu birkaç iterasyonda paralel çalıştırmak "
                "için Karşılaştırma sayfası var.")
     iteration = iterations[-1]
-    with st.form("showcase_own", border=False):
-        text = st.text_area("Soru", key="show_own_text", height=100,
+    with st.form("accuracy_own", border=False):
+        text = st.text_area("Soru", key="acc_own_text", height=100,
                             placeholder="Örn. 2021-2025 arasında konut kredilerinin aylık gelişimini "
                                         "konut kredi faizleriyle birlikte göster…")
         submitted = st.form_submit_button(f"İter {iteration} ile sor", type="primary")
     if submitted and text.strip():
         with st.spinner("Ajan çalışıyor…"):
-            st.session_state["showcase_own_run"] = engine.run(text.strip(), iteration=iteration,
+            st.session_state["accuracy_own_run"] = engine.run(text.strip(), iteration=iteration,
                                                               session=Session())
-    run = st.session_state.get("showcase_own_run")
+    run = st.session_state.get("accuracy_own_run")
     if run is not None:
         ui.user_question_panel(run.question)
-        answer_view.render(run, key="showcase_own")
+        answer_view.render(run, key="accuracy_own")

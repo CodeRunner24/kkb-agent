@@ -502,32 +502,32 @@ def test_family_table_counts_turns_per_iteration_and_shows_n():
     assert table["İter 1"] == "%50,0 (n=2)" and table["İter 2"] == "%100,0 (n=1)"
 
 
-def test_the_showcase_offers_one_question_per_template_and_prefers_answered_ones():
-    """Vitrin is a small readable set: every question style once, filled in from the run where it can be."""
-    from app.views import showcase
+def test_the_accuracy_page_offers_one_question_per_template_and_prefers_answered_ones():
+    """The page stays readable: every question style once, filled in from the run where it can be."""
+    from app.views import accuracy
     items = [{**item(), "id": f"{template}-{number:03d}", "template": template}
              for template in ("X01", "X02") for number in (1, 2)]
-    plain = showcase.showcase_items(items, answered=set())
+    plain = accuracy.sample_questions(items, answered=set())
     assert [i["id"] for i in plain] == ["X01-001", "X02-001"]          # one per template, lowest id
-    picked = showcase.showcase_items(items, answered={"X01-002"})
+    picked = accuracy.sample_questions(items, answered={"X01-002"})
     assert [i["id"] for i in picked] == ["X01-002", "X02-001"]         # an answered question wins its template
-    assert "X01-002" in showcase._label(picked[0]) and "soru" in showcase._label(picked[0])
+    assert "X01-002" in accuracy._label(picked[0]) and "soru" in accuracy._label(picked[0])
 
 
-def test_the_showcase_matrix_puts_every_iteration_against_the_same_checks():
+def test_the_check_matrix_puts_every_iteration_against_the_same_checks():
     """Which iteration brought the right figure out of the lakehouse, check by check."""
-    from app.views import showcase
+    from app.views import accuracy
     question = item(facts=[{"label": "kredi", "value": 678970.0, "unit": "milyon TL", "tolerance_pct": 0.5}],
                     expected_tools=["Lakehouse Tool"])
     runs = {1: turn_record(question, fake_run("Kredi 678.970 milyon TL [R1]."), iteration=1),
             2: turn_record(question, fake_run("Kredi 0,55 milyon TL [R1]."), iteration=2),
             3: None}                                       # an iteration the run never reached
-    matrix = showcase.check_matrix(question["turns"][0], runs, {1: None, 2: None, 3: None})
+    matrix = accuracy.check_matrix(question["turns"][0], runs, {1: None, 2: None, 3: None})
     assert list(matrix.columns) == ["Kontrol", "Beklenen", "İter 1", "İter 2"]   # no column without an answer
     assert list(matrix["Kontrol"]) == ["Sayı", "Tool", "SONUÇ"]                  # the turn's checks, in order
     assert matrix.iloc[0]["İter 1"].startswith("✅") and matrix.iloc[0]["İter 2"].startswith("❌")
     assert "678.970" in matrix.iloc[0]["İter 1"] and "0,55" in matrix.iloc[0]["İter 2"]
 
-    verdicts = showcase.verdict_row(question["turns"][0], runs, {1: None, 2: None, 3: None}).set_index("İterasyon")
+    verdicts = accuracy.verdict_row(question["turns"][0], runs, {1: None, 2: None, 3: None}).set_index("İterasyon")
     assert verdicts.loc["İter 1", "Sonuç"] == "✅ doğru" and verdicts.loc["İter 2", "Sonuç"] == "❌ yanlış"
     assert verdicts.loc["İter 3", "Cevap"] == "(bu koşuda cevap yok)"
