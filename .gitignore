@@ -14,5 +14,6 @@ outputs/monitor/
 outputs/sync.log
 data/*
 !data/.gitkeep
-# other data trees selected with KKB_DATA_DIR (data_new, ...)
-data_*/
+# other data trees selected with KKB_DATA_DIR (data_new, ...). Anchored to the root: unanchored it
+# also swallowed benchmark run folders whose name happens to start with data_ (outputs/benchmark/data_new_iter5).
+/data_*/

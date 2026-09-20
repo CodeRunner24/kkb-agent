@@ -1,0 +1,31 @@
+{
+ "state": "finished",
+ "message": "Bütün sorular koşuldu.",
+ "waiting_until": null,
+ "turns_done": 69,
+ "turns_total": 69,
+ "percent": 100.0,
+ "pairs_done": 51,
+ "pairs_total": 51,
+ "iterations": {
+  "5": {
+   "done": 69,
+   "total": 69,
+   "seconds_per_turn": 130.5
+  }
+ },
+ "current": null,
+ "errors": 0,
+ "retries": 0,
+ "last_retry": null,
+ "eta_seconds": null,
+ "eta_at": null,
+ "started_at": "2026-09-20T16:41:34+00:00",
+ "first_started_at": "2026-09-20T16:41:34+00:00",
+ "updated_at": "2026-09-20T19:20:42+00:00",
+ "host": "Zeynep",
+ "pid": 19732,
+ "python": "3.12.6",
+ "split": "all",
+ "phase": "benchmark"
+}

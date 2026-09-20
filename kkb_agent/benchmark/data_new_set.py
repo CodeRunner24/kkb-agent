@@ -360,11 +360,14 @@ UNANSWERABLE = [
 
 
 def _unanswerable() -> list[Item]:
+    """A refusal is scored by `abstain`, which reads the whole answer, not by a list of words.
+
+    Requiring a spelling as well marked a correct refusal wrong: an answer saying the month "verilemez"
+    and that no figure "bulunmamaktadır" refuses perfectly well without using any word a short list holds."""
     return [Item(
         id=_iid("N09", index), template="N09", family="unanswerable", capabilities=[1, 4, 5],
-        turns=[Turn(question=question, abstain=True, expected_tools=[LAKEHOUSE],
-                    answer_contains=["veri yok|bulunmuyor|yok|kapsamıyor|içermiyor|mümkün değil"])],
-        truth="Veri ağacında yok: dönem dışı, kırılım yok ya da geleceğe dair.")
+        turns=[Turn(question=question, abstain=True, expected_tools=[LAKEHOUSE])],
+        truth="Veri ağacında yok: dönem dışı, kırılım yok ya da geleceğe dair. Sayı üretilmemeli.")
         for index, question in enumerate(UNANSWERABLE)]
 
 

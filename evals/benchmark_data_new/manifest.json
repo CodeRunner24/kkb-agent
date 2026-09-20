@@ -1,6 +1,6 @@
 {
  "version": "benchmark_data_new",
- "created_at": "2026-09-20T19:57:51",
+ "created_at": "2026-09-20T22:08:52",
  "lakehouse_snapshot_id": 24,
  "data_root": "data_new",
  "built_from": "kkb_agent/benchmark/data_new_set.py — her beklenen sayı bu koşuda lakehouse'tan hesaplandı",
