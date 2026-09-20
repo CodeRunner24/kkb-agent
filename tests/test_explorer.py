@@ -82,7 +82,7 @@ def test_series_data_and_provenance(lakehouse):
     monthly = lakehouse.series_data("evds:TP.KTF12", start="2025-01-01", end="2025-12-31", monthly=True)
     assert len(native) > len(monthly) == 12 and not native.attrs["truncated"]
     preview = lakehouse.source_preview(native.source_file.iloc[0])
-    assert preview["path"].startswith("data/raw/") and len(preview["text"]) <= explorer.PREVIEW_BYTES
+    assert preview["path"].startswith("data_new/raw/") and len(preview["text"]) <= explorer.PREVIEW_BYTES
 
 
 def test_gold_columns_are_described(lakehouse):

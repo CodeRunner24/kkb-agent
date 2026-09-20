@@ -14,7 +14,7 @@ from kkb_agent.benchmark import build  # noqa: E402
 
 items, files = build.assemble()
 manifest = build.write(items, files)
-print(f"{manifest['questions']} soru ({manifest['items']} madde, {manifest['templates']} şablon) → evals/{build.VERSION}/")
+print(f"{manifest['questions']} soru ({manifest['items']} madde, {manifest['templates']} şablon) → {build.OUTPUT}")
 print("Bölüm:", manifest["split"])
 print("Aileler:", manifest["families"])
 print("Golden kontrol:", manifest["golden_check"])

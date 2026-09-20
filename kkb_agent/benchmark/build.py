@@ -16,10 +16,10 @@ import pandas as pd
 from kkb_agent.benchmark import data, golden_check, metrics
 from kkb_agent.benchmark.families import analysis, chain, common, documents, lookup, mixed, unanswerable
 from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES, Item
-from kkb_agent.lakehouse.paths import ROOT
+from kkb_agent.lakehouse.paths import ROOT, DATA_ROOT
 
 VERSION = "benchmark_v1"
-OUTPUT = ROOT / "evals" / VERSION
+OUTPUT = ROOT / "evals" / f"{VERSION}_{DATA_ROOT.name}"
 DEV_SHARE = 0.33
 TEMPLATES = [*lookup.TEMPLATES, *chain.TEMPLATES, *analysis.TEMPLATES, *documents.TEMPLATES,
              *unanswerable.TEMPLATES, *mixed.TEMPLATES]
@@ -145,6 +145,7 @@ def write(items: list[Item], files: dict[str, bytes], output: Path = OUTPUT) -> 
         "version": VERSION,
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "lakehouse_snapshot_id": data.snapshot_id(),
+        "data_root": DATA_ROOT.relative_to(ROOT).as_posix(),
         "seed": common.SEED,
         "spec": "docs/benchmark-spec.md",
         "items": len(items),

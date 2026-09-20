@@ -9,7 +9,7 @@ from pathlib import Path
 import pyarrow.parquet as pq
 
 ROOT=Path(__file__).resolve().parents[1]
-RAW=ROOT/'data/raw/full_202101_202606'
+RAW=ROOT/'data_new/raw/full_202101_202606'
 def read(p):
     return json.loads(p.read_text(encoding='utf-8'))
 def save(p,obj):
@@ -114,9 +114,9 @@ def main():
         'caveat':'Excluded archive groups were not queried for overlap with 2021-2026; excluded group count is not missing observation count.'}
     rows=list(csv.DictReader((ROOT/'config/rules/kumulatif_kararlari.csv').open(encoding='utf-8-sig',newline='')))
     rules={r['series_id']:r for r in rows}
-    quality=pq.read_table(next((ROOT/'data/lakehouse/data/meta/quality_issues').glob('*.parquet'))).to_pandas()
+    quality=pq.read_table(next((ROOT/'data_new/lakehouse/data/meta/quality_issues').glob('*.parquet'))).to_pandas()
     candidates=set(quality.loc[quality.issue_type.str.contains('cumulative'),'series_id'])
-    obs=pq.read_table(next((ROOT/'data/lakehouse/data/silver/observations').glob('*.parquet')),
+    obs=pq.read_table(next((ROOT/'data_new/lakehouse/data/silver/observations').glob('*.parquet')),
          columns=['series_id','value_basis','value','value_reported','period_date','bank_group','breakdown','province'],
          filters=[('source','=','BDDK Aylık Bülten')]).to_pandas()
     converted=obs[obs.value_basis.eq('donem_degeri_hesaplandi')].copy()

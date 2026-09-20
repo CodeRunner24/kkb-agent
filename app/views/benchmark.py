@@ -233,7 +233,7 @@ def _version(manifest: dict):
         if excel.exists():
             st.download_button("Bütün seti Excel olarak indir", excel.read_bytes(), excel.name, type="primary",
                                icon=":material/download:", key="bench_excel")
-        st.caption("Dosyalar: `evals/benchmark_v1/questions.jsonl` (koşucunun okuduğu), `benchmark_v1.xlsx`, "
+        st.caption("Dosyalar: `evals/benchmark_v1_data_new/questions.jsonl` (koşucunun okuduğu), `benchmark_v1.xlsx`, "
                    "`manifest.json`, `files/`")
     with right:
         with ui.panel("Ek dosyalar", f"{len(manifest['files'])} dosya"):

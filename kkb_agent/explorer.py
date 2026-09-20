@@ -372,7 +372,8 @@ def provenance(series_ids: tuple[str, ...] = (), gold_columns: tuple[str, ...] =
 def source_preview(relative_path: str) -> dict:
     """First PREVIEW_BYTES of a file, only if it lies inside data/raw (symlinks resolved)."""
     raw = RAW_DIR.parent.resolve()
-    candidate = (ROOT / relative_path).resolve()
+    from kkb_agent.lakehouse.paths import resolve_source_path
+    candidate = resolve_source_path(relative_path)
     if not candidate.is_relative_to(raw) or not candidate.is_file():
         raise ValueError("Yalnızca data/raw içindeki kaynak dosyaları görüntülenebilir")
     with candidate.open("rb") as handle:

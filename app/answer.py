@@ -137,7 +137,7 @@ def _publishers(item, every) -> None:
     st.markdown("**Kaynakta yayımlandığı yer**")
     st.dataframe(rows.rename(columns=PUBLISHER_COLUMNS), hide_index=True, width="stretch",
                  column_config={"Metaveri": st.column_config.LinkColumn("Metaveri", display_text="aç")})
-    st.caption("Ham dosya yolları `data/raw` altındadır; **Kaynak ve dönüşüm** sayfasında dosyanın kendisi açılabilir.")
+    st.caption("Ham dosyalar `data_new/raw` altındadır; eski `data/raw` kaynak izleri de yeni klasörden açılır.")
 
 
 def render_cited_text(result, text: str, key_prefix: str, markdown: bool = False,
@@ -179,7 +179,8 @@ def metrics(result) -> None:
         ("LLM çağrısı", str(result.llm_calls), "Qwen istek sayısı", "linear-gradient(90deg,#4F9CF9,#38BDF8)"),
         ("Tool çağrısı", str(len(result.workspace.results)), "Lakehouse ve analiz tool'ları", "linear-gradient(90deg,#A78BFA,#7B5CFA)"),
         ("Doğrulanan sayı", "—" if ratio is None else f"%{ui.decimal(ratio * 100, 0)}",
-         "Cevaptaki sayıların tool eşleşmesi", "linear-gradient(90deg,#34D399,#10B981)"),
+         ("Atıflı kaynak eşleşmesi; BDDK aylık veride dönem ve birim kontrolü" if result.iteration.number == 5
+          else "Cevaptaki sayıların tool eşleşmesi"), "linear-gradient(90deg,#34D399,#10B981)"),
     ])
 
 

@@ -79,6 +79,8 @@ def _stamp(path: Path) -> tuple:
 
 @st.cache_data(show_spinner=False)
 def items_by_id(stamp: tuple) -> dict[str, dict]:
+    if not (runner.OUTPUT / 'questions.jsonl').exists():
+        return {}
     return {item["id"]: item for item in runner.questions()}
 
 

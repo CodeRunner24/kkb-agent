@@ -137,7 +137,7 @@ def _chat(state: RunResult, messages: list[dict], **options):
 
 
 def make_plan(state: RunResult, thinking: bool, emit) -> Plan | None:
-    system = prompts.PLANNER.format(tools=prompts.tool_catalog(), gold=prompts.gold_schema())
+    system = prompts.PLANNER.format(tools=prompts.tool_catalog(allowed_tools(state)), gold=prompts.gold_schema())
     if state.context:
         system += "\n\n" + state.context
     messages = [{"role": "system", "content": system}, {"role": "user", "content": state.question}]
@@ -201,7 +201,7 @@ def tool_loop(state: RunResult, thinking: bool, emit, messages: list[dict] | Non
 def allowed_tools(state: RunResult) -> set[str]:
     """Every tool, except in the fast mode for a question that does not point to the web."""
     if not state.iteration.fast or wants_web(state.question):
-        return set(TOOLS)
+        return set(TOOLS) if state.iteration.number == 5 else set(TOOLS) - {'read_bddk_monthly'}
     return {name for name, tool in TOOLS.items() if tool.group not in ("Web Search Tool", "Web URL Agent Tool")}
 
 

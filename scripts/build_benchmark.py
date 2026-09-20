@@ -7,7 +7,7 @@ from pathlib import Path
 import pyarrow.parquet as pq
 from prepare_data import ROOT, active_files, dump, sha
 
-RAW = ROOT / 'data/raw/full_202101_202606'
+RAW = ROOT / 'data_new/raw/full_202101_202606'
 OUT = ROOT / 'benchmark/v1'
 LOAN = 'bddk_monthly:t04:r002'
 RATE = 'evds:TP.KTF12'

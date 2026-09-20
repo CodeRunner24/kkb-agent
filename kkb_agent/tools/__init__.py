@@ -9,9 +9,11 @@
 | Causality Tool        | test_causality                         | analysis    |
 """
 from kkb_agent.tools import analysis, lakehouse, web
+from kkb_agent.tools.bddk_live import TOOL as BDDK_MONTHLY_TOOL
 from kkb_agent.tools.base import Result, Source, Tool, ToolError, ToolOutput, Workspace
 
 TOOLS: dict[str, Tool] = {tool.name: tool for tool in [*lakehouse.TOOLS, *web.TOOLS, *analysis.TOOLS]}
+TOOLS[BDDK_MONTHLY_TOOL.name] = BDDK_MONTHLY_TOOL
 
 # The six tools as the kick-off brief names them, in its order. Every screen shows these names (tests check that
 # each function belongs to one of them); a single call is shown as "Group · function".

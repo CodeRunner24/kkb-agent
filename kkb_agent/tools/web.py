@@ -52,6 +52,8 @@ class WebSearchArgs(BaseModel):
 
 def web_search(args: WebSearchArgs, workspace) -> ToolOutput:
     from ddgs import DDGS
+    if getattr(workspace, 'adaptive_web', False):
+        return adaptive_search(args, workspace, DDGS)
     try:
         hits = DDGS().text(args.query, region="tr-tr", max_results=args.max_results) or []
     except Exception as error:
@@ -64,6 +66,57 @@ def web_search(args: WebSearchArgs, workspace) -> ToolOutput:
                "yalnızca snippet'e dayanarak rakam verme.")
     return ToolOutput(summary=summary, table=table, untrusted=True,
                       sources=[Source(row.title or row.url, "web araması", row.url) for row in table.itertuples()])
+
+
+def search_error_kind(error):
+    text = (type(error).__name__ + ' ' + str(error)).lower()
+    if any(word in text for word in ('ratelimit', 'rate limit')) or re.search(r'\b(?:429|202)\b', text):
+        return 'rate_limit'
+    if 'timeout' in text or 'timed out' in text:
+        return 'timeout'
+    if any(word in text for word in ('connect', 'dns', 'ssl', 'certificate')):
+        return 'connection'
+    if 'no results' in text:
+        return 'no_results'
+    return 'provider_error'
+
+
+def adaptive_search(args, workspace, factory):
+    """Two explicit backends, bounded across the entire run (including repair)."""
+    attempts = getattr(workspace, 'search_attempts', [])
+    workspace.search_attempts = attempts
+    queries = getattr(workspace, 'search_queries', set())
+    workspace.search_queries = queries
+    query = ' '.join(args.query.casefold().split())
+    if query in queries:
+        raise ToolError('Bu arama zaten denendi; aynı sorguyu tekrarlama. Kaynak URL’sini oku.')
+    if len(attempts) >= 6 or sum(a['status'] not in ('ok', 'no_results') for a in attempts) >= 4:
+        raise ToolError('Arama bütçesi doldu. Bilinen URL için read_url kullan; kaynak bulunamazsa doğrulanamadı de.')
+    queries.add(query)
+    hits = []
+    for backend in ('duckduckgo', 'bing'):
+        if len(attempts) >= 6 or sum(a['status'] not in ('ok', 'no_results') for a in attempts) >= 4:
+            break
+        try:
+            hits = factory(timeout=10).text(args.query, region='tr-tr',
+                                           max_results=args.max_results, backend=backend) or []
+            attempts.append({'backend': backend, 'status': 'ok' if hits else 'no_results'})
+        except Exception as error:
+            # Do not put provider URLs, proxy credentials or raw response bodies in the model/UI log.
+            attempts.append({'backend': backend, 'status': search_error_kind(error),
+                             'exception': type(error).__name__})
+        if hits:
+            break
+    diagnostics = '; '.join(f"{a['backend']}: {a['status']}" for a in attempts[-2:])
+    if not hits:
+        raise ToolError('Web araması sonuç üretemedi (' + diagnostics + '). '
+                        'Aynı aramayı tekrarlama; bilinen URL veya kaynak belgesini oku.')
+    table = pd.DataFrame([{'title': h.get('title', ''), 'url': h.get('href', ''),
+                           'snippet': h.get('body', '')} for h in hits])
+    return ToolOutput(summary=f"Web araması: {len(table)} sonuç. {diagnostics}. "
+                      'Rakam vermeden önce read_url ile belgeyi oku.', table=table, untrusted=True,
+                      sources=[Source(r.title or r.url, 'web araması', r.url) for r in table.itertuples()],
+                      extra={'search_attempts': [dict(a) for a in attempts]})
 
 
 # --- read_url -------------------------------------------------------------------------------------

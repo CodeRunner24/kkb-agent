@@ -81,7 +81,7 @@ def inspect_evds():
         raise ValueError(f"Unknown EVDS period format: {value!r}")
 
     for batch in tqdm(manifest["batches"], desc="EVDS period audit", unit="batch", ncols=110):
-        payload = read_json(ROOT / batch["path"].replace("evds/", "data/raw/full_202101_202606/evds/", 1))
+        payload = read_json(RAW / batch["path"])
         for row in payload["items"]:
             row_count += 1
             if outside_scope(row["Tarih"]):

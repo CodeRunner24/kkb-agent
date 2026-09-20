@@ -27,7 +27,7 @@ from pathlib import Path
 
 from kkb_agent.benchmark.build import OUTPUT, load
 from kkb_agent.benchmark.progress import Progress, write_json
-from kkb_agent.lakehouse.paths import ROOT
+from kkb_agent.lakehouse.paths import ROOT, DATA_ROOT
 from kkb_agent.tools import web
 
 RUNS = Path(os.environ.get("KKB_RUNS_DIR") or ROOT / "outputs" / "benchmark")   # override: demos and tests
@@ -241,13 +241,16 @@ def run(items: list[dict], iterations: list[int], run_dir: Path, thinking: bool 
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     path, errors_path = run_dir / RECORDS_FILE, run_dir / ERRORS_FILE
-    done = repair(path, items, errors_path)
     info_path = run_dir / "run.json"
     previous = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
+    active_root = DATA_ROOT.relative_to(ROOT).as_posix()
+    if previous and previous.get('data_root', 'data') != active_root:
+        raise ValueError('Bu koşu başka veri köküne ait. data_new için yeni bir --run-dir kullanın.')
+    done = repair(path, items, errors_path)
     write_json(info_path, {"created_at": previous.get("created_at", _now()),
                            "resumed_at": previous.get("resumed_at", []) + ([_now()] if previous else []),
                            "iterations": iterations, "items": [i["id"] for i in items], "thinking": thinking,
-                           **(meta or {})})
+                           **(meta or {}), "data_root": active_root, "models": _model_snapshot()})
 
     progress = Progress(run_dir, items, iterations, done, meta)
     progress.write()
@@ -333,6 +336,13 @@ def _evidence(workspace) -> str:
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _model_snapshot() -> dict:
+    """Model identities frozen into run.json so UI results stay auditable after config changes."""
+    from kkb_agent.llm_client import load_llm_config
+    config = load_llm_config()
+    return {name: config.get(name) for name in ("chat_model", "embedding_model", "ocr_model")}
 
 
 def questions(output: Path = OUTPUT) -> list[dict]:

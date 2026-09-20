@@ -30,6 +30,13 @@ def reconcile(con, stage, name, method, expected: pd.DataFrame, actual_sql: str,
               value: str = "value", tolerance: bool = False) -> Check:
     """Full outer join of `expected` (pandas) with `actual_sql` (lakehouse) on keys; counts missing, extra, different."""
     expected = expected[keys + [value]].copy()
+    # Copied catalogs retain historical provenance. Compare identities under the active root
+    # without reading retired files or rewriting the immutable catalog.
+    if 'file' in keys:
+        expected['file'] = expected['file'].str.replace('data/raw/', 'data_new/raw/', n=1, regex=False)
+        actual_sql = ("SELECT * REPLACE (CASE WHEN starts_with(file, 'data/raw/') "
+                      "THEN 'data_new/raw/' || substr(file, 10) ELSE file END AS file) FROM ("
+                      + actual_sql + ")")
     for key in keys:
         if expected[key].dtype == object:
             expected[key] = expected[key].fillna("∅")
@@ -359,7 +366,7 @@ def cross_source(con) -> list[Check]:
     checks = []
     finturk = con.execute("""
         SELECT period_date, sum(value) AS finturk FROM silver.observations
-        WHERE series_id = 'bddk_finturk:t03:KonutKredisi' AND bank_group = 'SEKTÖR' GROUP BY 1""").fetchdf()
+        WHERE series_id = 'bddk_finturk:t03:KonutKredisi' AND bank_group = 'Sektör' GROUP BY 1""").fetchdf()
     monthly = con.execute("""
         SELECT month, value AS bulten FROM silver.observations_monthly
         WHERE series_id = 'bddk_monthly:t04:r002' AND bank_group = 'Sektör' AND breakdown = 'Toplam'""").fetchdf()
@@ -374,7 +381,7 @@ def cross_source(con) -> list[Check]:
 
     weekly = con.execute("""
         SELECT month, value AS haftalik FROM silver.observations_monthly
-        WHERE series_id = 'bddk_weekly:k5690' AND bank_group = 'Sektör' AND breakdown = 'TOPLAM'""").fetchdf()
+        WHERE series_id = 'bddk_weekly:k5690' AND bank_group = 'Sektör' AND breakdown = 'Toplam'""").fetchdf()
     merged = weekly.merge(monthly, on="month")
     merged["oran"] = merged.haftalik / merged.bulten
     off = merged[(merged.oran - 1).abs() > 0.05]

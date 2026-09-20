@@ -155,10 +155,12 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
                 node.subtitle = 'Basit soruda atlanır · düşük/orta düşünme'
             elif node.node_id == 'review':
                 node.label = 'Kodla kanıt kontrolü'
-                node.subtitle = 'Sayı · kaynak · dönem; model hakem çağrısı yok'
+                node.subtitle = 'Atıf · gösterge · dönem · sektör · sütun · birim; model hakem çağrısı yok'
                 node.kind = 'verify'
             elif node.node_id == 'revision':
-                node.subtitle = 'Somut hatada tek geçiş · doğrulanmış sayıları koru'
+                node.subtitle = 'Somut hatada tek geçiş · bağlamı doğrulanmış sayıları koru'
+            elif node.node_id == 'numbers':
+                node.subtitle = 'URL sorularında atıflı kanıt · BDDK aylık veride birim ve dönem'
     return nodes
 
 

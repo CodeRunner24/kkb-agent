@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / '.tools/python'))
 import duckdb
 
-con = duckdb.connect(str(ROOT / 'data/lakehouse/catalog/kkb.ducklake'), read_only=True)
+con = duckdb.connect(str(ROOT / 'data_new/lakehouse/catalog/kkb.ducklake'), read_only=True)
 sql = '''SELECT s.schema_name, t.table_name, s.path AS schema_path,
  t.path AS table_path, f.path AS file_path, f.record_count,
  t.begin_snapshot, t.end_snapshot, f.end_snapshot AS file_end_snapshot

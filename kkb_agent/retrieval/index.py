@@ -14,10 +14,9 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from kkb_agent.lakehouse.paths import ROOT
+from kkb_agent.lakehouse.paths import ROOT, INDEX_DIR
 from kkb_agent.retrieval.documents import build_documents
 
-INDEX_DIR = ROOT / "data" / "index"
 DOCUMENTS_PATH = INDEX_DIR / "catalog.duckdb"
 VECTORS_PATH = INDEX_DIR / "vectors.npy"
 STORED_DIMS = 4096
@@ -72,6 +71,12 @@ def load(dims: int = SEARCH_DIMS) -> tuple[pd.DataFrame, np.ndarray]:
     if stored is None:
         raise FileNotFoundError("Arama dizini yok. Önce: python scripts/40_build_search_index.py")
     documents, vectors = stored
+    current = build_documents()
+    saved = dict(zip(documents.doc_id, documents.text_sha256))
+    expected = dict(zip(current.doc_id, current.text_sha256))
+    if saved != expected:
+        raise ValueError('Arama indeksi aktif lakehouse ile uyuşmuyor. '
+                         'Yenilemek için: python scripts/40_build_search_index.py')
     matrix = np.asarray(vectors[:, :dims], dtype=np.float32)
     matrix /= np.linalg.norm(matrix, axis=1, keepdims=True).clip(min=1e-12)
     return documents, matrix

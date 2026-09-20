@@ -7,7 +7,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'data/kaynaklara_gore'
+OUT = ROOT / 'data_new/kaynaklara_gore'
 REPORTS = ROOT / 'reports'
 SOURCES = {
     'TCMB EVDS': ('tcmb_evds', 'https://evds3.tcmb.gov.tr/tumSeriler'),
@@ -35,7 +35,7 @@ def active_files():
         if r['end_snapshot'] is None and r['file_end_snapshot'] is None:
             key = (r['schema_name'], r['table_name'])
             assert key not in result, 'Multiple active files require explicit concatenation.'
-            result[key] = ROOT / 'data/lakehouse/data' / r['schema_path'] / r['table_path'] / r['file_path']
+            result[key] = ROOT / 'data_new/lakehouse/data' / r['schema_path'] / r['table_path'] / r['file_path']
     return result
 
 def main():

@@ -62,6 +62,17 @@ def main_result(run) -> Result | None:
 
     Analyses often end with small filtered tables ("months where the rate fell"); the table the user asked to
     see is the one with the most rows (first live run: a 22-row filter was kept instead of the 60-month table)."""
+    if run.iteration.number == 5:
+        if run.execution.get('evidence_blocked'):
+            return None
+        checked_ids = {c.result_id for c in run.number_checks if c.verified}
+        monthly = [r for r in run.workspace.results if r.id in checked_ids and r.tool == 'read_bddk_monthly'
+                   and not r.error and r.output is not None and r.output.table is not None]
+        if monthly:
+            return monthly[-1]
+        from kkb_agent.agents.web_evidence import monthly_request
+        if monthly_request(run.question):
+            return None
     candidates = [r for r in run.workspace.results
                   if not r.error and r.output is not None and r.output.table is not None
                   and len(r.output.table) > 1 and r.tool in MAIN_TABLE_TOOLS]
