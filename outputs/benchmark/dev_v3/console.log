@@ -1,0 +1,490 @@
+
+===== 2026-09-16 17:00:15 · başlatıldı · pid 24604 · C:\Users\atak6\Downloads\KKB\outputs\benchmark\dev_v2 =====
+89 soru · 396 tur · iterasyon 1, 2, 3, 4
+aile dağılımı: analysis: 19, chain: 5, lookup: 46, mixed: 6, unanswerable: 13
+ek dosya: 21
+tahmini LLM çağrısı: ~2376 (tur başına plan + tool turları + kontrol)
+[17:00:15] testler başladı
+[17:00:55] testler: 241 geçti, 0 kaldı (32.9 sn)
+[17:00:55] benchmark başladı
+[17:01:01] iter 1 · L01-001 bitti
+[17:01:05] iter 1 · L01-002 bitti
+[17:01:09] iter 1 · L01-006 bitti
+[17:01:16] iter 1 · L01-009 bitti
+[17:01:22] iter 1 · L01-010 bitti
+[17:01:29] iter 1 · L01-011 bitti
+[17:01:41] iter 1 · L01-014 bitti
+[17:01:55] iter 1 · L02-002 bitti
+[17:02:09] iter 1 · L02-005 bitti
+[17:02:25] iter 1 · L02-008 bitti
+[17:02:44] iter 1 · L02-009 bitti
+[17:02:58] iter 1 · L02-013 bitti
+[17:03:09] iter 1 · L03-002 bitti
+[17:03:19] iter 1 · L03-005 bitti
+[17:03:48] iter 1 · L03-007 bitti
+[17:03:58] iter 1 · L03-011 bitti
+[17:04:04] iter 1 · L03-014 bitti
+[17:04:19] iter 1 · L04-002 bitti
+[17:04:36] iter 1 · L04-005 bitti
+[17:04:59] iter 1 · L04-006 bitti
+[17:05:09] iter 1 · L04-011 bitti
+[17:05:34] iter 1 · L05-004 bitti
+[17:05:39] iter 1 · L05-009 bitti
+[17:05:48] iter 1 · L05-010 bitti
+[17:05:56] iter 1 · L05-011 bitti
+[17:05:59] iter 1 · L06-005 bitti
+[17:06:08] iter 1 · L06-008 bitti
+[17:06:33] iter 1 · L06-010 bitti
+[17:06:48] iter 1 · L06-011 bitti
+[17:06:56] iter 1 · L06-013 bitti
+[17:07:04] iter 1 · L07-002 bitti
+[17:07:12] iter 1 · L07-004 bitti
+[17:07:19] iter 1 · L07-007 bitti
+[17:07:26] iter 1 · L07-011 bitti
+[17:07:31] iter 1 · L08-004 bitti
+[17:07:36] iter 1 · L08-006 bitti
+[17:07:42] iter 1 · L08-008 bitti
+[17:07:48] iter 1 · L09-001 bitti
+[17:07:52] iter 1 · L09-003 bitti
+[17:07:56] iter 1 · L09-007 bitti
+[17:08:02] iter 1 · L10-002 bitti
+[17:08:12] iter 1 · L10-007 bitti
+[17:08:17] iter 1 · L10-009 bitti
+[17:08:23] iter 1 · L11-001 bitti
+[17:08:29] iter 1 · L11-004 bitti
+[17:08:34] iter 1 · L11-006 bitti
+[17:09:04] iter 1 · Z01-002 bitti
+[17:09:29] iter 1 · Z01-004 bitti
+[17:09:50] iter 1 · Z01-006 bitti
+[17:10:11] iter 1 · Z02-001 bitti
+[17:10:27] iter 1 · Z02-004 bitti
+127.0.0.1 - - [16/Sep/2026 17:10:28] "GET /files/analysis/A01-001.csv HTTP/1.1" 200 -
+[17:10:32] iter 1 · A01-001 bitti
+127.0.0.1 - - [16/Sep/2026 17:10:33] "GET /files/analysis/A01-008.csv HTTP/1.1" 200 -
+[17:10:37] iter 1 · A01-008 bitti
+127.0.0.1 - - [16/Sep/2026 17:10:38] "GET /files/analysis/A01-010.csv HTTP/1.1" 200 -
+[17:10:42] iter 1 · A01-010 bitti
+127.0.0.1 - - [16/Sep/2026 17:10:43] "GET /files/analysis/A01-013.csv HTTP/1.1" 200 -
+[17:10:46] iter 1 · A01-013 bitti
+127.0.0.1 - - [16/Sep/2026 17:10:47] "GET /files/analysis/A01-015.csv HTTP/1.1" 200 -
+[17:10:51] iter 1 · A01-015 bitti
+127.0.0.1 - - [16/Sep/2026 17:10:52] "GET /files/analysis/A02-007.csv HTTP/1.1" 200 -
+[17:10:56] iter 1 · A02-007 bitti
+127.0.0.1 - - [16/Sep/2026 17:10:57] "GET /files/analysis/A02-009.csv HTTP/1.1" 200 -
+[17:11:02] iter 1 · A02-009 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:03] "GET /files/analysis/A02-011.csv HTTP/1.1" 200 -
+[17:11:08] iter 1 · A02-011 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:08] "GET /files/analysis/A02-013.csv HTTP/1.1" 200 -
+[17:11:12] iter 1 · A02-013 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:13] "GET /files/analysis/A02-014.csv HTTP/1.1" 200 -
+[17:11:17] iter 1 · A02-014 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:18] "GET /files/analysis/A03-002.csv HTTP/1.1" 200 -
+[17:11:23] iter 1 · A03-002 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:24] "GET /files/analysis/A03-003.csv HTTP/1.1" 200 -
+[17:11:29] iter 1 · A03-003 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:29] "GET /files/analysis/A03-005.csv HTTP/1.1" 200 -
+[17:11:37] iter 1 · A03-005 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:37] "GET /files/analysis/A03-009.csv HTTP/1.1" 200 -
+[17:11:43] iter 1 · A03-009 bitti
+127.0.0.1 - - [16/Sep/2026 17:11:44] "GET /files/analysis/A03-010.csv HTTP/1.1" 200 -
+[17:11:49] iter 1 · A03-010 bitti
+[17:11:55] iter 1 · A04-002 bitti
+[17:12:04] iter 1 · A04-003 bitti
+[17:12:10] iter 1 · A04-004 bitti
+[17:12:20] iter 1 · A04-005 bitti
+[17:12:32] iter 1 · U01-002 bitti
+[17:12:36] iter 1 · U01-007 bitti
+[17:12:40] iter 1 · U01-008 bitti
+[17:13:36] iter 1 · U02-003 bitti
+[17:14:25] iter 1 · U02-004 bitti
+[17:14:30] iter 1 · U02-006 bitti
+[17:15:39] iter 1 · U03-004 bitti
+[17:15:50] iter 1 · U03-005 bitti
+[17:16:01] iter 1 · U03-010 bitti
+[17:16:17] iter 1 · U04-001 bitti
+[17:16:32] iter 1 · U04-007 bitti
+[17:16:52] iter 1 · U04-011 bitti
+[17:16:59] iter 1 · U04-012 bitti
+127.0.0.1 - - [16/Sep/2026 17:17:00] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 17:17:00] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+[17:17:11] iter 1 · M01-003 bitti
+127.0.0.1 - - [16/Sep/2026 17:17:11] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 17:17:12] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+[17:17:25] iter 1 · M01-005 bitti
+127.0.0.1 - - [16/Sep/2026 17:17:26] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 17:17:27] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+[17:17:32] iter 1 · M01-009 bitti
+127.0.0.1 - - [16/Sep/2026 17:17:33] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 17:17:34] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+[17:17:39] iter 1 · M02-004 bitti
+127.0.0.1 - - [16/Sep/2026 17:17:40] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 17:17:41] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+[17:17:45] iter 1 · M02-005 bitti
+127.0.0.1 - - [16/Sep/2026 17:17:48] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 17:17:48] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+[17:17:54] iter 1 · M02-008 bitti
+[17:18:04] iter 2 · L01-001 bitti
+[17:18:12] iter 2 · L01-002 bitti
+[17:18:22] iter 2 · L01-006 bitti
+[17:18:34] iter 2 · L01-009 bitti
+[17:18:46] iter 2 · L01-010 bitti
+[17:18:59] iter 2 · L01-011 bitti
+[17:19:28] iter 2 · L01-014 bitti
+[17:19:40] iter 2 · L02-002 bitti
+[17:19:57] iter 2 · L02-005 bitti
+[17:20:05] iter 2 · L02-008 bitti
+[17:20:30] iter 2 · L02-009 bitti
+[17:20:45] iter 2 · L02-013 bitti
+[17:21:09] iter 2 · L03-002 bitti
+[17:21:25] iter 2 · L03-005 bitti
+[17:21:38] iter 2 · L03-007 bitti
+[17:22:00] iter 2 · L03-011 bitti
+[17:22:12] iter 2 · L03-014 bitti
+[17:22:45] iter 2 · L04-002 bitti
+[17:23:08] iter 2 · L04-005 bitti
+[17:23:52] iter 2 · L04-006 bitti
+[17:24:03] iter 2 · L04-011 bitti
+[17:24:28] iter 2 · L05-004 bitti
+[17:24:45] iter 2 · L05-009 bitti
+[17:25:07] iter 2 · L05-010 bitti
+[17:25:24] iter 2 · L05-011 bitti
+[17:25:36] iter 2 · L06-005 bitti
+[17:25:57] iter 2 · L06-008 bitti
+[17:26:19] iter 2 · L06-010 bitti
+[17:26:35] iter 2 · L06-011 bitti
+[17:26:49] iter 2 · L06-013 bitti
+[17:27:04] iter 2 · L07-002 bitti
+[17:27:21] iter 2 · L07-004 bitti
+[17:27:35] iter 2 · L07-007 bitti
+[17:27:56] iter 2 · L07-011 bitti
+[17:28:16] iter 2 · L08-004 bitti
+[17:28:34] iter 2 · L08-006 bitti
+[17:28:50] iter 2 · L08-008 bitti
+[17:29:03] iter 2 · L09-001 bitti
+[17:29:20] iter 2 · L09-003 bitti
+[17:29:53] iter 2 · L09-007 bitti
+[17:30:09] iter 2 · L10-002 bitti
+[17:30:26] iter 2 · L10-007 bitti
+[17:30:47] iter 2 · L10-009 bitti
+[17:31:40] iter 2 · L11-001 bitti
+[17:31:55] iter 2 · L11-004 bitti
+[17:32:17] iter 2 · L11-006 bitti
+[17:33:23] iter 2 · Z01-002 bitti
+[17:34:29] iter 2 · Z01-004 bitti
+[17:35:53] iter 2 · Z01-006 bitti
+[17:36:51] iter 2 · Z02-001 bitti
+[17:38:07] iter 2 · Z02-004 bitti
+127.0.0.1 - - [16/Sep/2026 17:38:46] "GET /files/analysis/A01-001.csv HTTP/1.1" 200 -
+[17:39:37] iter 2 · A01-001 bitti
+127.0.0.1 - - [16/Sep/2026 17:39:58] "GET /files/analysis/A01-008.csv HTTP/1.1" 200 -
+[17:41:04] iter 2 · A01-008 bitti
+127.0.0.1 - - [16/Sep/2026 17:41:31] "GET /files/analysis/A01-010.csv HTTP/1.1" 200 -
+[17:42:16] iter 2 · A01-010 bitti
+127.0.0.1 - - [16/Sep/2026 17:42:52] "GET /files/analysis/A01-013.csv HTTP/1.1" 200 -
+[17:44:01] iter 2 · A01-013 bitti
+127.0.0.1 - - [16/Sep/2026 17:44:22] "GET /files/analysis/A01-015.csv HTTP/1.1" 200 -
+[17:45:13] iter 2 · A01-015 bitti
+127.0.0.1 - - [16/Sep/2026 17:45:35] "GET /files/analysis/A02-007.csv HTTP/1.1" 200 -
+[17:46:49] iter 2 · A02-007 bitti
+127.0.0.1 - - [16/Sep/2026 17:47:19] "GET /files/analysis/A02-009.csv HTTP/1.1" 200 -
+[17:48:21] iter 2 · A02-009 bitti
+127.0.0.1 - - [16/Sep/2026 17:48:57] "GET /files/analysis/A02-011.csv HTTP/1.1" 200 -
+[17:50:15] iter 2 · A02-011 bitti
+127.0.0.1 - - [16/Sep/2026 17:50:52] "GET /files/analysis/A02-013.csv HTTP/1.1" 200 -
+[17:51:54] iter 2 · A02-013 bitti
+127.0.0.1 - - [16/Sep/2026 17:52:14] "GET /files/analysis/A02-014.csv HTTP/1.1" 200 -
+[17:53:03] iter 2 · A02-014 bitti
+127.0.0.1 - - [16/Sep/2026 17:54:02] "GET /files/analysis/A03-002.csv HTTP/1.1" 200 -
+[17:55:19] iter 2 · A03-002 bitti
+127.0.0.1 - - [16/Sep/2026 17:55:51] "GET /files/analysis/A03-003.csv HTTP/1.1" 200 -
+[17:56:38] iter 2 · A03-003 bitti
+127.0.0.1 - - [16/Sep/2026 17:57:17] "GET /files/analysis/A03-005.csv HTTP/1.1" 200 -
+[17:58:15] iter 2 · A03-005 bitti
+127.0.0.1 - - [16/Sep/2026 17:58:39] "GET /files/analysis/A03-009.csv HTTP/1.1" 200 -
+[17:59:59] iter 2 · A03-009 bitti
+127.0.0.1 - - [16/Sep/2026 18:00:32] "GET /files/analysis/A03-010.csv HTTP/1.1" 200 -
+[18:01:57] iter 2 · A03-010 bitti
+[18:03:34] iter 2 · A04-002 bitti
+[18:04:58] iter 2 · A04-003 bitti
+[18:05:40] iter 2 · A04-004 bitti
+[18:06:40] iter 2 · A04-005 bitti
+[18:07:29] iter 2 · U01-002 bitti
+[18:07:40] iter 2 · U01-007 bitti
+[18:08:08] iter 2 · U01-008 bitti
+[18:09:06] iter 2 · U02-003 bitti
+[18:09:32] iter 2 · U02-004 bitti
+[18:10:29] iter 2 · U02-006 bitti
+[18:13:06] iter 2 · U03-004 bitti
+[18:13:29] iter 2 · U03-005 bitti
+[18:13:45] iter 2 · U03-010 bitti
+[18:18:40] iter 2 · U04-001 bitti
+[18:25:08] iter 2 · U04-007 bitti
+[18:32:58] iter 2 · U04-011 bitti
+[18:45:15] iter 2 · U04-012 bitti
+127.0.0.1 - - [16/Sep/2026 18:46:21] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 18:46:22] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+[18:48:40] iter 2 · M01-003 bitti
+127.0.0.1 - - [16/Sep/2026 18:50:05] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 18:50:05] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+[18:52:36] iter 2 · M01-005 bitti
+127.0.0.1 - - [16/Sep/2026 18:54:39] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 18:54:39] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+[18:56:04] iter 2 · M01-009 bitti
+127.0.0.1 - - [16/Sep/2026 18:57:10] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 18:57:10] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+[18:58:47] iter 2 · M02-004 bitti
+127.0.0.1 - - [16/Sep/2026 18:59:40] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 18:59:40] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+[19:00:51] iter 2 · M02-005 bitti
+127.0.0.1 - - [16/Sep/2026 19:02:13] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+127.0.0.1 - - [16/Sep/2026 19:02:14] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+[19:02:54] iter 2 · M02-008 bitti
+[19:06:11] iter 3 · L01-001 bitti
+[19:10:13] iter 3 · L01-002 bitti
+[19:14:12] iter 3 · L01-006 bitti
+[19:16:30] iter 3 · L01-009 bitti
+[19:20:15] iter 3 · L01-010 bitti
+[19:21:13] iter 3 · L01-011 bitti
+[19:26:26] iter 3 · L01-014 bitti
+[19:29:37] iter 3 · L02-002 bitti
+[19:32:15] iter 3 · L02-005 bitti
+[19:35:30] iter 3 · L02-008 bitti
+[19:39:00] iter 3 · L02-009 bitti
+[19:43:12] iter 3 · L02-013 bitti
+[19:48:15] iter 3 · L03-002 bitti
+[19:53:04] iter 3 · L03-005 bitti
+[19:57:12] iter 3 · L03-007 bitti
+[20:00:51] iter 3 · L03-011 bitti
+[20:03:09] iter 3 · L03-014 bitti
+[20:05:55] iter 3 · L04-002 bitti
+[20:09:51] iter 3 · L04-005 bitti
+[20:13:02] iter 3 · L04-006 bitti
+[20:16:36] iter 3 · L04-011 bitti
+[20:20:20] iter 3 · L05-004 bitti
+[20:23:06] iter 3 · L05-009 bitti
+[20:25:46] iter 3 · L05-010 bitti
+[20:31:12] iter 3 · L05-011 bitti
+[20:32:49] iter 3 · L06-005 bitti
+[20:35:22] iter 3 · L06-008 bitti
+[20:38:39] iter 3 · L06-010 bitti
+[20:40:03] iter 3 · L06-011 bitti
+[20:42:07] iter 3 · L06-013 bitti
+[20:48:02] iter 3 · L07-002 bitti
+[20:50:41] iter 3 · L07-004 bitti
+[20:56:08] iter 3 · L07-007 bitti
+[21:02:05] iter 3 · L07-011 bitti
+[21:06:34] iter 3 · L08-004 bitti
+[21:08:47] iter 3 · L08-006 bitti
+[21:12:49] iter 3 · L08-008 bitti
+[21:16:27] iter 3 · L09-001 bitti
+[21:20:32] iter 3 · L09-003 bitti
+[21:22:12] iter 3 · L09-007 bitti
+[21:23:30] iter 3 · L10-002 bitti
+[21:27:31] iter 3 · L10-007 bitti
+[21:31:29] iter 3 · L10-009 bitti
+[21:33:15] iter 3 · L11-001 bitti
+[21:35:06] iter 3 · L11-004 bitti
+[21:36:35] iter 3 · L11-006 bitti
+[21:47:51] iter 3 · Z01-002 bitti
+[21:54:03] iter 3 · Z01-004 bitti
+[22:07:41] iter 3 · Z01-006 bitti
+[22:26:53] iter 3 · Z02-001 bitti
+[22:43:27] iter 3 · Z02-004 bitti
+127.0.0.1 - - [16/Sep/2026 22:44:01] "GET /files/analysis/A01-001.csv HTTP/1.1" 200 -
+[22:45:29] iter 3 · A01-001 bitti
+127.0.0.1 - - [16/Sep/2026 22:45:51] "GET /files/analysis/A01-008.csv HTTP/1.1" 200 -
+[22:48:17] iter 3 · A01-008 bitti
+127.0.0.1 - - [16/Sep/2026 22:48:38] "GET /files/analysis/A01-010.csv HTTP/1.1" 200 -
+[22:49:44] iter 3 · A01-010 bitti
+127.0.0.1 - - [16/Sep/2026 22:49:58] "GET /files/analysis/A01-013.csv HTTP/1.1" 200 -
+[22:50:58] iter 3 · A01-013 bitti
+127.0.0.1 - - [16/Sep/2026 22:51:13] "GET /files/analysis/A01-015.csv HTTP/1.1" 200 -
+[22:52:08] iter 3 · A01-015 bitti
+127.0.0.1 - - [16/Sep/2026 22:52:25] "GET /files/analysis/A02-007.csv HTTP/1.1" 200 -
+[22:53:26] iter 3 · A02-007 bitti
+127.0.0.1 - - [16/Sep/2026 22:53:51] "GET /files/analysis/A02-009.csv HTTP/1.1" 200 -
+[22:54:55] iter 3 · A02-009 bitti
+127.0.0.1 - - [16/Sep/2026 22:55:15] "GET /files/analysis/A02-011.csv HTTP/1.1" 200 -
+[22:56:33] iter 3 · A02-011 bitti
+127.0.0.1 - - [16/Sep/2026 22:56:53] "GET /files/analysis/A02-013.csv HTTP/1.1" 200 -
+[22:59:19] iter 3 · A02-013 bitti
+127.0.0.1 - - [16/Sep/2026 23:00:25] "GET /files/analysis/A02-014.csv HTTP/1.1" 200 -
+[23:02:21] iter 3 · A02-014 bitti
+127.0.0.1 - - [16/Sep/2026 23:02:43] "GET /files/analysis/A03-002.csv HTTP/1.1" 200 -
+[23:09:12] iter 3 · A03-002 bitti
+127.0.0.1 - - [16/Sep/2026 23:10:22] "GET /files/analysis/A03-003.csv HTTP/1.1" 200 -
+[23:12:48] iter 3 · A03-003 bitti
+127.0.0.1 - - [16/Sep/2026 23:13:06] "GET /files/analysis/A03-005.csv HTTP/1.1" 200 -
+[23:17:14] iter 3 · A03-005 bitti
+127.0.0.1 - - [16/Sep/2026 23:18:23] "GET /files/analysis/A03-009.csv HTTP/1.1" 200 -
+[23:24:43] iter 3 · A03-009 bitti
+127.0.0.1 - - [16/Sep/2026 23:25:34] "GET /files/analysis/A03-010.csv HTTP/1.1" 200 -
+[23:29:39] iter 3 · A03-010 bitti
+[23:36:41] iter 3 · A04-002 bitti
+[23:41:21] iter 3 · A04-003 bitti
+[23:48:24] iter 3 · A04-004 bitti
+[23:55:22] iter 3 · A04-005 bitti
+[00:01:57] iter 3 · U01-002 bitti
+[00:10:20] iter 3 · U01-007 bitti
+[00:14:07] iter 3 · U01-008 bitti
+[00:19:05] iter 3 · U02-003 bitti
+[00:21:54] iter 3 · U02-004 bitti
+[00:25:03] iter 3 · U02-006 bitti
+[00:37:30] iter 3 · U03-004 bitti
+[00:41:59] iter 3 · U03-005 bitti
+[00:45:54] iter 3 · U03-010 bitti
+[01:05:08] iter 3 · U04-001 bitti
+[01:26:48] iter 3 · U04-007 bitti
+[01:36:28] iter 3 · U04-011 bitti
+[01:43:07] iter 3 · U04-012 bitti
+127.0.0.1 - - [17/Sep/2026 01:43:58] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+127.0.0.1 - - [17/Sep/2026 01:43:58] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+[01:46:39] iter 3 · M01-003 bitti
+127.0.0.1 - - [17/Sep/2026 01:47:21] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [17/Sep/2026 01:47:21] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+[01:50:33] iter 3 · M01-005 bitti
+127.0.0.1 - - [17/Sep/2026 01:50:57] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+127.0.0.1 - - [17/Sep/2026 01:50:57] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+[01:51:58] iter 3 · M01-009 bitti
+127.0.0.1 - - [17/Sep/2026 01:52:30] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+127.0.0.1 - - [17/Sep/2026 01:52:30] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+[01:53:04] iter 3 · M02-004 bitti
+127.0.0.1 - - [17/Sep/2026 01:53:41] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [17/Sep/2026 01:53:42] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+[01:54:14] iter 3 · M02-005 bitti
+127.0.0.1 - - [17/Sep/2026 01:54:46] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+127.0.0.1 - - [17/Sep/2026 01:54:47] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+[01:56:00] iter 3 · M02-008 bitti
+
+===== 2026-09-18 17:48:18 · başlatıldı · pid 33200 · C:\Users\zeyne\Downloads\kkb_data\outputs\benchmark\dev_v3 =====
+89 soru · 396 tur · iterasyon 1, 2, 3, 5
+aile dağılımı: analysis: 19, chain: 5, lookup: 46, mixed: 6, unanswerable: 13
+ek dosya: 21
+tahmini LLM çağrısı: ~2376 (tur başına plan + tool turları + kontrol)
+[17:48:19] benchmark başladı
+[17:53:39] iter 5 · L05-009 bitti
+[17:56:09] iter 5 · L05-010 bitti
+[17:58:59] iter 5 · L05-011 bitti
+[18:00:05] iter 5 · L06-005 bitti
+[18:01:27] iter 5 · L06-008 bitti
+[18:02:56] iter 5 · L06-010 bitti
+[18:03:41] iter 5 · L06-011 bitti
+[18:04:20] iter 5 · L06-013 bitti
+[19:03:13] iter 5 · L07-002 bitti
+[19:06:24] iter 5 · L07-004 bitti
+[19:10:09] iter 5 · L07-007 bitti
+
+===== 2026-09-18 19:10:14 · başlatıldı · pid 6856 · C:\Users\zeyne\Downloads\kkb_data\outputs\benchmark\dev_v3 =====
+89 soru · 396 tur · iterasyon 1, 2, 3, 5
+aile dağılımı: analysis: 19, chain: 5, lookup: 46, mixed: 6, unanswerable: 13
+ek dosya: 21
+tahmini LLM çağrısı: ~2376 (tur başına plan + tool turları + kontrol)
+[19:10:14] benchmark başladı
+[19:14:43] iter 5 · L07-011 bitti
+[19:17:30] iter 5 · L08-004 bitti
+[19:20:41] iter 5 · L08-006 bitti
+[19:22:47] iter 5 · L08-008 bitti
+[19:28:05] iter 5 · L09-001 bitti
+[19:30:18] iter 5 · L09-003 bitti
+[19:31:58] iter 5 · L09-007 bitti
+[19:32:52] iter 5 · L10-002 bitti
+[19:34:09] iter 5 · L10-007 bitti
+[19:34:59] iter 5 · L10-009 bitti
+[19:35:13] iter 5 · L11-001 bitti
+[19:35:34] iter 5 · L11-004 bitti
+[19:36:10] iter 5 · L11-006 bitti
+[19:45:46] iter 5 · Z01-002 bitti
+[19:55:35] iter 5 · Z01-004 bitti
+[20:21:02] iter 5 · Z01-006 bitti
+[20:31:07] iter 5 · Z02-001 bitti
+[20:44:19] iter 5 · Z02-004 bitti
+127.0.0.1 - - [18/Sep/2026 20:44:49] "GET /files/analysis/A01-001.csv HTTP/1.1" 200 -
+[20:45:10] iter 5 · A01-001 bitti
+127.0.0.1 - - [18/Sep/2026 20:45:30] "GET /files/analysis/A01-008.csv HTTP/1.1" 200 -
+[20:47:18] iter 5 · A01-008 bitti
+127.0.0.1 - - [18/Sep/2026 20:48:24] "GET /files/analysis/A01-010.csv HTTP/1.1" 200 -
+[20:49:37] iter 5 · A01-010 bitti
+127.0.0.1 - - [18/Sep/2026 20:50:34] "GET /files/analysis/A01-013.csv HTTP/1.1" 200 -
+[20:51:50] iter 5 · A01-013 bitti
+127.0.0.1 - - [18/Sep/2026 20:52:45] "GET /files/analysis/A01-015.csv HTTP/1.1" 200 -
+[20:53:38] iter 5 · A01-015 bitti
+127.0.0.1 - - [18/Sep/2026 20:54:00] "GET /files/analysis/A02-007.csv HTTP/1.1" 200 -
+[20:54:51] iter 5 · A02-007 bitti
+127.0.0.1 - - [18/Sep/2026 20:55:16] "GET /files/analysis/A02-009.csv HTTP/1.1" 200 -
+[20:55:45] iter 5 · A02-009 bitti
+127.0.0.1 - - [18/Sep/2026 20:56:41] "GET /files/analysis/A02-011.csv HTTP/1.1" 200 -
+[20:57:20] iter 5 · A02-011 bitti
+127.0.0.1 - - [18/Sep/2026 20:58:06] "GET /files/analysis/A02-013.csv HTTP/1.1" 200 -
+[20:59:28] iter 5 · A02-013 bitti
+127.0.0.1 - - [18/Sep/2026 21:00:41] "GET /files/analysis/A02-014.csv HTTP/1.1" 200 -
+[21:03:57] iter 5 · A02-014 bitti
+127.0.0.1 - - [18/Sep/2026 21:05:21] "GET /files/analysis/A03-002.csv HTTP/1.1" 200 -
+[21:09:03] iter 5 · A03-002 bitti
+127.0.0.1 - - [18/Sep/2026 21:10:03] "GET /files/analysis/A03-003.csv HTTP/1.1" 200 -
+[21:14:54] iter 5 · A03-003 bitti
+127.0.0.1 - - [18/Sep/2026 21:16:19] "GET /files/analysis/A03-005.csv HTTP/1.1" 200 -
+[21:20:03] iter 5 · A03-005 bitti
+127.0.0.1 - - [18/Sep/2026 21:21:18] "GET /files/analysis/A03-009.csv HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 21:23:11] "GET /files/analysis/A03-009.csv HTTP/1.1" 200 -
+[21:25:05] iter 5 · A03-009 bitti
+127.0.0.1 - - [18/Sep/2026 21:25:40] "GET /files/analysis/A03-010.csv HTTP/1.1" 200 -
+[21:29:26] iter 5 · A03-010 bitti
+[21:31:44] iter 5 · A04-002 bitti
+[21:33:52] iter 5 · A04-003 bitti
+[21:37:45] iter 5 · A04-004 bitti
+[21:44:33] iter 5 · A04-005 bitti
+[21:48:19] iter 5 · U01-002 bitti
+[21:48:37] iter 5 · U01-007 bitti
+[21:48:55] iter 5 · U01-008 bitti
+[21:49:36] iter 5 · U02-003 bitti
+[21:50:18] iter 5 · U02-004 bitti
+[21:53:04] iter 5 · U02-006 bitti
+[21:57:35] iter 5 · U03-004 bitti
+[21:59:03] iter 5 · U03-005 bitti
+[22:02:48] iter 5 · U03-010 bitti
+[22:07:48] iter 5 · U04-001 bitti
+[22:16:43] iter 5 · U04-007 bitti
+[22:21:28] iter 5 · U04-011 bitti
+[22:26:35] iter 5 · U04-012 bitti
+127.0.0.1 - - [18/Sep/2026 22:27:47] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:27:47] "GET /files/mixed/M01-003.html HTTP/1.1" 200 -
+[22:28:51] iter 5 · M01-003 bitti
+127.0.0.1 - - [18/Sep/2026 22:29:10] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:29:10] "GET /files/mixed/M01-005.html HTTP/1.1" 200 -
+[22:30:51] iter 5 · M01-005 bitti
+127.0.0.1 - - [18/Sep/2026 22:33:20] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:33:21] "GET /files/mixed/M01-009.html HTTP/1.1" 200 -
+[22:34:36] iter 5 · M01-009 bitti
+127.0.0.1 - - [18/Sep/2026 22:36:33] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:36:34] "GET /files/mixed/M02-004.html HTTP/1.1" 200 -
+[22:37:03] iter 5 · M02-004 bitti
+127.0.0.1 - - [18/Sep/2026 22:39:05] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:39:06] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:40:28] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:40:28] "GET /files/mixed/M02-005.html HTTP/1.1" 200 -
+[22:41:15] iter 5 · M02-005 bitti
+127.0.0.1 - - [18/Sep/2026 22:42:47] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+127.0.0.1 - - [18/Sep/2026 22:42:47] "GET /files/mixed/M02-008.html HTTP/1.1" 200 -
+[22:43:42] iter 5 · M02-008 bitti
+[22:43:42] puanlanıyor
+Traceback (most recent call last):
+  File "C:\Users\zeyne\Downloads\kkb_data\scripts\52_remote_run.py", line 219, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\zeyne\Downloads\kkb_data\scripts\52_remote_run.py", line 204, in main
+    frames = scoring.write_reports(run_dir, runner.read_records(run_dir / runner.RECORDS_FILE), items)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zeyne\Downloads\kkb_data\kkb_agent\benchmark\scoring.py", line 187, in write_reports
+    scores = score(records, items)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zeyne\Downloads\kkb_data\kkb_agent\benchmark\scoring.py", line 149, in score
+    rows.append(score_turn(record, turn, previous))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zeyne\Downloads\kkb_data\kkb_agent\benchmark\scoring.py", line 118, in score_turn
+    table_ok(record, turn["table"], previous) if turn.get("table") else None,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zeyne\Downloads\kkb_data\kkb_agent\benchmark\scoring.py", line 94, in table_ok
+    kept = set(previous.get("main_table", {}).get("columns", [])) <= set(table["columns"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+HATA (12809 sn sonra): AttributeError: 'NoneType' object has no attribute 'get'
