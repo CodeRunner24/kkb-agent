@@ -16,7 +16,7 @@ from sqlglot.lineage import lineage as sql_lineage
 
 from kkb_agent.lakehouse import gold, meta, silver
 from kkb_agent.lakehouse.gold import housing_finance_monthly as housing
-from kkb_agent.lakehouse.silver import bddk_row_identity
+from kkb_agent.lakehouse.silver import bddk_row_identity, spellings
 from kkb_agent.lakehouse.silver.rules import RULE_FILES
 
 LAYERS = ["raw", "bronze", "kural", "meta", "silver", "gold"]
@@ -263,18 +263,19 @@ def trace(con, source: dict) -> dict:
         elif kind == "bddk_monthly":
             out["bronze"] = con.execute(
                 f"SELECT period_year || '-' || lpad(period_month::VARCHAR, 2, '0'), row_label, value FROM {bronze} "
-                f"WHERE _source_file IN ({file_list}) AND party_name = ? AND column_name = ? AND value IN "
+                f"WHERE _source_file IN ({file_list}) AND {spellings.key_sql('party_name')} = {spellings.key_sql('?')} "
+                f"AND {spellings.key_sql('column_name')} = {spellings.key_sql('?')} AND value IN "
                 f"({', '.join('?' for _ in observations)})",
                 files + [source.get("bank_group"), source.get("breakdown")] + [row[2] for row in observations]).fetchall()
         elif kind == "bddk_finturk":
             out["bronze"] = con.execute(
                 f"SELECT period_year || '-' || lpad(period_month::VARCHAR, 2, '0'), province || ' · ' || party_name, value "
                 f"FROM {bronze} WHERE _source_file IN ({file_list}) AND column_key = ? AND province = ? "
-                "AND upper(party_name) = upper(?)",
-                files + [series.rsplit(":", 1)[1], source.get("province"), source.get("bank_group", "SEKTÖR")]).fetchall()
+                f"AND {spellings.key_sql('party_name')} = {spellings.key_sql('?')}",
+                files + [series.rsplit(":", 1)[1], source.get("province"), source.get("bank_group", "Sektör")]).fetchall()
         elif kind == "bddk_weekly":
             out["bronze"] = con.execute(
                 f"SELECT date_text, value_text, value FROM {bronze} WHERE _source_file IN ({file_list}) AND item_id = ? "
-                "AND party_name = ? AND upper(column_name) = upper(?)",
+                f"AND {spellings.key_sql('party_name')} = {spellings.key_sql('?')} AND {spellings.key_sql('column_name')} = {spellings.key_sql('?')}",
                 files + [int(series.split(":k", 1)[1]), source.get("bank_group"), source.get("breakdown")]).fetchall()
     return out

@@ -7,6 +7,7 @@ import streamlit as st
 
 from app import ui
 from kkb_agent.benchmark import build, metrics
+from kkb_agent.lakehouse.paths import ROOT
 from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES
 from kkb_agent.tools import group_name
 
@@ -233,8 +234,8 @@ def _version(manifest: dict):
         if excel.exists():
             st.download_button("Bütün seti Excel olarak indir", excel.read_bytes(), excel.name, type="primary",
                                icon=":material/download:", key="bench_excel")
-        st.caption("Dosyalar: `evals/benchmark_v1_data_new/questions.jsonl` (koşucunun okuduğu), `benchmark_v1.xlsx`, "
-                   "`manifest.json`, `files/`")
+        st.caption(f"Dosyalar: `{build.OUTPUT.relative_to(ROOT).as_posix()}/questions.jsonl` (koşucunun okuduğu), "
+                   f"`{build.VERSION}.xlsx`, `manifest.json`, `files/`")
     with right:
         with ui.panel("Ek dosyalar", f"{len(manifest['files'])} dosya"):
             ui.table(pd.DataFrame(list(manifest["files"].items()), columns=["Dosya", "SHA-256"]), height=460)

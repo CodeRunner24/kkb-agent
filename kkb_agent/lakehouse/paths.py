@@ -1,8 +1,14 @@
 """Project paths used by the lakehouse. Change locations only here."""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_ROOT = ROOT / "data_new"
+
+# The data tree. Set KKB_DATA_DIR to work on a refreshed copy (for example data_new)
+# without moving the default one.
+DEFAULT_DATA_DIR = "data"
+DATA_DIR = os.environ.get("KKB_DATA_DIR", DEFAULT_DATA_DIR).strip() or DEFAULT_DATA_DIR
+DATA_ROOT = ROOT / DATA_DIR
 INDEX_DIR = DATA_ROOT / "index"
 
 # Landing zone: original downloaded files. Never modified.
@@ -24,9 +30,15 @@ def relative_to_root(path: Path) -> str:
     return Path(path).resolve().relative_to(ROOT).as_posix()
 
 
+def relocate_source(path: str) -> str:
+    """A catalog copied from another data tree keeps its old provenance prefix: read it under the active one."""
+    normalized = str(path).replace("\\", "/")
+    prefix = f"{DEFAULT_DATA_DIR}/raw/"
+    if DATA_DIR != DEFAULT_DATA_DIR and normalized.startswith(prefix):
+        return f"{DATA_DIR}/raw/" + normalized[len(prefix):]
+    return normalized
+
+
 def resolve_source_path(path: str) -> Path:
-    """Relocate provenance from a copied catalog; never fall back to the retired data tree."""
-    normalized = path.replace('\\', '/')
-    if normalized.startswith('data/raw/'):
-        normalized = 'data_new/raw/' + normalized[len('data/raw/'):]
-    return (ROOT / normalized).resolve()
+    """Absolute path of a provenance entry, relocated onto the active data tree."""
+    return (ROOT / relocate_source(path)).resolve()

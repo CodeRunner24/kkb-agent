@@ -13,7 +13,7 @@ from functools import lru_cache
 import pandas as pd
 
 from kkb_agent.lakehouse.connection import connect
-from kkb_agent.lakehouse.paths import RAW_DIR, ROOT, RULES_DIR
+from kkb_agent.lakehouse.paths import RAW_DIR, ROOT, RULES_DIR, resolve_source_path
 
 import re
 
@@ -370,12 +370,11 @@ def provenance(series_ids: tuple[str, ...] = (), gold_columns: tuple[str, ...] =
 
 
 def source_preview(relative_path: str) -> dict:
-    """First PREVIEW_BYTES of a file, only if it lies inside data/raw (symlinks resolved)."""
+    """First PREVIEW_BYTES of a file, only if it lies inside the active raw archive (symlinks resolved)."""
     raw = RAW_DIR.parent.resolve()
-    from kkb_agent.lakehouse.paths import resolve_source_path
     candidate = resolve_source_path(relative_path)
     if not candidate.is_relative_to(raw) or not candidate.is_file():
-        raise ValueError("Yalnızca data/raw içindeki kaynak dosyaları görüntülenebilir")
+        raise ValueError("Yalnızca ham veri klasöründeki kaynak dosyaları görüntülenebilir")
     with candidate.open("rb") as handle:
         content = handle.read(PREVIEW_BYTES + 1)
     return {

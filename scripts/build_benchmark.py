@@ -5,9 +5,9 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 import pyarrow.parquet as pq
-from prepare_data import ROOT, active_files, dump, sha
+from prepare_data import DATA, ROOT, active_files, dump, sha
 
-RAW = ROOT / 'data_new/raw/full_202101_202606'
+RAW = DATA / 'raw/full_202101_202606'
 OUT = ROOT / 'benchmark/v1'
 LOAN = 'bddk_monthly:t04:r002'
 RATE = 'evds:TP.KTF12'

@@ -245,7 +245,8 @@ def run(items: list[dict], iterations: list[int], run_dir: Path, thinking: bool 
     previous = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
     active_root = DATA_ROOT.relative_to(ROOT).as_posix()
     if previous and previous.get('data_root', 'data') != active_root:
-        raise ValueError('Bu koşu başka veri köküne ait. data_new için yeni bir --run-dir kullanın.')
+        raise ValueError(f"Bu koşu '{previous.get('data_root', 'data')}' veri köküne ait; "
+                         f"'{active_root}' için yeni bir --run-dir kullanın.")
     done = repair(path, items, errors_path)
     write_json(info_path, {"created_at": previous.get("created_at", _now()),
                            "resumed_at": previous.get("resumed_at", []) + ([_now()] if previous else []),

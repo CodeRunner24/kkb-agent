@@ -10,8 +10,11 @@ Rules, in order (docs/lakehouse/kurallar.md):
   4. Cumulative  series marked donem_degerine_cevir: value = this period - previous period of the same year
   5. Identity  BDDK monthly rows get stable ids (bddk_row_identity.py)
   6. Value type  stok / akim / oran / ... and the matching monthly aggregation (rule_value_types)
+  7. Spelling  one spelling per bank group, breakdown and unit across sources, chosen by rule (spellings.py)
 The source value and unit are always kept in value_reported / unit_reported.
 """
+
+from kkb_agent.lakehouse.silver import spellings
 
 SCOPE = "BETWEEN DATE '2021-01-01' AND DATE '2026-06-30'"
 
@@ -98,15 +101,18 @@ with_previous AS (
     FROM scaled
     WINDOW same_year AS (PARTITION BY series_id, bank_group, breakdown, province, year(period_date)
                          ORDER BY period_date)
-)
-SELECT series_id, source, bank_group, breakdown, province, period_date, frequency,
+),{spellings.ctes("scaled")}
+SELECT w.series_id, w.source,
+       {spellings.column_sql("bank_group", "w")} AS bank_group,
+       {spellings.column_sql("breakdown", "w")} AS breakdown,
+       province, period_date, frequency,
        CASE WHEN frequency IN ('HAFTALIK', 'HAFTALIK(CUMA)', 'HAFTALIK(ÇARŞAMBA)')
             THEN date_trunc('week', period_date)::DATE END AS week_start,
        CASE WHEN cumulative_decision IS DISTINCT FROM 'donem_degerine_cevir' THEN value_scaled
             WHEN previous_date IS NULL AND month(period_date) = 1 THEN value_scaled   -- first period of the year
             WHEN previous_date = expected_previous_date THEN value_scaled - previous_value
        END AS value,                                                                  -- NULL: previous period missing
-       unit,
+       {spellings.column_sql("unit", "w")} AS unit,
        CASE WHEN cumulative_decision = 'donem_degerine_cevir' THEN 'akim' ELSE rule_value_type END AS value_type,
        CASE WHEN cumulative_decision = 'donem_degerine_cevir' THEN 'sum' ELSE rule_aggregation END AS monthly_aggregation,
        CASE cumulative_decision WHEN 'donem_degerine_cevir' THEN 'donem_degeri_hesaplandi'
@@ -115,6 +121,7 @@ SELECT series_id, source, bank_group, breakdown, province, period_date, frequenc
        CASE WHEN is_definition_break THEN 'B' ELSE 'A' END AS obs_status,
        value_reported, unit_reported,
        _source_file AS source_file
-FROM with_previous
+FROM with_previous w
+{spellings.joins("w")}
 )
 """

@@ -13,6 +13,8 @@ import gc
 import numpy as np
 import pandas as pd
 
+from kkb_agent.lakehouse import paths
+from kkb_agent.lakehouse.silver import spellings
 from kkb_agent.verification import raw_reader
 from kkb_agent.verification.result import Check, examples
 
@@ -30,12 +32,13 @@ def reconcile(con, stage, name, method, expected: pd.DataFrame, actual_sql: str,
               value: str = "value", tolerance: bool = False) -> Check:
     """Full outer join of `expected` (pandas) with `actual_sql` (lakehouse) on keys; counts missing, extra, different."""
     expected = expected[keys + [value]].copy()
-    # Copied catalogs retain historical provenance. Compare identities under the active root
-    # without reading retired files or rewriting the immutable catalog.
-    if 'file' in keys:
-        expected['file'] = expected['file'].str.replace('data/raw/', 'data_new/raw/', n=1, regex=False)
-        actual_sql = ("SELECT * REPLACE (CASE WHEN starts_with(file, 'data/raw/') "
-                      "THEN 'data_new/raw/' || substr(file, 10) ELSE file END AS file) FROM ("
+    # A catalog copied from another data tree keeps its old provenance prefix. Compare identities
+    # under the active root without reading retired files or rewriting the immutable catalog.
+    if 'file' in keys and paths.DATA_DIR != paths.DEFAULT_DATA_DIR:
+        legacy, active = f'{paths.DEFAULT_DATA_DIR}/raw/', f'{paths.DATA_DIR}/raw/'
+        expected['file'] = expected['file'].str.replace(legacy, active, n=1, regex=False)
+        actual_sql = (f"SELECT * REPLACE (CASE WHEN starts_with(file, '{legacy}') "
+                      f"THEN '{active}' || substr(file, {len(legacy) + 1}) ELSE file END AS file) FROM ("
                       + actual_sql + ")")
     for key in keys:
         if expected[key].dtype == object:
@@ -125,6 +128,14 @@ def evds(con) -> list[Check]:
     return checks
 
 
+def _silver_spelling(con, source: str, party: pd.Series, column: pd.Series | None = None):
+    """Raw bank group / breakdown in the one spelling silver uses across sources (silver/spellings.py)."""
+    groups, breakdowns = (
+        [v for (v,) in con.execute(f"SELECT DISTINCT {f} FROM silver.observations WHERE {f} IS NOT NULL").fetchall()]
+        for f in ("bank_group", "breakdown"))
+    return (spellings.to_silver(party, groups), None if column is None else spellings.to_silver(column, breakdowns))
+
+
 def bddk_monthly(con) -> list[Check]:
     raw, problems = raw_reader.bddk_monthly()
     checks = [_problems("2 Raw → Bronze", "BDDK aylık: dosya dönemi başlıktaki dönemle aynı", problems, raw.file.nunique())]
@@ -135,6 +146,7 @@ def bddk_monthly(con) -> list[Check]:
 
     # Silver ids come from row-identity rules, so values are matched as a multiset per file / party / column / value.
     raw["period_date"] = pd.to_datetime(dict(year=raw.year, month=raw.month, day=1))
+    raw["party"], raw["column"] = _silver_spelling(con, "BDDK Aylık Bülten", raw.party, raw.column)
     counts = raw.groupby(["file", "party", "column", "value"], dropna=False).size().reset_index(name="n")
     checks.append(reconcile(
         con, "3 Raw → Silver", "BDDK aylık: her ham hücre Silver'da bir kez (değer çoklu kümesi)",
@@ -210,6 +222,7 @@ def bddk_finturk(con) -> list[Check]:
         ["file", "province", "party_code", "column_key"]))
     raw["series_id"] = "bddk_finturk:t" + raw.table_no.map("{:02d}".format) + ":" + raw.column_key
     raw["period_date"] = pd.to_datetime(dict(year=raw.year, month=(raw.month - 1) // 3 * 3 + 1, day=1))
+    raw["party"], _ = _silver_spelling(con, "BDDK FinTürk", raw.party)
     checks.append(reconcile(
         con, "3 Raw → Silver", "FinTürk: her ham hücre Silver'da aynı", "Seri kimliği ve çeyrek başı tarihi bağımsız kuruldu",
         raw.rename(columns={"value": "value_reported", "party": "bank_group"}),
@@ -229,6 +242,7 @@ def bddk_weekly(con) -> list[Check]:
     raw["series_id"] = "bddk_weekly:k" + raw.item_id.astype(str)
     raw["period_date"] = pd.to_datetime(raw.date_text, format="%d.%m.%Y")
     raw["unit_reported"] = raw.unit.str.replace("Birim: ", "", regex=False)
+    raw["party"], raw["column"] = _silver_spelling(con, "BDDK Haftalık Bülten", raw.party, raw.column)
     checks.append(reconcile(
         con, "3 Raw → Silver", "BDDK haftalık: her ham hücre Silver'da aynı", "Tarih ve seri kimliği bağımsız kuruldu",
         raw.rename(columns={"value": "value_reported", "party": "bank_group", "column": "breakdown"}),
@@ -265,8 +279,9 @@ def silver_values(con) -> list[Check]:
             value[first] = part.scaled[first]
             value[follows] = (part.scaled - previous_value)[follows]
             frame.loc[part.index, "expected"] = value
-        unit_expected = np.where(frame.unit_reported.fillna("").str.lower().isin(["bin tl", "milyon tl"]), "milyon TL",
-                                 frame.unit_reported.fillna(""))
+        unit_expected = pd.Series(np.where(frame.unit_reported.fillna("").str.lower().isin(["bin tl", "milyon tl"]),
+                                           "milyon TL", frame.unit_reported.fillna("")), index=frame.index)
+        unit_expected = spellings.to_silver(unit_expected, frame.unit.dropna().unique())   # Kural 7: one spelling
         bad_value = ~_close(frame.expected, frame.value)
         bad_unit = unit_expected != frame.unit.fillna("")
         checks.append(Check("3 Raw → Silver", f"{source}: her Silver değeri yeniden hesaplandı", len(frame),

@@ -167,12 +167,28 @@ def find_date_column(table: pd.DataFrame) -> str | None:
     return None
 
 
+def quarterly(dates: pd.Series) -> bool:
+    """Only quarter starts, not all in January (annual): FinTürk period_date. A 'month' column is monthly data."""
+    if str(dates.name).lower() == "month":
+        return False
+    dates = pd.Series(dates.dropna().unique())
+    return bool(len(dates) > 1 and (dates.dt.day == 1).all() and dates.dt.month.isin([1, 4, 7, 10]).all()
+                and not (dates.dt.month == 1).all())
+
+
 def render_table(table: pd.DataFrame, max_rows: int = MODEL_ROWS) -> str:
-    """Compact CSV for the model; long tables show head and tail."""
+    """Compact CSV for the model; long tables show head and tail.
+
+    Quarterly dates carry their quarter ('2025-10-01 (2025 Q4)'): given only the first day, the model has
+    labelled 2025-10-01 as Q3."""
     frame = table.copy()
     for column in frame.columns:
         if pd.api.types.is_datetime64_any_dtype(frame[column]):
-            frame[column] = frame[column].dt.strftime("%Y-%m-%d")
+            dates = frame[column]
+            frame[column] = dates.dt.strftime("%Y-%m-%d")
+            if quarterly(dates.rename(column)):
+                labels = dates.map(lambda d: f" ({d.year} Q{d.quarter})" if pd.notna(d) else "")
+                frame[column] = frame[column].fillna("") + labels
         elif pd.api.types.is_float_dtype(frame[column]):
             frame[column] = frame[column].round(4)
     if len(frame) > max_rows:

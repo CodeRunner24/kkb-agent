@@ -138,11 +138,39 @@ Değerler değiştirilmez; olay `silver.series_breaks` tablosuna yazılır. Agen
 
 Satır düzeyinde işaret (SDMX): `obs_status` = `A` normal, `B` tanım kırılması, `M` hesaplanamadı.
 
+## Kural 7: Yazım birliği
+
+Kaynaklar aynı değeri farklı yazıyor: FinTürk banka gruplarını büyük harfle (`SEKTÖR`), haftalık bülten tireyi
+boşluklu (`Mevduat - Kamu`) ve toplamı `TOPLAM` diye, aylık bülten `Sektör`, `Mevduat-Kamu`, `Toplam` diye yazıyor.
+Bir kaynağa göre yazılmış filtre (`bank_group = 'Sektör'`) diğerlerinde 0 satır döner.
+
+Karar listeyle değil, kuralla verilir ([`spellings.py`](../../kkb_agent/lakehouse/silver/spellings.py));
+`bank_group`, `breakdown` ve `unit` için:
+
+1. **Aynı değer mi?** Boşluklar temizlendikten (baş/son boşluk, çift boşluk, tire çevresindeki boşluk) ve Türkçe
+   büyük/küçük harf farkı kaldırıldıktan sonra (`I → ı`, `İ → i`, sonra küçük harf) aynıysa aynı değerdir.
+2. **Hangi yazım?** En çok seride kullanılan temiz yazım; eşitlikte tamamı büyük harf olmayan, sonra alfabetik ilk.
+
+Eşleme her kurulumda veriden çıkar; yeni bir kaynak yeni bir yazım getirirse elle bir şey eklenmez. Kaynaktaki
+yazım bronze'da, birimin kaynaktaki hâli `unit_reported`'da kalır. 2026-09 verisinde kural 16 yazımı birleştirdi
+(`SEKTÖR → Sektör`, `Mevduat - Kamu → Mevduat-Kamu`, `TOPLAM → Toplam`, `1  Yıl Üzeri → 1 Yıl Üzeri`,
+`Milyon ABD Doları → milyon ABD doları` …). Anlamca eş ama yazımca farklı birimler (`%`, `Yüzde (%)`, `Yüzde`)
+bu kuralın dışında kalır; bunları birleştirmek elle karar ister ve filtrelerde kullanılmadıkları için sorun yaratmaz.
+
+**Adlar ve başlıklar** (`name_tr`, `name_en`, `group_title`, `category_title`) filtre değeri değildir; iki farklı
+seri aynı kelimeleri taşıyabilir, bu yüzden birleştirilmez, kelimesine ve harfine dokunulmadan yalnızca temizlenir:
+boşluklar, numaradan sonra boşluk (`1.3.Sosyal → 1.3. Sosyal`) ve başlıklarda sondaki nokta
+(`Bilanço - Öz Kaynaklar.` ile `Bilanço - Öz Kaynaklar` aynı gruptur; 478 grup başlığı 439'a indi). Kaynaktaki
+yazım hataları (`Iki` / `İki`) düzeltilmez: bu yazım denetimi gerektirir ve kaynağın söylediğini değiştirir.
+
+Denetim: her alanda bir anahtara tek yazım düşer, adlar ve başlıklar temizdir; lineage ve doğrulama ham değeri aynı
+anahtarla eşleştirir.
+
 ---
 
 ## Güvence: yaz → denetle → yayınla
 
-Silver tek işlemde yazılır; 12 denetimden biri bile başarısız olursa **hiçbir tablo değişmez** (denendi: snapshot numarası değişmedi). Denetimlerden bazıları:
+Silver tek işlemde yazılır; 16 denetimden biri bile başarısız olursa **hiçbir tablo değişmez** (denendi: snapshot numarası değişmedi). Denetimlerden bazıları:
 
 - Satır sayısı = bronze − dönem dışı değerler
 - Kümülatif sağlaması (Kural 3)

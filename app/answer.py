@@ -12,6 +12,7 @@ import streamlit as st
 from app import dataflow, engine_diagram, ui
 from app.labels import (copied_from, event_title, result_heading, result_label, result_layers, result_sources,
                         result_subtitle)
+from kkb_agent.lakehouse import paths
 from kkb_agent.tools import tool_name
 from kkb_agent.agents import verifier
 from kkb_agent.agents.engine import ITERATIONS
@@ -137,7 +138,7 @@ def _publishers(item, every) -> None:
     st.markdown("**Kaynakta yayımlandığı yer**")
     st.dataframe(rows.rename(columns=PUBLISHER_COLUMNS), hide_index=True, width="stretch",
                  column_config={"Metaveri": st.column_config.LinkColumn("Metaveri", display_text="aç")})
-    st.caption("Ham dosyalar `data_new/raw` altındadır; eski `data/raw` kaynak izleri de yeni klasörden açılır.")
+    st.caption(f"Ham dosyalar `{paths.DATA_DIR}/raw` altındadır; başka bir veri kökünden gelen kaynak izleri de aktif klasörden açılır.")
 
 
 def render_cited_text(result, text: str, key_prefix: str, markdown: bool = False,

@@ -90,7 +90,7 @@ def computed_claims(con) -> list[tuple[Claim, float]]:
         (Claim(k, "Net Faiz Geliri Şubat 2025 dönem değeri 100.426", 100426, 0.5), period_value("2025-02-01")),
         (Claim(k, "Net Faiz Geliri Mart 2025 kaynakta 317.704", 317704, 0.5), reported("2025-03-01")),
         (Claim(k, "Net Faiz Geliri Mart 2025 dönem değeri 123.385", 123385, 0.5), period_value("2025-03-01")),
-        (Claim(k, "Silver 12 denetim", 12, 0), float(len(SILVER_AUDITS))),
+        (Claim(k, "Silver 16 denetim", 16, 0), float(len(SILVER_AUDITS))),
         (Claim(k + " / " + a, "Konut kredisi Aralık 2025 = 678.970 milyon TL", 678970, 0.5),
          _series(con, "bddk_monthly:t04:r002", "2025-12-01", "Sektör", "Toplam")),
         (Claim(k + " / " + a, "Konut faizi Aralık 2025 ortalaması %37,29", 37.29, 0.005), _series(con, "evds:TP.KTF12", "2025-12-01")),

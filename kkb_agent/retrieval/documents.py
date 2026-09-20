@@ -8,9 +8,11 @@ import csv
 import hashlib
 import json
 import unicodedata
+from collections import Counter
 
 import pandas as pd
 
+from kkb_agent.explorer import _parent_names
 from kkb_agent.lakehouse.connection import connect
 from kkb_agent.lakehouse.paths import ROOT
 
@@ -51,8 +53,9 @@ def _clean(value) -> str:
     return " ".join(str(value or "").split())
 
 
-def series_text(row, glossary) -> str:
-    lines = [f"{_clean(row.name_tr)} | {_clean(row.name_en)}".strip(" |"),
+def series_text(row, glossary, parent: str | None = None) -> str:
+    name = f"{_clean(parent)} › {_clean(row.name_tr)}" if parent else _clean(row.name_tr)
+    lines = [f"{name} | {_clean(row.name_en)}".strip(" |"),
              f"Konu: {_clean(row.category_title)} > {_clean(row.group_title)}",
              f"Birim: {row.unit or '-'}; Tür: {row.value_type or '-'}; Kaynak: {row.source}; Sıklık: {row.frequency}"]
     # Synonyms from name and topic only: a unit "milyon ABD doları" is not an exchange rate,
@@ -80,7 +83,14 @@ def build_documents() -> pd.DataFrame:
     with connect(read_only=True) as con:
         series = con.execute("SELECT * FROM silver.series").df()
         columns = con.execute(f"SELECT * FROM {GOLD_TABLE}_columns WHERE column_name <> 'month'").df()
-    rows = [(row.series_id, "series", series_text(row, glossary)) for row in series.itertuples()]
+        parents = _parent_names(con)
+    texts = {row.series_id: series_text(row, glossary) for row in series.itertuples()}
+    # A sub-row ('b) Taksitsiz') repeated under several parents embeds to one vector; its parent row tells them
+    # apart. Only repeated texts change, so every other vector is reused.
+    repeated = Counter(texts.values())
+    rows = [(row.series_id, "series",
+             series_text(row, glossary, parents.get(row.series_id)) if repeated[texts[row.series_id]] > 1
+             else texts[row.series_id]) for row in series.itertuples()]
     rows += [(f"{GOLD_TABLE}.{row.column_name}", "gold_column", gold_column_text(row, glossary))
              for row in columns.itertuples()]
     documents = pd.DataFrame(rows, columns=["doc_id", "kind", "text"]).sort_values("doc_id", ignore_index=True)

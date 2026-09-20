@@ -5,6 +5,9 @@ and the whole silver transaction is rolled back. Known reference values were ver
 against the source files.
 """
 
+from kkb_agent.lakehouse.silver import spellings
+
+
 AUDITS = {
     "observations: one row per series, dimensions and period": """
         SELECT count(*) FROM (
@@ -66,6 +69,17 @@ AUDITS = {
         SELECT count(*) FROM (
             SELECT 1 FROM silver.observations_monthly
             GROUP BY series_id, bank_group, breakdown, province, month HAVING count(*) > 1)
+    """,
+    **{f"spelling: one spelling per {field} across sources": f"""
+        SELECT count(*) FROM (
+            SELECT {spellings.key_sql(field)} FROM (SELECT DISTINCT {field} FROM silver.observations WHERE {field} IS NOT NULL)
+            GROUP BY 1 HAVING count(*) > 1)
+    """ for field in spellings.FIELDS},
+    "spelling: names and titles are cleaned": f"""
+        SELECT count(*) FROM silver.series
+        WHERE name_tr <> {spellings.text_sql("name_tr")} OR name_en <> {spellings.text_sql("name_en")}
+           OR group_title <> {spellings.text_sql("group_title", final_period=True)}
+           OR category_title <> {spellings.text_sql("category_title", final_period=True)}
     """,
     "series: every observed series is in the catalog exactly once": """
         SELECT (SELECT count(DISTINCT series_id) FROM silver.observations)
