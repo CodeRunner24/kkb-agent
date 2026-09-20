@@ -512,3 +512,22 @@ def test_the_showcase_offers_one_question_per_template_and_prefers_answered_ones
     picked = showcase.showcase_items(items, answered={"X01-002"})
     assert [i["id"] for i in picked] == ["X01-002", "X02-001"]         # an answered question wins its template
     assert "X01-002" in showcase._label(picked[0]) and "soru" in showcase._label(picked[0])
+
+
+def test_the_showcase_matrix_puts_every_iteration_against_the_same_checks():
+    """Which iteration brought the right figure out of the lakehouse, check by check."""
+    from app.views import showcase
+    question = item(facts=[{"label": "kredi", "value": 678970.0, "unit": "milyon TL", "tolerance_pct": 0.5}],
+                    expected_tools=["Lakehouse Tool"])
+    runs = {1: turn_record(question, fake_run("Kredi 678.970 milyon TL [R1]."), iteration=1),
+            2: turn_record(question, fake_run("Kredi 0,55 milyon TL [R1]."), iteration=2),
+            3: None}                                       # an iteration the run never reached
+    matrix = showcase.check_matrix(question["turns"][0], runs, {1: None, 2: None, 3: None})
+    assert list(matrix.columns) == ["Kontrol", "Beklenen", "İter 1", "İter 2"]   # no column without an answer
+    assert list(matrix["Kontrol"]) == ["Sayı", "Tool", "SONUÇ"]                  # the turn's checks, in order
+    assert matrix.iloc[0]["İter 1"].startswith("✅") and matrix.iloc[0]["İter 2"].startswith("❌")
+    assert "678.970" in matrix.iloc[0]["İter 1"] and "0,55" in matrix.iloc[0]["İter 2"]
+
+    verdicts = showcase.verdict_row(question["turns"][0], runs, {1: None, 2: None, 3: None}).set_index("İterasyon")
+    assert verdicts.loc["İter 1", "Sonuç"] == "✅ doğru" and verdicts.loc["İter 2", "Sonuç"] == "❌ yanlış"
+    assert verdicts.loc["İter 3", "Cevap"] == "(bu koşuda cevap yok)"

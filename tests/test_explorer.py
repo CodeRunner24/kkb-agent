@@ -195,11 +195,11 @@ def test_vitrin_shows_one_question_with_its_right_answer_and_takes_an_own_questi
     app.run()
     app.sidebar.radio(key="page").set_value("Vitrin").run()
     assert not app.exception, app.exception
-    assert app.selectbox(key="show_iteration").value == 5
+    assert app.multiselect(key="show_iterations").value                # the run's iterations, all of them
     assert app.selectbox(key="show_item").options                      # one question per template
     page = " ".join(" ".join(m.value.split()) for m in app.markdown)
     assert "user-panel-text" in page                                   # the question, in full
-    assert "Doğru cevap" in page and "Modelin cevabı · İter 5" in page  # both sides are shown
+    assert "Doğru cevap" in page and "İterasyonlar" in page            # right answer and every iteration
 
     app.radio(key="show_mode").set_value("kendi").run()                # no model call until the form is sent
     assert not app.exception, app.exception
