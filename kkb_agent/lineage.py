@@ -269,11 +269,12 @@ def trace(con, source: dict) -> dict:
         elif kind == "bddk_finturk":
             out["bronze"] = con.execute(
                 f"SELECT period_year || '-' || lpad(period_month::VARCHAR, 2, '0'), province || ' · ' || party_name, value "
-                f"FROM {bronze} WHERE _source_file IN ({file_list}) AND column_key = ? AND province = ? AND party_name = ?",
+                f"FROM {bronze} WHERE _source_file IN ({file_list}) AND column_key = ? AND province = ? "
+                "AND upper(party_name) = upper(?)",
                 files + [series.rsplit(":", 1)[1], source.get("province"), source.get("bank_group", "SEKTÖR")]).fetchall()
         elif kind == "bddk_weekly":
             out["bronze"] = con.execute(
                 f"SELECT date_text, value_text, value FROM {bronze} WHERE _source_file IN ({file_list}) AND item_id = ? "
-                "AND party_name = ? AND column_name = ?",
+                "AND party_name = ? AND upper(column_name) = upper(?)",
                 files + [int(series.split(":k", 1)[1]), source.get("bank_group"), source.get("breakdown")]).fetchall()
     return out

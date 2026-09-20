@@ -54,7 +54,7 @@ AUDITS = {
     "reference: weekly housing loans, 2025-12 month = last week (673,903.45)": """
         SELECT count(*) FILTER (abs(value - 673903.45) > 0.005) + (count(*) <> 1)::INTEGER
         FROM silver.observations_monthly
-        WHERE series_id = 'bddk_weekly:k5690' AND bank_group = 'Sektör' AND breakdown = 'TOPLAM'
+        WHERE series_id = 'bddk_weekly:k5690' AND bank_group = 'Sektör' AND breakdown = 'Toplam'
           AND month = DATE '2025-12-01'
     """,
     "reference: 'Toplam Krediler' keeps one id across the 2022 restructure": """

@@ -97,7 +97,7 @@ def computed_claims(con) -> list[tuple[Claim, float]]:
         (Claim(t, "TP.KTF12 Aralık 2025 = 4 haftanın ortalaması", 4, 0),
          _series(con, "evds:TP.KTF12", "2025-12-01", column="observation_count")),
         (Claim(a, "Haftalık konut kredisi Aralık 2025 son hafta 673.903,45", 673903.45, 0.005),
-         _series(con, "bddk_weekly:k5690", "2025-12-01", "Sektör", "TOPLAM")),
+         _series(con, "bddk_weekly:k5690", "2025-12-01", "Sektör", "Toplam")),
         (Claim(t + " / " + a, "KFE bülteni: Mayıs 2026 nominal yıllık +%24,5", 24.5, 0.05, True), _gold(con, "house_price_yoy_pct", "2026-05-01")),
         (Claim(t + " / " + a, "KFE bülteni: Mayıs 2026 reel yıllık −%6,1", -6.1, 0.05, True), _gold(con, "house_price_real_yoy_pct", "2026-05-01")),
         (Claim(t + " / " + a, "KFE bülteni: Haziran 2026 reel yıllık −%5,8", -5.8, 0.05, True), _gold(con, "house_price_real_yoy_pct", "2026-06-01")),

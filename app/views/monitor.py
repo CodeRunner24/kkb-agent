@@ -16,6 +16,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app import ui
+from kkb_agent import evaluation
 from kkb_agent.benchmark import progress, runner, scoring
 from kkb_agent.benchmark.build import OUTPUT
 from kkb_agent.benchmark.schema import CAPABILITIES, FAMILIES
@@ -194,21 +195,23 @@ def body(folder: Path):
         current_block(status)
     kpis(status, scores, records)
 
-    tabs = st.tabs(["Karne", "Grafikler", "İnceleme", "Beklenen ↔ Model", "Hatalar ve yeniden denemeler", "Testler",
-                    "Günlük"])
+    tabs = st.tabs(["Karne", "Bileşenler", "Grafikler", "İnceleme", "Doğru cevap ↔ model",
+                    "Hatalar ve yeniden denemeler", "Testler", "Günlük"])
     with tabs[0]:
         scorecard_tab(scores, items)
     with tabs[1]:
-        charts_tab(scores, records)
+        components_tab(folder, scores, records, items)
     with tabs[2]:
-        review_tab(folder, scores, records, items)
+        charts_tab(scores, records)
     with tabs[3]:
-        expected_tab(scores, records, items)
+        review_tab(folder, scores, records, items)
     with tabs[4]:
-        errors_tab(folder, records)
+        expected_tab(scores, records, items)
     with tabs[5]:
-        tests_tab(status, folder)
+        errors_tab(folder, records)
     with tabs[6]:
+        tests_tab(status, folder)
+    with tabs[7]:
         log_tab(folder)
 
 
@@ -375,6 +378,79 @@ def scorecard_tab(scores: pd.DataFrame, items: dict):
     with ui.panel("Aileye göre doğru cevap", "Tur: ailenin iterasyon başına tur sayısı; hücrede n: o yüzdenin "
                   "kaç puanlanmış turdan hesaplandığı (koşu sürerken tur sayısından az olabilir)"):
         ui.table(family_table(scores, items, iterations))
+
+
+def components_tab(folder: Path, scores: pd.DataFrame, records: list[dict], items: dict):
+    """End-to-end slices for the three model-backed parts of the application."""
+    if scores.empty:
+        st.info("İlk cevap tamamlandığında Qwen, embedding ve OCR dilimleri burada görünür.")
+        return
+    iterations = sorted(int(i) for i in scores["iteration"].unique())
+    default = iterations.index(5) if 5 in iterations else len(iterations) - 1
+    iteration = st.selectbox("İterasyon", iterations, index=default, key="component_iteration",
+                             format_func=lambda i: f"İter {i}")
+    meta_path = folder / "run.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    models = meta.get("models") or _current_models()
+    source = "koşu kaydı" if meta.get("models") else "mevcut config (eski koşuda model snapshot'ı yok)"
+    st.caption(f"Model kimlikleri · {source}: chat `{models.get('chat_model', '—')}` · embedding "
+               f"`{models.get('embedding_model', '—')}` · OCR `{models.get('ocr_model', '—')}`")
+    ui.table(component_table(scores, records, items, iteration, models))
+    st.caption("Doğru cevap, bileşenin tek başına laboratuvar doğruluğu değil; o bileşeni gerektiren sorulardaki "
+               "uçtan uca agent başarısıdır. Embedding satırındaki kullanım oranı, uygun turlarda başarılı "
+               "search_catalog çağrısını; OCR satırındaki oran başarılı belge okuma çağrısını gösterir.")
+
+    retrieval = evaluation.load_latest("retrieval")
+    with ui.panel("Embedding retrieval testi", "Katalog sorgularında doğru serinin ilk k sonuçta bulunması"):
+        if retrieval:
+            st.caption(f"Son bağımsız retrieval koşusu: {retrieval.get('created_at', '—')}")
+            ui.table(pd.DataFrame(retrieval.get("summary") or []))
+        else:
+            st.info("Bağımsız hit@k raporu henüz yok. İndeksi kurduktan sonra çalıştırın: "
+                    "`python scripts/50_evaluate.py retrieval`")
+
+
+def _current_models() -> dict:
+    from kkb_agent.llm_client import load_llm_config
+    config = load_llm_config()
+    return {key: config.get(key) for key in ("chat_model", "embedding_model", "ocr_model")}
+
+
+def component_table(scores: pd.DataFrame, records: list[dict], items: dict, iteration: int,
+                    models: dict) -> pd.DataFrame:
+    """One comparable row per model-backed pipeline slice."""
+    subset = scores[scores["iteration"] == iteration].copy()
+    records_by_key = {(r["item"], r["turn"], r["iteration"]): r for r in records}
+
+    def turn_for(row):
+        turns = items.get(row.item, {}).get("turns", [])
+        return turns[row.turn] if row.turn < len(turns) else {}
+
+    def has_expected(row, tool):
+        return tool in (turn_for(row).get("expected_tools") or [])
+
+    slices = [
+        ("Qwen agent", models.get("chat_model"), subset,
+         lambda record: not record.get("error"), "Tamamlanan tur"),
+        ("Embedding → katalog", models.get("embedding_model"),
+         subset[[has_expected(row, "Lakehouse Tool") for row in subset.itertuples()]],
+         lambda record: any(call.get("tool") == "search_catalog" and not call.get("error")
+                            for call in record.get("tool_calls") or []), "search_catalog kullanımı"),
+        ("OCR → görsel tablo", models.get("ocr_model"), subset[subset["template"] == "D04"],
+         lambda record: any(call.get("tool") == "read_url" and not call.get("error")
+                            for call in record.get("tool_calls") or []), "Belge okuma başarısı"),
+    ]
+    rows = []
+    for label, model, frame, used, use_label in slices:
+        run_rows = [records_by_key.get((row.item, row.turn, iteration), {}) for row in frame.itertuples()]
+        verdicts = frame["dogru_cevap"].dropna()
+        rows.append({"Bileşen": label, "Model": model or "—", "Tur": len(frame),
+                     "Uçtan uca doğru cevap": pct(verdicts.mean()) if len(verdicts) else "—",
+                     "Bileşen sinyali": pct(sum(used(record) for record in run_rows) / len(run_rows)) if run_rows else "—",
+                     "Sinyalin anlamı": use_label,
+                     "Hata": int(frame["hata"].sum()) if len(frame) else 0,
+                     "Süre medyan": f"{ui.decimal(frame['sure_sn'].median(), 1)} sn" if len(frame) else "—"})
+    return pd.DataFrame(rows).fillna("—")
 
 
 def family_table(scores: pd.DataFrame, items: dict, iterations: list[int]) -> pd.DataFrame:
@@ -865,8 +941,9 @@ def expected_tab(scores: pd.DataFrame, records: list[dict], items: dict):
         st.info("Bitmiş cevaplar geldikçe burada modelin cevabını benchmark'ın doğru cevabıyla yan yana görebilirsin.")
         return
     iterations = sorted(int(i) for i in scores["iteration"].unique())
+    default = iterations.index(5) if 5 in iterations else len(iterations) - 1
     top = st.columns([1, 2.2, 1.2])
-    iteration = top[0].selectbox("İterasyon", iterations, index=len(iterations) - 1, key="exp_iteration",
+    iteration = top[0].selectbox("İterasyon", iterations, index=default, key="exp_iteration",
                                  format_func=lambda i: f"İter {i}")
     mode = top[1].radio("Göster", list(EXPECTED_FILTERS), format_func=EXPECTED_FILTERS.get, horizontal=True,
                         key="exp_mode")
