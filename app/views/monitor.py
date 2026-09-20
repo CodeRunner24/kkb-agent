@@ -431,17 +431,19 @@ def component_table(scores: pd.DataFrame, records: list[dict], items: dict, iter
 
     slices = [
         ("Qwen agent", models.get("chat_model"), subset,
-         lambda record: not record.get("error"), "Tamamlanan tur"),
+         lambda record: not record.get("error"), "Tamamlanan tur", "Setin her turu"),
         ("Embedding → katalog", models.get("embedding_model"),
          subset[[has_expected(row, "Lakehouse Tool") for row in subset.itertuples()]],
          lambda record: any(call.get("tool") == "search_catalog" and not call.get("error")
-                            for call in record.get("tool_calls") or []), "search_catalog kullanımı"),
+                            for call in record.get("tool_calls") or []), "search_catalog kullanımı",
+         "Lakehouse Tool bekleyen turlar"),
         ("OCR → görsel tablo", models.get("ocr_model"), subset[subset["template"] == "D04"],
          lambda record: any(call.get("tool") == "read_url" and not call.get("error")
-                            for call in record.get("tool_calls") or []), "Belge okuma başarısı"),
+                            for call in record.get("tool_calls") or []), "Belge okuma başarısı",
+         "D04 resim soruları · yalnız kilitli test bölümünde"),
     ]
     rows = []
-    for label, model, frame, used, use_label in slices:
+    for label, model, frame, used, use_label, scope in slices:
         run_rows = [records_by_key.get((row.item, row.turn, iteration), {}) for row in frame.itertuples()]
         verdicts = frame["dogru_cevap"].dropna()
         rows.append({"Bileşen": label, "Model": model or "—", "Tur": len(frame),
@@ -449,7 +451,8 @@ def component_table(scores: pd.DataFrame, records: list[dict], items: dict, iter
                      "Bileşen sinyali": pct(sum(used(record) for record in run_rows) / len(run_rows)) if run_rows else "—",
                      "Sinyalin anlamı": use_label,
                      "Hata": int(frame["hata"].sum()) if len(frame) else 0,
-                     "Süre medyan": f"{ui.decimal(frame['sure_sn'].median(), 1)} sn" if len(frame) else "—"})
+                     "Süre medyan": f"{ui.decimal(frame['sure_sn'].median(), 1)} sn" if len(frame) else "—",
+                     "Kapsam": scope + (" — bu koşuda hiç tur yok" if not len(frame) else "")})
     return pd.DataFrame(rows).fillna("—")
 
 
