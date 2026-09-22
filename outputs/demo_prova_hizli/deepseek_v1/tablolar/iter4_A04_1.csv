@@ -1,0 +1,64 @@
+﻿sutun_1,sutun_2,sutun_3,sutun_4,sutun_5,sutun_6,sutun_7
+Sektör,,Sektör,Sektör,,,
+Sektör,1.0,Nakit Değerler,,76371.0,425923.0,502294.0
+Sektör,2.0,T.C. Merkez Bankasından Alacaklar,,2577326.0,1517463.0,4094789.0
+Sektör,3.0,Para Piyasalarından Alacaklar,,125961.0,1391.0,127351.0
+Sektör,4.0,Bankalardan Alacaklar,,608609.0,1147693.0,1756302.0
+Sektör,5.0,Gerçeğe Uygun Değer Farkı K/Z Yan. Menk. Değ.,,325062.0,420229.0,745292.0
+Sektör,6.0,GUD Farkı Diğer Kapsamlı Gelire Yan. Menk. Değ.,,2676927.0,1837531.0,4514458.0
+Sektör,7.0,Zorunlu Karşılıklar,,1135538.0,3006699.0,4142237.0
+Sektör,8.0,Menkul Kıymet Ödünç Piyasasından Alacaklar,,11384.0,659.0,12043.0
+Sektör,9.0,Ters Repo Alacakları,,66773.0,49036.0,115809.0
+Sektör,10.0,Krediler*,,17535031.0,9913288.0,27448319.0
+Sektör,11.0,Takipteki Alacaklar,,808061.0,10563.0,818624.0
+Sektör,12.0,Beklenen Zarar Karşılıkları (-),,861393.0,176426.0,1037819.0
+Sektör,13.0,a) 12 Ay Beklenen Zarar Karşılığı (Birinci Aşama)**,italic,92968.0,30330.0,123298.0
+Sektör,14.0,b) Kredi Riskinde Önemli Artış (İkinci Aşama)**,italic,152121.0,138012.0,290133.0
+Sektör,15.0,c) Temerrüt - Özel Karşılık (Üçüncü Aşama),italic,616304.0,8084.0,624388.0
+Sektör,16.0,Faiz (Kar Payı) ve Gelir Tah. Reeskontları,,3278384.0,370478.0,3648862.0
+Sektör,17.0,a) Kredi Faiz (Kar Payı) ve Gelir Tah. Reeskontları,italic,1084139.0,186469.0,1270608.0
+Sektör,18.0,b) Menkul Değerler Faiz Reeskontları,italic,1907910.0,57883.0,1965792.0
+Sektör,19.0,c) Diğer Faiz (Kar Payı) ve Gelir Reeskontları,italic,286335.0,126127.0,412462.0
+Sektör,20.0,Finansal Kiralama Alacakları,,99081.0,240652.0,339733.0
+Sektör,21.0,"İştirakler, Bağlı ve Birlikte Kontrol Edilen Ort.",,829417.0,451426.0,1280843.0
+Sektör,22.0,İtfa Edilmiş Maliyeti Üzerinden Değerlenen Menkul Değerler,,1792665.0,738009.0,2530674.0
+Sektör,23.0,Elden Çıkarılacak Kıymetler (Net),,136675.0,0.0,136675.0
+Sektör,24.0,Sabit Kıymetler (Net),,641938.0,2081.0,644019.0
+Sektör,25.0,Diğer Aktifler,,1830804.0,165901.0,1996706.0
+Sektör,26.0,TOPLAM AKTİFLER,bold,33694615.0,20122595.0,53817209.0
+Sektör,27.0,Mevduat (Katılım Fonu)***,,19169720.0,11754406.0,30924126.0
+Sektör,28.0,a) Vadesiz Mevduat,italic,3169764.0,8015531.0,11185294.0
+Sektör,29.0,b) Vadeli Mevduat,italic,15999956.0,3738875.0,19738832.0
+Sektör,30.0,T.C. Merkez Bankasına Borçlar,,696723.0,144764.0,841487.0
+Sektör,31.0,Para Piyasalarına Borçlar,,14298.0,926.0,15224.0
+Sektör,32.0,Menkul Kıymet Ödünç Piyasasına Borçlar,,7307.0,80060.0,87367.0
+Sektör,33.0,Bankalara Borçlar,,882212.0,5383800.0,6266012.0
+Sektör,34.0,Repo İşlemlerinden Sağlanan Fonlar,,1540160.0,1174423.0,2714583.0
+Sektör,35.0,Fonlar,,111409.0,10808.0,122217.0
+Sektör,36.0,İhraç Edilen Menkul Kıymetler (Net) (37+38),,196418.0,1909648.0,2106065.0
+Sektör,37.0,a) Tahviller ve Bonolar,italic,188407.0,1909648.0,2098055.0
+Sektör,38.0,b) V.D.M.K. ve Diğer İhraç Edilen Menkul Kıymetler,italic,8010.0,0.0,8010.0
+Sektör,39.0,Kiralama İşlemlerinden Yükümlülükler (Net),,85803.0,4011.0,89814.0
+Sektör,40.0,"Ödenecek Vergi, Resim, Harç ve Primler",,177155.0,49.0,177204.0
+Sektör,41.0,Sermaye Hesaplamasına Dahil Edilecek Borçlanma Araçları (Net),,88124.0,1210594.0,1298718.0
+Sektör,42.0,Faiz (Kar Payı) ve Gider Reeskontları,,562398.0,305084.0,867482.0
+Sektör,43.0,a) Mevduat (Katılım Fonu) Faiz (Kar Payı) Reeskontları,italic,376891.0,7425.0,384315.0
+Sektör,44.0,b) Diğer Faiz (Kar Payı) ve Gider Reeskontları,italic,185507.0,297659.0,483167.0
+Sektör,45.0,Karşılıklar****,,396906.0,27184.0,424089.0
+Sektör,46.0,Diğer Pasifler,,2476127.0,756810.0,3232937.0
+Sektör,47.0,TOPLAM YABANCI KAYNAKLAR,bold,26404759.0,22762565.0,49167324.0
+Sektör,48.0,Ödenmiş Sermaye,,585758.0,0.0,585758.0
+Sektör,49.0,Yedek Akçeler,,2926562.0,454.0,2927016.0
+Sektör,50.0,Ödenmiş Sermaye Enflasyon Düzeltme Farkı,,0.0,0.0,0.0
+Sektör,51.0,Sabit Kıymet Yeniden Değerleme Farkları,,352796.0,155.0,352951.0
+Sektör,52.0,Menkul Değerler Değerleme Farkları,,173672.0,4916.0,178588.0
+Sektör,53.0,Dönem Karı (Zararı),,596395.0,0.0,596395.0
+Sektör,54.0,Geçmiş Yıllar Karı (Zararı),,9176.0,0.0,9176.0
+Sektör,55.0,TOPLAM ÖZKAYNAKLAR,bold,4644360.0,5525.0,4649885.0
+Sektör,56.0,TOPLAM PASİFLER,bold,31049118.0,22768091.0,53817209.0
+Sektör,57.0,Gayrinakdi Kredi ve Yükümlülükler,,5740239.0,5282959.0,11023198.0
+Sektör,58.0,Taahhütler (59+60),,28286248.0,26623632.0,54909879.0
+Sektör,59.0,a) Türev Finansal Araçlar,italic,9084371.0,23178957.0,32263328.0
+Sektör,60.0,b) Diğer Taahhütler,italic,19201877.0,3444674.0,22646551.0
+Sektör,61.0,Bankalara Kullandırılan Krediler*****,,131150.0,166498.0,297647.0
+Sektör,62.0,Bankalar Mevduatı (Katılım Fonu)*****,,500221.0,606964.0,1107184.0

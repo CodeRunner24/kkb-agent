@@ -1,0 +1,23 @@
+﻿sutun,Krediler,TP,YP,TOPLAM
+1.0,Toplam Krediler (2+10),17981894.0,10287936.0,28269830.0
+2.0,Tüketici Kredileri ve Bireysel Kredi Kartları (3+7),6961330.0,11250.0,6972581.0
+3.0,Tüketici Kredileri (4+5+6),3474864.0,269.0,3475134.0
+4.0,a) Konut,833849.0,60.0,833909.0
+5.0,b) Taşıt,41501.0,80.0,41581.0
+6.0,c) İhtiyaç,2599514.0,128.0,2599642.0
+7.0,Bireysel Kredi Kartları (8+9),3486466.0,10981.0,3497447.0
+8.0,a) Taksitli,1320158.0,0.0,1320158.0
+9.0,b) Taksitsiz,2166307.0,10981.0,2177288.0
+10.0,Ticari ve Diğer Krediler,11020563.0,10276685.0,21297249.0
+11.0,Taksitli Tic. Krd. ve Kurumsal Kredi Kartları (12+16) (Bilgi),4179495.0,1171135.0,5350630.0
+12.0,Taksitli Ticari Krediler (13+14+15) (Bilgi),3091353.0,1170203.0,4261557.0
+13.0,a) İşyeri,35413.0,7845.0,43259.0
+14.0,b) Taşıt,366919.0,35253.0,402173.0
+15.0,c) İhtiyaç,2689020.0,1127104.0,3816124.0
+16.0,Kurumsal Kredi Kartları (17+18) (Bilgi),1088141.0,931.0,1089072.0
+17.0,a) Taksitli,277417.0,0.0,277417.0
+18.0,b) Taksitsiz,810724.0,931.0,811655.0
+19.0,KOBİ Kredileri (Bilgi),6204267.0,1322559.0,7526827.0
+20.0,Döv. Endeksli Krediler (Bilgi),547.0,0.0,547.0
+21.0,Kredili Mevduat Hesapları-Tüketici Kredileri (Bilgi),940110.0,0.0,940110.0
+22.0,Kredili Mevduat Hesapları-Taksitli Ticari Krediler(Bilgi),331412.0,0.0,331412.0
