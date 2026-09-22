@@ -119,7 +119,13 @@ def save_outputs(run, run_dir: Path, stem: str) -> tuple[list[str], str | None]:
     from kkb_agent.agents import report
     charts = []
     try:
-        for number, chart in enumerate(report._charts(run, {}, {}), 1):
+        from app.answer import _column_labels   # the same Turkish titles and axis names as the chat page
+        from app.labels import result_label
+        labels, titles = _column_labels(), {item.id: result_label(item) for item in run.workspace.results}
+    except Exception:
+        labels, titles = {}, {}
+    try:
+        for number, chart in enumerate(report._charts(run, labels, titles), 1):
             path = run_dir / "grafikler" / f"{stem}_{number}.png"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(chart.png)
@@ -288,7 +294,8 @@ def main() -> None:
                 with records_path.open("a", encoding="utf-8", newline="\n") as handle:
                     handle.write("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in lines))
                 records = [json.loads(l) for l in records_path.read_text(encoding="utf-8").splitlines() if l.strip()]
-                write_workbook(load_items(args.set, []), records, args.iterations, run_dir / "sonuclar.xlsx")
+                shown = sorted({r["iteration"] for r in records} | set(args.iterations))   # earlier runs in this folder too
+                write_workbook(load_items(args.set, []), records, shown, run_dir / "sonuclar.xlsx")
     finally:
         progress.close()
     print(f"Bitti → {run_dir / 'sonuclar.xlsx'}")

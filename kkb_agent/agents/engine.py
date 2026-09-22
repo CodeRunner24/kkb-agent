@@ -63,6 +63,16 @@ REPAIR_ROUNDS = 4
 CHAT = llm_client.chat  # replaced in tests
 
 
+def error_origin(error: Exception) -> str:
+    """' @ file.py:line (function)' of the project frame that raised, so a one-line error can be traced."""
+    import traceback
+    frames = [f for f in traceback.extract_tb(error.__traceback__) if "kkb_agent" in f.filename]
+    if not frames:
+        return ""
+    frame = frames[-1]
+    return f" @ {frame.filename.replace(chr(92), '/').split('kkb_agent/')[-1]}:{frame.lineno} ({frame.name})"
+
+
 def run(question: str, iteration: int = 1, thinking: bool = False,
         on_event: Callable[[Event], None] | None = None, session: Session | None = None,
         vision: bool = True, iteration5_options: dict | None = None) -> RunResult:
@@ -112,7 +122,7 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
         if state.iteration.verify:
             review_and_revise(state, thinking, meta_thinking, emit)
     except Exception as error:  # the UI shows the error with the steps that did run
-        state.error = f"{type(error).__name__}: {str(error)[:500]}"
+        state.error = f"{type(error).__name__}: {str(error)[:500]}{error_origin(error)}"
         emit("error", "Çalışma durdu", state.error)
 
     main = main_result(state)

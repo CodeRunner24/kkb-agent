@@ -24,7 +24,7 @@ PLAIN_NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:e[+-]?\d+)?")
 
 def parse_turkish(text: str) -> tuple[float, int]:
     """'1.234,56' -> (1234.56, 2); '37,29' -> (37.29, 2); '37.29' -> (37.29, 2); '678.970' -> (678970, 0)."""
-    text = text.replace("−", "-")
+    text = text.replace("−", "-").rstrip(".,")   # "48.8," at the end of a clause: the comma is punctuation
     if "," in text:
         whole, fraction = text.replace(".", "").split(",", 1)
         return float(f"{whole}.{fraction}"), len(fraction)
