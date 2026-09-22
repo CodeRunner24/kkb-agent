@@ -1,7 +1,12 @@
-"""Question -> ranked catalog objects by cosine similarity (dense retrieval only, as in 2606.28387).
+"""Question -> ranked catalog objects.
 
-Filters (frequency, source, period coverage) are applied after scoring; the caller shows the top
-hits to Qwen, which picks the series and dimension values.
+Cosine similarity over the embedded catalog gives the candidates (the bi-encoder of Schema-First Retrieval,
+arXiv 2606.28387). Filters (frequency, source, period coverage) are applied after scoring. Two optional steps,
+switched in retrieval.settings and measured in docs/arama-ablasyon.md:
+- value matching: a province or bank group named in the question brings the best series that carry it into
+  the list (a long enumeration is not in the embedded text, it is matched here: arXiv 2606.30473);
+- reranking: a wide pool is reordered by an LLM (retrieval.rerank).
+The caller shows the top hits to the model, which picks the series and dimension values.
 """
 import json
 from functools import lru_cache
@@ -11,7 +16,11 @@ import pandas as pd
 
 from kkb_agent.explorer import series_label
 from kkb_agent.lakehouse.connection import connect
-from kkb_agent.retrieval import index
+from kkb_agent.retrieval import index, settings
+from kkb_agent.retrieval.rerank import named_values, rerank
+
+VALUE_MATCH_SLOTS = 3   # at most this many value-matched series are brought into the list
+LAST_SEARCH: dict = {}  # what the optional steps did on the latest search (shown in the tool summary)
 
 # Qwen3-Embedding: instruction on the query side only, written in English (model card).
 QUERY_INSTRUCTION = "Given a Turkish question about financial statistics, retrieve the matching statistical series"
@@ -65,9 +74,45 @@ def search(question: str, limit: int = 10, dims: int = index.SEARCH_DIMS, freque
         hits = hits[pd.to_datetime(hits.last_period) >= pd.Timestamp(start)]
     if end:
         hits = hits[pd.to_datetime(hits.first_period) <= pd.Timestamp(end)]
-    hits = hits.nlargest(limit, "score").reset_index(drop=True)
+    hits = hits.sort_values("score", ascending=False).reset_index(drop=True)
+    LAST_SEARCH.clear()
+    if settings.enabled("KKB_SEARCH_VALUE_MATCH"):
+        hits = _bring_value_matches(question, hits, limit)
+    if settings.enabled("KKB_SEARCH_RERANK"):
+        pool = hits.head(max(limit, settings.rerank_pool()))
+        pool, LAST_SEARCH["rerank"] = rerank(question, pool, documents.set_index("doc_id").text, limit)
+        hits = pool
+    hits = hits.head(limit).reset_index(drop=True)
     hits["dimensions"] = hits.dimensions.map(_dimension_summary)
     return hits
+
+
+@lru_cache(maxsize=1)
+def _dimension_values() -> tuple[list[str], dict[str, dict[str, set[str]]]]:
+    """(all province names, doc_id -> {dimension: values}) from the catalog."""
+    values, provinces = {}, set()
+    for doc_id, raw in catalog().dimensions.items():
+        if isinstance(raw, str):
+            parsed = {k: set(v or []) for k, v in json.loads(raw).items() if v}
+            values[doc_id] = parsed
+            provinces |= parsed.get("province", set())
+    return sorted(provinces, key=len, reverse=True), values
+
+
+def _bring_value_matches(question: str, hits: pd.DataFrame, limit: int) -> pd.DataFrame:
+    """Move the best-scoring series that carry a named province / bank group into the first `limit` rows."""
+    provinces, values = _dimension_values()
+    named = named_values(question, provinces)
+    if not named:
+        return hits
+    carries = hits.doc_id.map(lambda d: all(set(v) & values.get(d, {}).get(k, set()) for k, v in named.items()))
+    matched = hits[carries].head(VALUE_MATCH_SLOTS)
+    missing = matched[~matched.index.isin(range(limit))]
+    LAST_SEARCH["value_match"] = {"named": named, "added": missing.doc_id.tolist()}
+    if missing.empty:
+        return hits
+    top = hits.head(limit - len(missing))
+    return pd.concat([top, missing, hits.drop(top.index.union(missing.index))]).reset_index(drop=True)
 
 
 def _dimension_summary(value) -> str:

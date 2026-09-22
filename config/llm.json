@@ -4,6 +4,7 @@
   "chat_model": "kkbhackathon2026/Qwen3.8-27B",
   "embedding_model": "kkbhackathon2026/Qwen3-Embedding-8B",
   "ocr_model": "kkbhackathon2026/Unlimited-OCR",
+  "rerank_model": "deepseek-ai/DeepSeek-V4.1-Flash",
   "timeout_seconds": 180,
   "thinking_timeout_seconds": 600,
   "sampling": {

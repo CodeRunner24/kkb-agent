@@ -213,6 +213,9 @@ def display_name(name, group) -> str:
 
 
 SUB_ITEM = re.compile(r"^\s*(?:[a-zçğıöşü]|[ivx]+)\)\s")   # 'a) Gerçek Kişiler': a line under the row above
+# The weekly bulletin also marks sub-rows with a dash (" - Devlet Tahvilleri (Bilgi için)" under three different
+# securities headers); without the header the three rows read the same.
+SUB_ITEM_OR_DASH = re.compile(r"^\s*(?:(?:[a-zçğıöşü]|[ivx]+)\)|[-–])\s")
 
 
 @lru_cache(maxsize=1)
@@ -240,7 +243,8 @@ def series_label(series_id: str, name=None, group=None) -> str:
         return display_name(name, group)
 
 
-def _parent_names(con) -> dict[str, str]:
+def _parent_names(con, dashes: bool = False) -> dict[str, str]:
+    sub_item = SUB_ITEM_OR_DASH if dashes else SUB_ITEM
     parents = dict(con.execute(
         "SELECT DISTINCT ON (c.series_code) 'evds:' || c.series_code, p.series_name_tr FROM bronze.evds_series c "
         "JOIN bronze.evds_series p ON p.series_code = c.parent_series_code").fetchall())
@@ -253,7 +257,7 @@ def _parent_names(con) -> dict[str, str]:
         for table_key, _, row_key, label in con.execute(sql).fetchall():
             if table_key != table:
                 head, table = None, table_key
-            if SUB_ITEM.match(str(label)):
+            if sub_item.match(str(label)):
                 if head:
                     parents[prefix.format(row_key, table_key)] = head
             else:

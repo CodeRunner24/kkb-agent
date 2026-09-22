@@ -1,0 +1,6834 @@
+{
+ "created_at": "2026-09-23T00:59:56",
+ "configs": {
+  "V0": {
+   "settings": {
+    "KKB_INDEX_DIR": "data/index_v0",
+    "KKB_INDEX_TEXT": "v0",
+    "KKB_SEARCH_VALUE_MATCH": "0",
+    "KKB_SEARCH_RERANK": "0"
+   },
+   "summary": {
+    "kısa": {
+     "kavram": 34,
+     "R@5": 0.9411764705882353,
+     "R@10": 0.9705882352941176,
+     "MRR@10": 0.7542016806722689
+    },
+    "doğal": {
+     "kavram": 79,
+     "R@5": 0.6075949367088608,
+     "R@10": 0.6708860759493671,
+     "MRR@10": 0.3145017078561382
+    },
+    "hepsi": {
+     "kavram": 113,
+     "R@5": 0.7079646017699115,
+     "R@10": 0.7610619469026548,
+     "MRR@10": 0.44680081472116895
+    }
+   },
+   "results": [
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi tutarı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "enflasyondan arındırılmış reel konut kredisi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "tüketici fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_index_2025_100",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_index_2023_100",
+       "evds:TP.KFE.TR"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf04",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf05",
+     "query": "ipotekli konut satışı payı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_sales_share_pct",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf06",
+     "query": "yıllık enflasyon",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh01",
+     "query": "yıllık TÜFE enflasyonu",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh02",
+     "query": "takipteki alacaklar toplam nakdi krediler oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh03",
+     "query": "bankacılık sektörü dönem net kârı",
+     "concepts": [
+      [
+       "bddk_monthly:t02:r053"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh04",
+     "query": "ABD doları döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh05",
+     "query": "İstanbul konut fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.KFE.TR10"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh06",
+     "query": "BIST Tüm-100 XTUMY fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.MK.F.BILESIK.TUM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh07",
+     "query": "1 yıla kadar vadeli TL mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.MT210AGS.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh08",
+     "query": "ihtiyaç kredisi faiz oranı",
+     "concepts": [
+      [
+       "evds:TP.KTF10",
+       "evds:TP.KTF101"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh09",
+     "query": "mevsimsellikten arındırılmış işsizlik oranı",
+     "concepts": [
+      [
+       "evds:TP.TIG08"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh10",
+     "query": "katılım bankaları konut kredisi",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      7
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh11",
+     "query": "il bazında konut kredisi Ankara",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh12",
+     "query": "özkaynak kârlılığı net kâr ortalama özkaynaklar",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r009"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh13",
+     "query": "euro döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.EUR.A.YTL",
+       "evds:TP.DK.EUR.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mortgage faizi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.TRY.MT06",
+       "evds:TP.MT210AGS.TRY.MT06",
+       "evds:TP.TRY.MT02"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an01",
+     "query": "konut kredisi aylık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_mom_pct",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an02",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an03",
+     "query": "reel konut kredisi yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an04",
+     "query": "takipteki alacaklar oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an05",
+     "query": "dolar kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.S.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "ipotekli konut satışları",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_housing_sales",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "web03",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "reel konut kredisi 2025 fiyatlarıyla",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "konut kredisi nominal tutar",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A01-1",
+     "query": "2021-2025 yılları arasındaki 60 aylık veriden Türkiye'de kullanılan toplam konut kredilerinin dağılımını aylık olarak gösteriniz. Buna ek olarak konut kredisi faiz oranlarını da gösteriniz. Burada faiz oranlarının düştüğü dönemlerde kredi miktarı nasıl değişim göstermiş, faiz oranı düştüğü halde kredi miktarının yükselmediği dönemler olmuş mu?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ],
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      5,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A02-1",
+     "query": "2025 yılında konut kredisi faizlerini haftalık olarak getirip grafikte gösterir misin? Faiz en yüksek ve en düşük hangi haftalardaydı?",
+     "concepts": [
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A03-1",
+     "query": "Ankara'da son 5 yılda konut kredileri nasıl değişti? Tablo ve grafikle gösterir misin?",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A04-1",
+     "query": "Aralık 2025 itibarıyla konut kredileri banka grupları arasında nasıl dağılıyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A04-3",
+     "query": "Haftalık bültene göre en son haftada kamu bankalarının konut kredisi bakiyesi ne kadardı?",
+     "concepts": [
+      [
+       "bddk_weekly:k5690"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A05-1",
+     "query": "2021-2025 arasında bireysel kredi kartı borçlarını aylık tablo olarak getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r009"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A06-1",
+     "query": "2025 yılında 1 yıla kadar vadeli TL mevduat faizini haftalık olarak getirir misin? Yılın ilk ve son haftasında kaçtı?",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A07-1",
+     "query": "BDDK haftalık bültenine göre 2026'nın ilk yarısında sektörün tüketici kredileri haftalık olarak nasıl seyretti? Grafikle göster.",
+     "concepts": [
+      [
+       "bddk_weekly:k5689"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A08-1",
+     "query": "2021-2025 arasında takipteki konut kredilerini aylık getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A09-1",
+     "query": "2021-2025 arasında ipotekli konut satışlarını aylık getirip grafikle gösterir misin? En yüksek ay hangisi?",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM",
+       "gold.housing_finance_monthly.mortgage_housing_sales"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A10-1",
+     "query": "2026'nın ilk yarısında ihtiyaç kredisi faizini haftalık olarak getirir misin? Ortalaması kaç?",
+     "concepts": [
+      [
+       "evds:TP.KTF10"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A10-2",
+     "query": "Aynı dönemde ihtiyaç kredisi bakiyesi ne kadar arttı? Aylık olarak ekle.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-001",
+     "query": "2021-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      null,
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-002",
+     "query": "2022-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-003",
+     "query": "2021-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      null,
+      9
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-004",
+     "query": "2022-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      null,
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-005",
+     "query": "2023-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-001",
+     "query": "2021-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-002",
+     "query": "2022-2025 arasında taşıt kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-003",
+     "query": "2021-2025 arasında konut kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-004",
+     "query": "2022-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-001",
+     "query": "Aralık 2025 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-002",
+     "query": "Aralık 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-003",
+     "query": "Haziran 2025 ayında taşıt kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-004",
+     "query": "Aralık 2023 ayında takipteki konut kredileri banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      6
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-005",
+     "query": "Mart 2026 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-006",
+     "query": "Haziran 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-002",
+     "query": "2025 2. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-003",
+     "query": "2024 4. çeyrek itibarıyla tasarruf mevduatı en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:TasarrufMevduati"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-004",
+     "query": "2025 3. çeyrek itibarıyla nakdi krediler en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-005",
+     "query": "2024 2. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-006",
+     "query": "2023 4. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-001",
+     "query": "Aralık 2025 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-002",
+     "query": "Aralık 2024 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-003",
+     "query": "Aralık 2023 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      8
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-004",
+     "query": "Aralık 2025 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      7
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-005",
+     "query": "Haziran 2024 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-006",
+     "query": "Haziran 2023 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-001",
+     "query": "2021-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-002",
+     "query": "2022-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-003",
+     "query": "2023-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-004",
+     "query": "2021-2023 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-001",
+     "query": "Aralık 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-002",
+     "query": "Aralık 2024 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-003",
+     "query": "Haziran 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-004",
+     "query": "Aralık 2023 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-001",
+     "query": "Konut kredisi bakiyesi Aralık 2021 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-002",
+     "query": "İhtiyaç kredisi bakiyesi Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-003",
+     "query": "Taşıt kredisi bakiyesi Aralık 2021 ile Aralık 2024 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-004",
+     "query": "Takipteki konut kredileri Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-005",
+     "query": "Konut kredisi bakiyesi Haziran 2023 ile Haziran 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N12-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N12-002",
+     "query": "2025 4. çeyrek itibarıyla toplam mevduat tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N12-003",
+     "query": "2024 4. çeyrek itibarıyla nakdi krediler tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N14-001",
+     "query": "2025 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      4,
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N14-002",
+     "query": "2024 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      4,
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N14-003",
+     "query": "2023 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      6,
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-001",
+     "query": "Aralık 2025 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-002",
+     "query": "Aralık 2024 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-003",
+     "query": "Aralık 2023 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      3
+     ],
+     "steps": {}
+    }
+   ]
+  },
+  "V1": {
+   "settings": {
+    "KKB_INDEX_DIR": "",
+    "KKB_INDEX_TEXT": "v1",
+    "KKB_SEARCH_VALUE_MATCH": "0",
+    "KKB_SEARCH_RERANK": "0"
+   },
+   "summary": {
+    "kısa": {
+     "kavram": 34,
+     "R@5": 0.9411764705882353,
+     "R@10": 0.9411764705882353,
+     "MRR@10": 0.7852941176470589
+    },
+    "doğal": {
+     "kavram": 79,
+     "R@5": 0.6708860759493671,
+     "R@10": 0.8227848101265823,
+     "MRR@10": 0.4261000602772753
+    },
+    "hepsi": {
+     "kavram": 113,
+     "R@5": 0.7522123893805309,
+     "R@10": 0.8584070796460177,
+     "MRR@10": 0.5341761483354409
+    }
+   },
+   "results": [
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi tutarı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "enflasyondan arındırılmış reel konut kredisi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "tüketici fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_index_2025_100",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_index_2023_100",
+       "evds:TP.KFE.TR"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf04",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf05",
+     "query": "ipotekli konut satışı payı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_sales_share_pct",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf06",
+     "query": "yıllık enflasyon",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh01",
+     "query": "yıllık TÜFE enflasyonu",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh02",
+     "query": "takipteki alacaklar toplam nakdi krediler oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh03",
+     "query": "bankacılık sektörü dönem net kârı",
+     "concepts": [
+      [
+       "bddk_monthly:t02:r053"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh04",
+     "query": "ABD doları döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh05",
+     "query": "İstanbul konut fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.KFE.TR10"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh06",
+     "query": "BIST Tüm-100 XTUMY fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.MK.F.BILESIK.TUM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh07",
+     "query": "1 yıla kadar vadeli TL mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.MT210AGS.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh08",
+     "query": "ihtiyaç kredisi faiz oranı",
+     "concepts": [
+      [
+       "evds:TP.KTF10",
+       "evds:TP.KTF101"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh09",
+     "query": "mevsimsellikten arındırılmış işsizlik oranı",
+     "concepts": [
+      [
+       "evds:TP.TIG08"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh10",
+     "query": "katılım bankaları konut kredisi",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh11",
+     "query": "il bazında konut kredisi Ankara",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh12",
+     "query": "özkaynak kârlılığı net kâr ortalama özkaynaklar",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r009"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh13",
+     "query": "euro döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.EUR.A.YTL",
+       "evds:TP.DK.EUR.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mortgage faizi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.TRY.MT06",
+       "evds:TP.MT210AGS.TRY.MT06",
+       "evds:TP.TRY.MT02"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an01",
+     "query": "konut kredisi aylık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_mom_pct",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an02",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an03",
+     "query": "reel konut kredisi yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an04",
+     "query": "takipteki alacaklar oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an05",
+     "query": "dolar kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.S.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "ipotekli konut satışları",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_housing_sales",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "web03",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "reel konut kredisi 2025 fiyatlarıyla",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "konut kredisi nominal tutar",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A01-1",
+     "query": "2021-2025 yılları arasındaki 60 aylık veriden Türkiye'de kullanılan toplam konut kredilerinin dağılımını aylık olarak gösteriniz. Buna ek olarak konut kredisi faiz oranlarını da gösteriniz. Burada faiz oranlarının düştüğü dönemlerde kredi miktarı nasıl değişim göstermiş, faiz oranı düştüğü halde kredi miktarının yükselmediği dönemler olmuş mu?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ],
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      5,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A02-1",
+     "query": "2025 yılında konut kredisi faizlerini haftalık olarak getirip grafikte gösterir misin? Faiz en yüksek ve en düşük hangi haftalardaydı?",
+     "concepts": [
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A03-1",
+     "query": "Ankara'da son 5 yılda konut kredileri nasıl değişti? Tablo ve grafikle gösterir misin?",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A04-1",
+     "query": "Aralık 2025 itibarıyla konut kredileri banka grupları arasında nasıl dağılıyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A04-3",
+     "query": "Haftalık bültene göre en son haftada kamu bankalarının konut kredisi bakiyesi ne kadardı?",
+     "concepts": [
+      [
+       "bddk_weekly:k5690"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A05-1",
+     "query": "2021-2025 arasında bireysel kredi kartı borçlarını aylık tablo olarak getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r009"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A06-1",
+     "query": "2025 yılında 1 yıla kadar vadeli TL mevduat faizini haftalık olarak getirir misin? Yılın ilk ve son haftasında kaçtı?",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A07-1",
+     "query": "BDDK haftalık bültenine göre 2026'nın ilk yarısında sektörün tüketici kredileri haftalık olarak nasıl seyretti? Grafikle göster.",
+     "concepts": [
+      [
+       "bddk_weekly:k5689"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A08-1",
+     "query": "2021-2025 arasında takipteki konut kredilerini aylık getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A09-1",
+     "query": "2021-2025 arasında ipotekli konut satışlarını aylık getirip grafikle gösterir misin? En yüksek ay hangisi?",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM",
+       "gold.housing_finance_monthly.mortgage_housing_sales"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A10-1",
+     "query": "2026'nın ilk yarısında ihtiyaç kredisi faizini haftalık olarak getirir misin? Ortalaması kaç?",
+     "concepts": [
+      [
+       "evds:TP.KTF10"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A10-2",
+     "query": "Aynı dönemde ihtiyaç kredisi bakiyesi ne kadar arttı? Aylık olarak ekle.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-001",
+     "query": "2021-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      8,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-002",
+     "query": "2022-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      9,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-003",
+     "query": "2021-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      7,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-004",
+     "query": "2022-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      8,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-005",
+     "query": "2023-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      null,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-001",
+     "query": "2021-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-002",
+     "query": "2022-2025 arasında taşıt kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-003",
+     "query": "2021-2025 arasında konut kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-004",
+     "query": "2022-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-001",
+     "query": "Aralık 2025 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-002",
+     "query": "Aralık 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-003",
+     "query": "Haziran 2025 ayında taşıt kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-004",
+     "query": "Aralık 2023 ayında takipteki konut kredileri banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-005",
+     "query": "Mart 2026 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-006",
+     "query": "Haziran 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      6
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-002",
+     "query": "2025 2. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-003",
+     "query": "2024 4. çeyrek itibarıyla tasarruf mevduatı en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:TasarrufMevduati"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-004",
+     "query": "2025 3. çeyrek itibarıyla nakdi krediler en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-005",
+     "query": "2024 2. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N04-006",
+     "query": "2023 4. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-001",
+     "query": "Aralık 2025 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      5,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-002",
+     "query": "Aralık 2024 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      5,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-003",
+     "query": "Aralık 2023 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      8,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-004",
+     "query": "Aralık 2025 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      7
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-005",
+     "query": "Haziran 2024 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-006",
+     "query": "Haziran 2023 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-001",
+     "query": "2021-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      8
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-002",
+     "query": "2022-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      9
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-003",
+     "query": "2023-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-004",
+     "query": "2021-2023 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-001",
+     "query": "Aralık 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-002",
+     "query": "Aralık 2024 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-003",
+     "query": "Haziran 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-004",
+     "query": "Aralık 2023 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-001",
+     "query": "Konut kredisi bakiyesi Aralık 2021 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-002",
+     "query": "İhtiyaç kredisi bakiyesi Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      7
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-003",
+     "query": "Taşıt kredisi bakiyesi Aralık 2021 ile Aralık 2024 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-004",
+     "query": "Takipteki konut kredileri Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-005",
+     "query": "Konut kredisi bakiyesi Haziran 2023 ile Haziran 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N12-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N12-002",
+     "query": "2025 4. çeyrek itibarıyla toplam mevduat tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N12-003",
+     "query": "2024 4. çeyrek itibarıyla nakdi krediler tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N14-001",
+     "query": "2025 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      6,
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N14-002",
+     "query": "2024 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      5,
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N14-003",
+     "query": "2023 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      5,
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-001",
+     "query": "Aralık 2025 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-002",
+     "query": "Aralık 2024 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-003",
+     "query": "Aralık 2023 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      9,
+      1
+     ],
+     "steps": {}
+    }
+   ]
+  },
+  "V2": {
+   "settings": {
+    "KKB_INDEX_DIR": "",
+    "KKB_INDEX_TEXT": "v1",
+    "KKB_SEARCH_VALUE_MATCH": "1",
+    "KKB_SEARCH_RERANK": "0"
+   },
+   "summary": {
+    "kısa": {
+     "kavram": 34,
+     "R@5": 0.9411764705882353,
+     "R@10": 0.9411764705882353,
+     "MRR@10": 0.7852941176470589
+    },
+    "doğal": {
+     "kavram": 79,
+     "R@5": 0.6708860759493671,
+     "R@10": 0.8354430379746836,
+     "MRR@10": 0.427682338758288
+    },
+    "hepsi": {
+     "kavram": 113,
+     "R@5": 0.7522123893805309,
+     "R@10": 0.8672566371681416,
+     "MRR@10": 0.5352823430257063
+    }
+   },
+   "results": [
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi tutarı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "enflasyondan arındırılmış reel konut kredisi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "tüketici fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_index_2025_100",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_index_2023_100",
+       "evds:TP.KFE.TR"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf04",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf05",
+     "query": "ipotekli konut satışı payı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_sales_share_pct",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "pdf06",
+     "query": "yıllık enflasyon",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh01",
+     "query": "yıllık TÜFE enflasyonu",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh02",
+     "query": "takipteki alacaklar toplam nakdi krediler oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh03",
+     "query": "bankacılık sektörü dönem net kârı",
+     "concepts": [
+      [
+       "bddk_monthly:t02:r053"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh04",
+     "query": "ABD doları döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh05",
+     "query": "İstanbul konut fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.KFE.TR10"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "İSTANBUL"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t05:InsaatKrediPerformansOrani",
+        "bddk_finturk:t04:Insaat",
+        "bddk_finturk:t05:KonutKredisiPerformansOrani"
+       ]
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh06",
+     "query": "BIST Tüm-100 XTUMY fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.MK.F.BILESIK.TUM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh07",
+     "query": "1 yıla kadar vadeli TL mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.MT210AGS.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh08",
+     "query": "ihtiyaç kredisi faiz oranı",
+     "concepts": [
+      [
+       "evds:TP.KTF10",
+       "evds:TP.KTF101"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh09",
+     "query": "mevsimsellikten arındırılmış işsizlik oranı",
+     "concepts": [
+      [
+       "evds:TP.TIG08"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh10",
+     "query": "katılım bankaları konut kredisi",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Katılım"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t03:KonutKredisi"
+       ]
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh11",
+     "query": "il bazında konut kredisi Ankara",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "ANKARA"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh12",
+     "query": "özkaynak kârlılığı net kâr ortalama özkaynaklar",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r009"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh13",
+     "query": "euro döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.EUR.A.YTL",
+       "evds:TP.DK.EUR.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mortgage faizi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.TRY.MT06",
+       "evds:TP.MT210AGS.TRY.MT06",
+       "evds:TP.TRY.MT02"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an01",
+     "query": "konut kredisi aylık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_mom_pct",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an02",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an03",
+     "query": "reel konut kredisi yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an04",
+     "query": "takipteki alacaklar oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an05",
+     "query": "dolar kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.S.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "ipotekli konut satışları",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_housing_sales",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "web03",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "reel konut kredisi 2025 fiyatlarıyla",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "konut kredisi nominal tutar",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A01-1",
+     "query": "2021-2025 yılları arasındaki 60 aylık veriden Türkiye'de kullanılan toplam konut kredilerinin dağılımını aylık olarak gösteriniz. Buna ek olarak konut kredisi faiz oranlarını da gösteriniz. Burada faiz oranlarının düştüğü dönemlerde kredi miktarı nasıl değişim göstermiş, faiz oranı düştüğü halde kredi miktarının yükselmediği dönemler olmuş mu?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ],
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      5,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A02-1",
+     "query": "2025 yılında konut kredisi faizlerini haftalık olarak getirip grafikte gösterir misin? Faiz en yüksek ve en düşük hangi haftalardaydı?",
+     "concepts": [
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A03-1",
+     "query": "Ankara'da son 5 yılda konut kredileri nasıl değişti? Tablo ve grafikle gösterir misin?",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      8
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "ANKARA"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t03:KonutKredisi",
+        "bddk_finturk:t03:TakiptekiKonutKredisi",
+        "bddk_finturk:t05:KonutKredisiPerformansOrani"
+       ]
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A04-1",
+     "query": "Aralık 2025 itibarıyla konut kredileri banka grupları arasında nasıl dağılıyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A04-3",
+     "query": "Haftalık bültene göre en son haftada kamu bankalarının konut kredisi bakiyesi ne kadardı?",
+     "concepts": [
+      [
+       "bddk_weekly:k5690"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Kamu"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A05-1",
+     "query": "2021-2025 arasında bireysel kredi kartı borçlarını aylık tablo olarak getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r009"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A06-1",
+     "query": "2025 yılında 1 yıla kadar vadeli TL mevduat faizini haftalık olarak getirir misin? Yılın ilk ve son haftasında kaçtı?",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A07-1",
+     "query": "BDDK haftalık bültenine göre 2026'nın ilk yarısında sektörün tüketici kredileri haftalık olarak nasıl seyretti? Grafikle göster.",
+     "concepts": [
+      [
+       "bddk_weekly:k5689"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A08-1",
+     "query": "2021-2025 arasında takipteki konut kredilerini aylık getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A09-1",
+     "query": "2021-2025 arasında ipotekli konut satışlarını aylık getirip grafikle gösterir misin? En yüksek ay hangisi?",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM",
+       "gold.housing_finance_monthly.mortgage_housing_sales"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A10-1",
+     "query": "2026'nın ilk yarısında ihtiyaç kredisi faizini haftalık olarak getirir misin? Ortalaması kaç?",
+     "concepts": [
+      [
+       "evds:TP.KTF10"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "A10-2",
+     "query": "Aynı dönemde ihtiyaç kredisi bakiyesi ne kadar arttı? Aylık olarak ekle.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-001",
+     "query": "2021-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      8,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-002",
+     "query": "2022-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      9,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-003",
+     "query": "2021-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      7,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-004",
+     "query": "2022-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      8,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N01-005",
+     "query": "2023-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      null,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-001",
+     "query": "2021-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-002",
+     "query": "2022-2025 arasında taşıt kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-003",
+     "query": "2021-2025 arasında konut kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N02-004",
+     "query": "2022-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N03-001",
+     "query": "Aralık 2025 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-002",
+     "query": "Aralık 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-003",
+     "query": "Haziran 2025 ayında taşıt kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-004",
+     "query": "Aralık 2023 ayında takipteki konut kredileri banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-005",
+     "query": "Mart 2026 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-006",
+     "query": "Haziran 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      6
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-002",
+     "query": "2025 2. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-003",
+     "query": "2024 4. çeyrek itibarıyla tasarruf mevduatı en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:TasarrufMevduati"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-004",
+     "query": "2025 3. çeyrek itibarıyla nakdi krediler en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-005",
+     "query": "2024 2. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-006",
+     "query": "2023 4. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N06-001",
+     "query": "Aralık 2025 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      5,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-002",
+     "query": "Aralık 2024 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      5,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-003",
+     "query": "Aralık 2023 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      8,
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-004",
+     "query": "Aralık 2025 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      7
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-005",
+     "query": "Haziran 2024 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N06-006",
+     "query": "Haziran 2023 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-001",
+     "query": "2021-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      8
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-002",
+     "query": "2022-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      9
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-003",
+     "query": "2023-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N07-004",
+     "query": "2021-2023 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      null
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-001",
+     "query": "Aralık 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-002",
+     "query": "Aralık 2024 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-003",
+     "query": "Haziran 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N08-004",
+     "query": "Aralık 2023 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-001",
+     "query": "Konut kredisi bakiyesi Aralık 2021 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-002",
+     "query": "İhtiyaç kredisi bakiyesi Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      7
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-003",
+     "query": "Taşıt kredisi bakiyesi Aralık 2021 ile Aralık 2024 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-004",
+     "query": "Takipteki konut kredileri Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N10-005",
+     "query": "Konut kredisi bakiyesi Haziran 2023 ile Haziran 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N12-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t01:GayrinakdiKrediler"
+       ]
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N12-002",
+     "query": "2025 4. çeyrek itibarıyla toplam mevduat tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N12-003",
+     "query": "2024 4. çeyrek itibarıyla nakdi krediler tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N14-001",
+     "query": "2025 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      6,
+      null
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N14-002",
+     "query": "2024 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      5,
+      null
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N14-003",
+     "query": "2023 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      5,
+      null
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N15-001",
+     "query": "Aralık 2025 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-002",
+     "query": "Aralık 2024 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      null,
+      1
+     ],
+     "steps": {}
+    },
+    {
+     "group": "doğal",
+     "id": "N15-003",
+     "query": "Aralık 2023 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      9,
+      1
+     ],
+     "steps": {}
+    }
+   ]
+  },
+  "V3": {
+   "settings": {
+    "KKB_INDEX_DIR": "",
+    "KKB_INDEX_TEXT": "v1",
+    "KKB_SEARCH_VALUE_MATCH": "1",
+    "KKB_SEARCH_RERANK": "1"
+   },
+   "summary": {
+    "kısa": {
+     "kavram": 34,
+     "R@5": 1.0,
+     "R@10": 1.0,
+     "MRR@10": 0.9852941176470589
+    },
+    "doğal": {
+     "kavram": 79,
+     "R@5": 0.8227848101265823,
+     "R@10": 0.9240506329113924,
+     "MRR@10": 0.6583634719710669
+    },
+    "hepsi": {
+     "kavram": 113,
+     "R@5": 0.8761061946902655,
+     "R@10": 0.9469026548672567,
+     "MRR@10": 0.7567319848293302
+    }
+   },
+   "results": [
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi tutarı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.59
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf01",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "enflasyondan arındırılmış reel konut kredisi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf02",
+     "query": "tüketici fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_index_2025_100",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.48
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyat endeksi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_index_2023_100",
+       "evds:TP.KFE.TR"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.49
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf03",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.5
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf04",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.16
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf05",
+     "query": "ipotekli konut satışı payı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_sales_share_pct",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.53
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "pdf06",
+     "query": "yıllık enflasyon",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.63
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh01",
+     "query": "yıllık TÜFE enflasyonu",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.cpi_yoy_pct",
+       "evds:TP.TUKFIY2025.GENEL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.51
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh02",
+     "query": "takipteki alacaklar toplam nakdi krediler oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.66
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh03",
+     "query": "bankacılık sektörü dönem net kârı",
+     "concepts": [
+      [
+       "bddk_monthly:t02:r053"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.54
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh04",
+     "query": "ABD doları döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.53
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh05",
+     "query": "İstanbul konut fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.KFE.TR10"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "İSTANBUL"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t05:InsaatKrediPerformansOrani",
+        "bddk_finturk:t04:Insaat",
+        "bddk_finturk:t05:KonutKredisiPerformansOrani"
+       ]
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.47
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh06",
+     "query": "BIST Tüm-100 XTUMY fiyat endeksi",
+     "concepts": [
+      [
+       "evds:TP.MK.F.BILESIK.TUM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.52
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh07",
+     "query": "1 yıla kadar vadeli TL mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.MT210AGS.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.56
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh08",
+     "query": "ihtiyaç kredisi faiz oranı",
+     "concepts": [
+      [
+       "evds:TP.KTF10",
+       "evds:TP.KTF101"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.56
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh09",
+     "query": "mevsimsellikten arındırılmış işsizlik oranı",
+     "concepts": [
+      [
+       "evds:TP.TIG08"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh10",
+     "query": "katılım bankaları konut kredisi",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Katılım"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t03:KonutKredisi"
+       ]
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.52
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh11",
+     "query": "il bazında konut kredisi Ankara",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "ANKARA"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh12",
+     "query": "özkaynak kârlılığı net kâr ortalama özkaynaklar",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r009"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.45
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh13",
+     "query": "euro döviz alış kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.EUR.A.YTL",
+       "evds:TP.DK.EUR.A.EF.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.53
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mortgage faizi",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.54
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "lh14",
+     "query": "mevduat faizi",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04",
+       "evds:TP.TRY.MT06",
+       "evds:TP.MT210AGS.TRY.MT06",
+       "evds:TP.TRY.MT02"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.55
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "an01",
+     "query": "konut kredisi aylık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_mom_pct",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "an02",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.55
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "an03",
+     "query": "reel konut kredisi yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "an04",
+     "query": "takipteki alacaklar oranı",
+     "concepts": [
+      [
+       "bddk_monthly:t15:r001",
+       "bddk_finturk:t05:TakiptekiAlacaklarToplamNakdiKrediOrani"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.55
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "an05",
+     "query": "dolar kuru",
+     "concepts": [
+      [
+       "evds:TP.DK.USD.A.YTL",
+       "evds:TP.DK.USD.S.YTL"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.54
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "konut fiyatları yıllık değişim",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.house_price_yoy_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.49
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "an06",
+     "query": "ipotekli konut satışları",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.mortgage_housing_sales",
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.53
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "web03",
+     "query": "konut kredisi faiz oranı",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loan_rate_pct",
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.16
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "reel konut kredisi 2025 fiyatlarıyla",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_real_million_try_2025_prices"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.6
+      }
+     }
+    },
+    {
+     "group": "kısa",
+     "id": "mix01",
+     "query": "konut kredisi nominal tutar",
+     "concepts": [
+      [
+       "gold.housing_finance_monthly.housing_loans_million_try",
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A01-1",
+     "query": "2021-2025 yılları arasındaki 60 aylık veriden Türkiye'de kullanılan toplam konut kredilerinin dağılımını aylık olarak gösteriniz. Buna ek olarak konut kredisi faiz oranlarını da gösteriniz. Burada faiz oranlarının düştüğü dönemlerde kredi miktarı nasıl değişim göstermiş, faiz oranı düştüğü halde kredi miktarının yükselmediği dönemler olmuş mu?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ],
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      1,
+      2
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.6
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A02-1",
+     "query": "2025 yılında konut kredisi faizlerini haftalık olarak getirip grafikte gösterir misin? Faiz en yüksek ve en düşük hangi haftalardaydı?",
+     "concepts": [
+      [
+       "evds:TP.KTF12",
+       "gold.housing_finance_monthly.housing_loan_rate_pct"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A03-1",
+     "query": "Ankara'da son 5 yılda konut kredileri nasıl değişti? Tablo ve grafikle gösterir misin?",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "ANKARA"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t03:KonutKredisi",
+        "bddk_finturk:t03:TakiptekiKonutKredisi",
+        "bddk_finturk:t05:KonutKredisiPerformansOrani"
+       ]
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A04-1",
+     "query": "Aralık 2025 itibarıyla konut kredileri banka grupları arasında nasıl dağılıyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002",
+       "gold.housing_finance_monthly.housing_loans_million_try"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.7
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A04-3",
+     "query": "Haftalık bültene göre en son haftada kamu bankalarının konut kredisi bakiyesi ne kadardı?",
+     "concepts": [
+      [
+       "bddk_weekly:k5690"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Kamu"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 1.7
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A05-1",
+     "query": "2021-2025 arasında bireysel kredi kartı borçlarını aylık tablo olarak getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r009"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.63
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A06-1",
+     "query": "2025 yılında 1 yıla kadar vadeli TL mevduat faizini haftalık olarak getirir misin? Yılın ilk ve son haftasında kaçtı?",
+     "concepts": [
+      [
+       "evds:TP.TRY.MT04"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A07-1",
+     "query": "BDDK haftalık bültenine göre 2026'nın ilk yarısında sektörün tüketici kredileri haftalık olarak nasıl seyretti? Grafikle göster.",
+     "concepts": [
+      [
+       "bddk_weekly:k5689"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.68
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A08-1",
+     "query": "2021-2025 arasında takipteki konut kredilerini aylık getirir misin?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A09-1",
+     "query": "2021-2025 arasında ipotekli konut satışlarını aylık getirip grafikle gösterir misin? En yüksek ay hangisi?",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM",
+       "gold.housing_finance_monthly.mortgage_housing_sales"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.54
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A10-1",
+     "query": "2026'nın ilk yarısında ihtiyaç kredisi faizini haftalık olarak getirir misin? Ortalaması kaç?",
+     "concepts": [
+      [
+       "evds:TP.KTF10"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "A10-2",
+     "query": "Aynı dönemde ihtiyaç kredisi bakiyesi ne kadar arttı? Aylık olarak ekle.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.68
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N01-001",
+     "query": "2021-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      5,
+      8
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.59
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N01-002",
+     "query": "2022-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      5,
+      7
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.56
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N01-003",
+     "query": "2021-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      4,
+      7
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.59
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N01-004",
+     "query": "2022-2024 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      6,
+      10
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.56
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N01-005",
+     "query": "2023-2025 arasında Türkiye'de konut kredisi bakiyesinin aylık gelişimini konut kredisi faiziyle birlikte bir tabloda göster. Faizin bir önceki aya göre düştüğü kaç ay var?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "evds:TP.KTF12"
+      ]
+     ],
+     "ranks": [
+      5,
+      6
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N02-001",
+     "query": "2021-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.52
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N02-002",
+     "query": "2022-2025 arasında taşıt kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.6
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N02-003",
+     "query": "2021-2025 arasında konut kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.59
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N02-004",
+     "query": "2022-2025 arasında ihtiyaç kredisi bakiyesini aylık bir tabloda getir. Aralık 2025 değeri nedir?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.52
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-001",
+     "query": "Aralık 2025 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.72
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-002",
+     "query": "Aralık 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.72
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-003",
+     "query": "Haziran 2025 ayında taşıt kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.71
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-004",
+     "query": "Aralık 2023 ayında takipteki konut kredileri banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.69
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-005",
+     "query": "Mart 2026 ayında konut kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.71
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N03-006",
+     "query": "Haziran 2024 ayında ihtiyaç kredisi bakiyesi banka gruplarına (kamu, yerli özel, yabancı, katılım) nasıl dağılıyordu? En büyük paya sahip grup hangisi ve sektör toplamının yüzde kaçını tutuyor?",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "bank_group": [
+         "Yerli Özel"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.71
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.62
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-002",
+     "query": "2025 2. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.64
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-003",
+     "query": "2024 4. çeyrek itibarıyla tasarruf mevduatı en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:TasarrufMevduati"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.62
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-004",
+     "query": "2025 3. çeyrek itibarıyla nakdi krediler en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.69
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-005",
+     "query": "2024 2. çeyrek itibarıyla konut kredisi en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.63
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N04-006",
+     "query": "2023 4. çeyrek itibarıyla toplam mevduat en yüksek olan üç il hangileri? Üçüncü ildeki tutar nedir? (Yurt dışı bir il değildir, sıralamaya katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.64
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N06-001",
+     "query": "Aralık 2025 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2,
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.64
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N06-002",
+     "query": "Aralık 2024 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2,
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.64
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N06-003",
+     "query": "Aralık 2023 ayında konut kredilerinin takip oranı neydi? (Takipteki konut kredileri ÷ konut kredisi bakiyesi.)",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2,
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.59
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N06-004",
+     "query": "Aralık 2025 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.53
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N06-005",
+     "query": "Haziran 2024 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.54
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N06-006",
+     "query": "Haziran 2023 ayında satılan konutların yüzde kaçı ipotekliydi? Toplam ve ipotekli satış adetlerini de yaz.",
+     "concepts": [
+      [
+       "evds:TP.AKONUTSAT1.KTRTOPLAM"
+      ],
+      [
+       "evds:TP.AKONUTSAT2.KTRTOPLAM"
+      ]
+     ],
+     "ranks": [
+      null,
+      4
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.53
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N07-001",
+     "query": "2021-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N07-002",
+     "query": "2022-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      3
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N07-003",
+     "query": "2023-2025 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      5
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.57
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N07-004",
+     "query": "2021-2023 arasında konut kredisi faizini ve konut kredisi bakiyesini aylık bir tabloda yan yana getir.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      4
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N08-001",
+     "query": "Aralık 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.66
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N08-002",
+     "query": "Aralık 2024 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.64
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N08-003",
+     "query": "Haziran 2025 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.67
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N08-004",
+     "query": "Aralık 2023 ayı için sektör toplamı konut kredisi bakiyesini BDDK Aylık Bülten'den getir. Hangi tablodan ve hangi satırdan aldığını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.62
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N10-001",
+     "query": "Konut kredisi bakiyesi Aralık 2021 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.6
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N10-002",
+     "query": "İhtiyaç kredisi bakiyesi Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r004"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.62
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N10-003",
+     "query": "Taşıt kredisi bakiyesi Aralık 2021 ile Aralık 2024 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r003"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.65
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N10-004",
+     "query": "Takipteki konut kredileri Aralık 2022 ile Aralık 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.58
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N10-005",
+     "query": "Konut kredisi bakiyesi Haziran 2023 ile Haziran 2025 arasında yüzde kaç değişti? İki ayın değerini de yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ]
+     ],
+     "ranks": [
+      2
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.59
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N12-001",
+     "query": "2025 4. çeyrek itibarıyla konut kredisi tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t03:KonutKredisi"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": [
+        "bddk_finturk:t01:GayrinakdiKrediler"
+       ]
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.65
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N12-002",
+     "query": "2025 4. çeyrek itibarıyla toplam mevduat tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.64
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N12-003",
+     "query": "2024 4. çeyrek itibarıyla nakdi krediler tutarı il ortalamasının üzerinde olan kaç il var? İl ortalaması nedir ve ortalamayı aşan iller arasında en küçüğü hangisi? (Yurt dışı bir il değildir, hesaba katma.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ]
+     ],
+     "ranks": [
+      1
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.75
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N14-001",
+     "query": "2025 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      6,
+      null
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.65
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N14-002",
+     "query": "2024 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      6,
+      null
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.67
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N14-003",
+     "query": "2023 4. çeyrek itibarıyla nakdi kredilerin toplam mevduata oranı (kredi/mevduat, %) en yüksek olan üç il hangileri? Birinci ildeki oranı da yaz. (Yurt dışı bir il değildir.)",
+     "concepts": [
+      [
+       "bddk_finturk:t01:NakdiKrediler"
+      ],
+      [
+       "bddk_finturk:t02:ToplamMevduat"
+      ]
+     ],
+     "ranks": [
+      5,
+      null
+     ],
+     "steps": {
+      "value_match": {
+       "named": {
+        "province": [
+         "YURT DIŞI"
+        ]
+       },
+       "added": []
+      },
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.62
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N15-001",
+     "query": "Aralık 2025 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2,
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.69
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N15-002",
+     "query": "Aralık 2024 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2,
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.68
+      }
+     }
+    },
+    {
+     "group": "doğal",
+     "id": "N15-003",
+     "query": "Aralık 2023 ayında konut kredilerinde takip oranı (takipteki konut kredileri ÷ konut kredisi bakiyesi) sektör geneli oranının üzerinde olan banka grupları hangileri? En yüksek olanın oranını da yaz.",
+     "concepts": [
+      [
+       "bddk_monthly:t04:r002"
+      ],
+      [
+       "bddk_monthly:t04:r014"
+      ]
+     ],
+     "ranks": [
+      2,
+      1
+     ],
+     "steps": {
+      "rerank": {
+       "reranked": true,
+       "moved": 10,
+       "seconds": 0.68
+      }
+     }
+    }
+   ]
+  }
+ }
+}

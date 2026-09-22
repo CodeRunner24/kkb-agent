@@ -325,6 +325,59 @@ def test_repeated_sub_rows_are_embedded_with_their_parent():
     from kkb_agent.retrieval.documents import series_text
     row = SimpleNamespace(name_tr="a) Gerçek Kişiler", name_en="", category_title="BDDK", group_title="Mevduat",
                           unit="milyon TL", value_type="stok", source="BDDK Aylık Bülten", frequency="AYLIK",
-                          dimensions=None)
+                          dimensions=None, first_period="2021-01-01", last_period="2026-06-01")
     assert series_text(row, [], "TP Mevduat").startswith("TP Mevduat › a) Gerçek Kişiler")
     assert series_text(row, []).startswith("a) Gerçek Kişiler")
+
+
+def test_index_text_v1_writes_short_lists_whole_long_lists_as_scope_and_the_period():
+    """v0 cut every list at five values: Ankara and the Yabancı / Yerli Özel bank groups never appeared."""
+    import json as _json
+    from types import SimpleNamespace
+    from kkb_agent.retrieval.documents import series_text
+    groups = ["Kalkınma ve Yatırım", "Kamu", "Katılım", "Mevduat", "Sektör", "Yabancı", "Yerli Özel"]
+    provinces = ["ADANA", "ANKARA", "İSTANBUL", "YURT DIŞI"] + [f"IL{i}" for i in range(78)]
+    row = SimpleNamespace(name_tr="Konut Kredisi", name_en="", category_title="BDDK FinTürk", group_title="Bireysel",
+                          unit="milyon TL", value_type="stok", source="BDDK FinTürk", frequency="ÜÇ AYLIK",
+                          dimensions=_json.dumps({"bank_group": groups, "province": provinces}),
+                          first_period="2021-01-01", last_period="2026-04-01")
+    new, old = series_text(row, [], version="v1"), series_text(row, [], version="v0")
+    assert "Yabancı, Yerli Özel" in new and "Yabancı" not in old
+    assert "il bazında, 81 il + yurt dışı" in new and "Dönem: 2021-01 – 2026-04" in new
+    assert "Dönem" not in old and "(82 değer)" in old
+
+
+def test_a_province_or_bank_group_named_in_the_question_is_recognised():
+    from kkb_agent.retrieval.rerank import named_values
+    provinces = ["ANKARA", "İSTANBUL", "VAN"]
+    assert named_values("Ankara'da son 5 yılda konut kredileri nasıl değişti?", provinces) == {"province": ["ANKARA"]}
+    assert named_values("Yabancı bankaların konut kredisi payı?", provinces) == {"bank_group": ["Yabancı"]}
+    assert named_values("Konut kredisi faizi yükseldi mi?", provinces) == {}
+
+
+def test_a_failed_rerank_keeps_the_embedding_order():
+    from kkb_agent.retrieval.rerank import rerank
+    pool = pd.DataFrame({"doc_id": ["a", "b", "c"]})
+    texts = pd.Series({"a": "A", "b": "B", "c": "C"})
+    def broken(prompt):
+        raise TimeoutError
+    kept, info = rerank("soru", pool, texts, 2, chat=broken)
+    assert kept.doc_id.tolist() == ["a", "b", "c"] and not info["reranked"]
+    moved, info = rerank("soru", pool, texts, 2, chat=lambda prompt: '{"ranking": [3, 1]}')
+    assert moved.doc_id.tolist() == ["c", "a", "b"] and info["reranked"]
+
+
+def test_a_comma_that_ends_a_clause_is_not_a_decimal_comma():
+    """'… %48.8, ardından …': read as 48.8, not 488."""
+    assert verifier.parse_turkish("48.8,") == (48.8, 1)
+    assert verifier.parse_turkish("37,29") == (37.29, 2)
+
+
+def test_an_engine_error_says_where_it_happened(monkeypatch):
+    def broken(*args, **kwargs):
+        raise ValueError("could not convert string to float: '48.8,'")
+    monkeypatch.setattr(engine, "CHAT", lambda messages, **options: reply("**Özet** Tamam 48,8 [R1]."))
+    monkeypatch.setattr(verifier, "check_numbers", broken)
+    result = engine.run("Soru", iteration=1)
+    assert result.error.startswith("ValueError: could not convert")
+    assert "@ agents/engine.py:" in result.error and "(run)" in result.error   # the project frame that raised

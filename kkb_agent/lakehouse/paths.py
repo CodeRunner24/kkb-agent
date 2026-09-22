@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = "data"
 DATA_DIR = os.environ.get("KKB_DATA_DIR", DEFAULT_DATA_DIR).strip() or DEFAULT_DATA_DIR
 DATA_ROOT = ROOT / DATA_DIR
-INDEX_DIR = DATA_ROOT / "index"
+# KKB_INDEX_DIR points search at another index (an ablation keeps the previous one, e.g. data/index_v0).
+INDEX_DIR = (ROOT / os.environ["KKB_INDEX_DIR"].strip() if os.environ.get("KKB_INDEX_DIR", "").strip()
+             else DATA_ROOT / "index")
 
 # Landing zone: original downloaded files. Never modified.
 RAW_DIR = DATA_ROOT / "raw" / "full_202101_202606"
