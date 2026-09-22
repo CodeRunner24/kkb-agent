@@ -145,7 +145,7 @@ def revise(state, thinking, emit):
         state.sources_check=original_sources
         emit('guard','Taslak korundu','Düzeltme sorunu azaltmadı veya doğrulanmış sayı kaybetti: '+', '.join(lost))
 
-def run(question, thinking=False, on_event=None, session=None, vision=False, overrides=None):
+def run(question, thinking=False, on_event=None, session=None, vision=True, overrides=None):
     from kkb_agent.agents import engine
     state=RunResult(question=question,iteration=engine.ITERATIONS[5],thinking=thinking,vision=vision,
                     workspace=Workspace(prior=session.tables if session else None))

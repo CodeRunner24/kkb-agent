@@ -26,4 +26,5 @@ streamlit>=1.49,<2
 tqdm
 trafilatura
 truststore
+xlrd>=2.0.1
 xlsxwriter

@@ -287,7 +287,14 @@ def test_other_iterations_are_offered_every_tool_as_before(monkeypatch):
     monkeypatch.setattr(engine, "CHAT", lambda messages, **options: seen.append(options) or reply("**Özet** Tamam."))
     engine.run("Ankara konut kredisi?", iteration=1)
     assert [s["function"]["name"] for s in seen[0]["tools"]] == [
-        s["function"]["name"] for s in engine.schemas(False) if s['function']['name'] != 'read_bddk_monthly']
+        s["function"]["name"] for s in engine.schemas(True) if s['function']['name'] != 'read_bddk_monthly']
+
+
+def test_visual_page_reading_is_offered_by_default(monkeypatch):
+    seen = []
+    monkeypatch.setattr(engine, "CHAT", lambda messages, **options: seen.append(options) or reply("**Özet** Tamam."))
+    result = engine.run("Ankara konut kredisi?", iteration=1)
+    assert result.vision and "view_page" in {s["function"]["name"] for s in seen[0]["tools"]}
 
 
 def test_series_are_named_with_their_group():

@@ -296,8 +296,10 @@ def read_document(url: str) -> tuple[documents.Document, str, str, int]:
     elif kind == "json":
         document = documents.Document(tables=[pd.json_normalize(pd.read_json(io.BytesIO(content), typ="series").to_dict())])
     else:
-        text, tables = documents.read_image(content, content_type if content_type.startswith("image/") else "image/png")
-        document = documents.Document(text=text, tables=tables, notes=["Görsel Unlimited-OCR ile okundu; rakamlar "
+        text, tables, reader = documents.read_scan(content, content_type if content_type.startswith("image/")
+                                                   else "image/png")
+        how = ("Unlimited-OCR ile" if reader == "ocr" else "OCR yetersiz kaldığı için Qwen görsel modeliyle")
+        document = documents.Document(text=text, tables=tables, notes=[f"Görsel {how} okundu; rakamlar "
                                                                         "kaynakla karşılaştırılmalı."])
     return document, kind, final_url, len(content)
 
@@ -324,7 +326,8 @@ def _browser_document(url: str, reason: str) -> tuple[documents.Document, str, s
         text, tables, slices = documents.screenshot_tables(screenshot)
         if tables:
             document.tables = tables
-            document.notes.append(f"Tablolar ekran görüntüsünden OCR ile okundu ({slices} parça); rakamlar "
+            document.notes.append(f"Tablolar ekran görüntüsünden OCR ile (yetersiz kalan parçalar Qwen görsel "
+                                  f"modeliyle) okundu ({slices} parça); rakamlar "
                                   "kaynakla karşılaştırılmalı.")
         document.text = document.text or text
     return document, "html", url, len(html)
@@ -368,8 +371,14 @@ class ViewPageArgs(BaseModel):
 def view_page(args: ViewPageArgs, workspace) -> ToolOutput:
     """Open the page in a browser and read its screenshot with a vision model.
 
-    For pages whose numbers live in canvas charts or scripts, where the HTML carries no table."""
+    For pages whose numbers live in canvas charts or scripts, where the HTML carries no table. An address that
+    is a file (an image, a PDF, a spreadsheet) is not photographed: it goes the read_url way, OCR first and the
+    vision model only when OCR comes back weak — faster, and the numbers come from the file itself."""
     check_public_url(args.url)
+    if DOCUMENT_PATH.search(urlparse(args.url).path):
+        output = read_url(ReadUrlArgs(url=args.url, focus=args.question), workspace)
+        output.summary = "Adres bir dosya: ekran görüntüsü yerine dosyanın kendisi okundu.\n" + output.summary
+        return output
     try:
         html, screenshot = documents.render_page(args.url, check_public_url)
     except Exception as error:

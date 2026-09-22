@@ -65,11 +65,11 @@ CHAT = llm_client.chat  # replaced in tests
 
 def run(question: str, iteration: int = 1, thinking: bool = False,
         on_event: Callable[[Event], None] | None = None, session: Session | None = None,
-        vision: bool = False, iteration5_options: dict | None = None) -> RunResult:
+        vision: bool = True, iteration5_options: dict | None = None) -> RunResult:
     """Answer one question. With a session, earlier turns and their tables (T1, T2 …) are available.
 
-    vision: offer view_page, which reads a page's screenshot with the vision model. Off by default, so a
-    normal question never spends a screenshot call; the chat page has a toggle."""
+    vision: offer view_page, which reads a page's screenshot with the vision model. On by default (demo questions
+    read web pages); the model calls it only when read_url finds no table. The chat page can turn it off."""
     if iteration == 5:
         from kkb_agent.agents.iteration5 import run as run_iteration5
         return run_iteration5(question, thinking, on_event, session, vision, iteration5_options)

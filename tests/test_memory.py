@@ -145,3 +145,10 @@ def test_pdf_chain_remembers_the_table_and_extends_it(monkeypatch):
     assert second.table_id == "T2" and second.main_result.tool == "extend_table"
     assert len(second.main_result.output.table) == 60 and "real_loans" in second.main_result.output.table
     assert [e.kind for e in second.events][0] == "context"
+
+
+def test_the_last_four_turns_are_remembered():
+    from kkb_agent.agents.session import Turn
+    session = Session(turns=[Turn(f"soru {n}", f"özet {n}", None) for n in range(1, 6)])
+    context = session.context()
+    assert "soru 1" not in context and all(f"soru {n}" in context for n in range(2, 6))

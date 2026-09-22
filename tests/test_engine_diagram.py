@@ -27,7 +27,8 @@ def test_visual_reading_is_a_line_on_the_web_url_card_not_a_seventh_tool():
     web_off = next(n for n in off if n.node_id == engine_diagram.VISION_TOOL_HOST)
     web_on = next(n for n in on if n.node_id == engine_diagram.VISION_TOOL_HOST)
     assert "gözle oku: kapalı" in web_off.subtitle
-    assert "gözle oku: AÇIK" in web_on.subtitle and "Qwen" in web_on.subtitle
+    assert "gözle oku: açık" in web_on.subtitle
+    assert "yetersizse Qwen görsel" in web_off.subtitle   # the OCR fallback runs with the toggle off too
 
 
 def test_the_source_check_lights_up_only_on_web_questions():

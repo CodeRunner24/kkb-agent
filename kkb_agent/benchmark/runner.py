@@ -343,7 +343,7 @@ def _model_snapshot() -> dict:
     """Model identities frozen into run.json so UI results stay auditable after config changes."""
     from kkb_agent.llm_client import load_llm_config
     config = load_llm_config()
-    return {name: config.get(name) for name in ("chat_model", "embedding_model", "ocr_model")}
+    return {name: config.get(name) for name in ("chat_model", "embedding_model", "ocr_model", "vision_model")}
 
 
 def questions(output: Path = OUTPUT) -> list[dict]:

@@ -48,7 +48,11 @@ class Reply:
 
 
 def load_llm_config() -> dict:
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    """config/llm.json; KKB_CHAT_MODEL swaps the chat model for one run (a model comparison) without editing it."""
+    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    if os.getenv("KKB_CHAT_MODEL", "").strip():
+        config["chat_model"] = os.environ["KKB_CHAT_MODEL"].strip()
+    return config
 
 
 @lru_cache(maxsize=1)
@@ -148,16 +152,19 @@ def ocr(image: bytes, mime: str = "image/png") -> str:
 
 
 def look(image: bytes, prompt: str, mime: str = "image/png", max_tokens: int = 2000) -> str:
-    """Ask the chat model about an image. Qwen3.8-27B on Kloudeks reads screenshots and table images.
+    """Ask the vision model (config vision_model, else chat_model) about an image. Qwen3.8-27B on Kloudeks reads
+    screenshots and table images. Unset, image reading follows the chat model; set vision_model to pin it.
 
     OCR (`ocr`) transcribes a document; this one answers questions about what a page looks like — charts,
     layout, which figure belongs to which label."""
     cfg = load_llm_config()
     data_url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
-    response = get_client().chat.completions.create(model=cfg["chat_model"], messages=[{"role": "user", "content": [
+    response = get_client().chat.completions.create(model=cfg.get("vision_model") or cfg["chat_model"], messages=[{"role": "user", "content": [
         {"type": "image_url", "image_url": {"url": data_url}},
         {"type": "text", "text": prompt},
-    ]}], temperature=0, max_tokens=max_tokens)
+    ]}], temperature=0, max_tokens=max_tokens,
+        # Thinking stays off here, as in chat(): reading a chart with it on took 83 s instead of 40 s, same answer.
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}})
     return (response.choices[0].message.content or "").strip()
 
 

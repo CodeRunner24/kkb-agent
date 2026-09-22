@@ -219,6 +219,34 @@ def test_monthly_http_request_is_read_only_bounded_and_checks_response(monkeypat
     assert ('ay', '6') in seen[0][1]['data']
 
 
+
+def test_monthly_request_goes_through_the_browser_when_the_site_drops_the_connection(monkeypatch):
+    """bddk.org.tr drops plain TLS connections from some networks; the same form then goes from a browser page."""
+    from kkb_agent.tools import web, bddk_live, documents
+    def refused(url, **kwargs):
+        raise bddk_live.requests.exceptions.SSLError('UNEXPECTED_EOF_WHILE_READING')
+    seen = []
+    monkeypatch.setattr(web, 'check_public_url', lambda u: u)
+    monkeypatch.setattr(bddk_live.requests, 'post', refused)
+    monkeypatch.setattr(documents, 'browser_post', lambda url, form, allow, page_url:
+                        seen.append((url, form, page_url)) or json.dumps(payload()).encode())
+    output = read_monthly(MonthlyArgs(year=2026, month=6, indicator='Nakit Değerler'), Workspace())
+    assert output.table.iloc[0]['value'] == 528047
+    assert seen[0][2] == HOME and ('ay', '6') in seen[0][1]
+
+
+def test_a_failed_browser_fallback_is_a_tool_error_not_a_crash(monkeypatch):
+    from kkb_agent.tools import web, bddk_live, documents
+    def refused(*args, **kwargs):
+        raise bddk_live.requests.exceptions.SSLError('EOF')
+    def no_browser(*args):
+        raise RuntimeError('Tarayıcı açılamadı')
+    monkeypatch.setattr(web, 'check_public_url', lambda u: u)
+    monkeypatch.setattr(bddk_live.requests, 'post', refused)
+    monkeypatch.setattr(documents, 'browser_post', no_browser)
+    with pytest.raises(ToolError, match='tarayıcıyla da'):
+        read_monthly(MonthlyArgs(year=2026, month=6, indicator='Nakit Değerler'), Workspace())
+
 @pytest.mark.live
 def test_live_monthly_report():
     output = read_monthly(MonthlyArgs(indicator='Nakit Değerler'), Workspace())

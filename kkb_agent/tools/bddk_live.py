@@ -93,17 +93,43 @@ def parse_report(payload, args, year, month):
 
 
 def read_monthly(args, workspace):
-    from kkb_agent.tools.web import download, check_public_url, TIMEOUT, MAX_BYTES, USER_AGENT, check_not_blocked
+    from kkb_agent.tools.web import check_public_url
     year, month = args.year, args.month
     if (year is None) != (month is None):
         raise ToolError('Yıl ve ay birlikte verilmelidir.')
     if year is None:
-        content, _, _ = download(HOME)
-        check_not_blocked(content.decode('utf-8', 'ignore'), HOME)
-        year, month = selected_period(content)
+        year, month = selected_period(home_page())
     check_public_url(REPORT)
     form = [('tabloNo', str(args.table_no)), ('yil', str(year)), ('ay', str(month)), ('paraBirimi', 'TL')]
     form += [('taraf', str(p)) for p in range(10001, 10011)]
+    try:
+        payload = json.loads(post_report(form))
+    except ValueError as error:
+        raise ToolError(f'BDDK aylık raporu okunamadı ({type(error).__name__}); değer doğrulanamadı.') from None
+    return parse_report(payload, args, year, month)
+
+
+def home_page():
+    """The bulletin's start page; through a browser when the site refuses plain connections."""
+    from kkb_agent.tools import documents
+    from kkb_agent.tools.web import check_not_blocked, check_public_url, download
+    try:
+        content, _, _ = download(HOME)
+    except Exception:
+        try:
+            html, _ = documents.render_page(HOME, check_public_url)
+        except Exception as error:
+            raise ToolError(f'BDDK aylık bülten sayfası açılamadı ({type(error).__name__}).') from None
+        content = html.encode('utf-8')
+    check_not_blocked(content.decode('utf-8', 'ignore'), HOME)
+    return content
+
+
+def post_report(form):
+    """The report request. bddk.org.tr drops some networks' plain TLS connections (SSLError); the same
+    request then goes from inside a Chromium page, the way read_url falls back to the browser."""
+    from kkb_agent.tools import documents
+    from kkb_agent.tools.web import MAX_BYTES, TIMEOUT, USER_AGENT, check_public_url
     try:
         with requests.post(REPORT, data=form, timeout=TIMEOUT, stream=True, allow_redirects=False,
                            headers={'User-Agent': USER_AGENT, 'Referer': HOME}) as response:
@@ -115,11 +141,16 @@ def read_monthly(args, workspace):
                 if size > MAX_BYTES:
                     raise ToolError('BDDK yanıtı boyut sınırını aştı.')
                 chunks.append(chunk)
-            payload = json.loads(b''.join(chunks))
-    except (requests.RequestException, ValueError) as error:
-        raise ToolError(f'BDDK aylık raporu okunamadı ({type(error).__name__}); değer doğrulanamadı.') from None
-    return parse_report(payload, args, year, month)
-
+            return b''.join(chunks)
+    except requests.RequestException as network_error:
+        try:
+            body = documents.browser_post(REPORT, form, check_public_url, HOME)
+        except Exception:
+            raise ToolError(f'BDDK aylık raporu okunamadı ({type(network_error).__name__}; tarayıcıyla da '
+                            'açılamadı); değer doğrulanamadı.') from None
+        if len(body) > MAX_BYTES:
+            raise ToolError('BDDK yanıtı boyut sınırını aştı.')
+        return body
 
 TOOL = Tool('read_bddk_monthly', 'Web URL Agent Tool',
             'BDDK etkileşimli AYLIK tablosunu sorgular; gösterge, dönem, sektör, sütun ve TL birimini doğrular. '

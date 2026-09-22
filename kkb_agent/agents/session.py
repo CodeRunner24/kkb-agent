@@ -13,7 +13,7 @@ import pandas as pd
 
 from kkb_agent.tools.base import Result, find_date_column
 
-REMEMBERED_TURNS = 2
+REMEMBERED_TURNS = 4   # a demo scenario is 5 questions; the last may refer back to the first
 MAIN_TABLE_TOOLS = ("extend_table", "run_sql", "get_series", "read_url", "to_monthly")
 
 

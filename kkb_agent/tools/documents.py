@@ -4,7 +4,8 @@ Choices (docs/web-url-tool.md):
 - HTML main text: trafilatura (best Python extractor on the WCXB 2026 benchmark); tables: pandas.read_html.
 - PDF: pdfplumber text layer (x_tolerance 1.5 keeps word spaces); ruled tables from pdfplumber when they are
   clean, otherwise the page is rendered and read by Unlimited-OCR, which returns tables as HTML.
-- Images and screenshots: Unlimited-OCR.
+- Images and screenshots: Unlimited-OCR; when it finds no table and hardly a number, the Qwen vision model
+  reads the same image (read_scan). This runs in every iteration, independent of the "Gözle oku" switch.
 - JavaScript pages: rendered in headless Chromium (Playwright); if still no table, a screenshot goes to OCR
   (LiveWeb-IE, arXiv 2603.13773: raw HTML misses script-loaded data; visual reading is the fallback).
 """
@@ -16,6 +17,7 @@ import pandas as pd
 
 MAX_PDF_PAGES = 30
 MAX_OCR_PAGES = 8
+WEAK_OCR_NUMBERS = 5         # fewer numbers than this and no table: OCR is retried with the Qwen vision model
 PDF_DPI = 200
 SCREENSHOT_SLICE = 1800      # px; tall screenshots are read in slices
 MAX_SCREENSHOT_SLICES = 4
@@ -458,10 +460,26 @@ def main_text(html: str) -> str:
 
 
 def needs_browser(content: bytes, document: Document) -> bool:
-    """The page is probably built by JavaScript: no table and almost no text, or a known app shell."""
+    """The page is probably built by JavaScript: no table and almost no text, a known app shell, or tables that
+    are only an empty frame the scripts fill in later (Borsa İstanbul index pages: labels, no values)."""
     lowered = content[:200_000].decode("utf-8", errors="ignore").lower()
     shell = any(marker in lowered for marker in JS_MARKERS)
-    return not document.tables and (len(document.text) < 400 or shell)
+    if document.tables:
+        return hollow(document.tables)
+    return len(document.text) < 400 or shell
+
+
+def hollow(tables: list[pd.DataFrame], min_numbers: int = 3) -> bool:
+    """Tables whose cells hold hardly any number: a frame waiting for script-loaded values."""
+    numbers = 0
+    for table in tables:
+        for value in table.to_numpy().ravel():
+            if isinstance(value, (int, float)) and pd.notna(value) or re.fullmatch(
+                    r"\s*[-−]?%?\s*\d[\d.,]*\s*%?\s*", str(value)):
+                numbers += 1
+                if numbers >= min_numbers:
+                    return False
+    return True
 
 
 def browser_fetch(url: str, allow) -> tuple[bytes, str]:
@@ -494,6 +512,43 @@ def browser_fetch(url: str, allow) -> tuple[bytes, str]:
                         except Exception:
                             pass
                     time.sleep(1.5 * (attempt + 1))
+            raise RuntimeError("; ".join(dict.fromkeys(problems)))
+        finally:
+            browser.close()
+
+
+def browser_post(url: str, form: list[tuple[str, str]], allow, page_url: str) -> bytes:
+    """POST a form from inside a real Chromium page (opened at page_url) and return the response body.
+
+    bddk.org.tr drops the TLS handshake of Python, curl and Playwright's own request client, but answers a
+    Chromium page; a fetch() run in that page goes through the same accepted connection."""
+    import time
+    from urllib.parse import urlencode
+
+    from playwright.sync_api import sync_playwright
+    allow(url)
+    allow(page_url)
+    with sync_playwright() as playwright:
+        browser = _launch(playwright)
+        try:
+            page = browser.new_context(locale="tr-TR", user_agent=USER_AGENT).new_page()
+            problems = []
+            for attempt in range(FETCH_ATTEMPTS):   # the site also drops some browser connections at random
+                try:
+                    page.goto(page_url, wait_until="domcontentloaded", timeout=60_000)
+                    status, body = page.evaluate(
+                        """async ([url, body]) => {
+                            const r = await fetch(url, {method: 'POST', body, headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                                'X-Requested-With': 'XMLHttpRequest'}});
+                            return [r.status, await r.text()];
+                        }""", [url, urlencode(form)])
+                    if status != 200:
+                        raise RuntimeError(f"tarayıcı isteği {status} döndü")
+                    return body.encode("utf-8")
+                except Exception as error:
+                    problems.append(str(error).splitlines()[0][:80])
+                    time.sleep(2 * (attempt + 1))
             raise RuntimeError("; ".join(dict.fromkeys(problems)))
         finally:
             browser.close()
@@ -550,7 +605,7 @@ def _launch(playwright):
     raise RuntimeError("Tarayıcı açılamadı (playwright install chromium): " + " | ".join(errors))
 
 
-VISION_PROMPT = ("Bu bir web sayfasının ekran görüntüsü. Sayfadaki bilgiyi eksiksiz aktar: başlıklar, metin ve "
+VISION_PROMPT = ("Bu bir web sayfasının ya da belge sayfasının görüntüsü. Sayfadaki bilgiyi eksiksiz aktar: başlıklar, metin ve "
                  "özellikle sayılar. Her tabloyu markdown tablo olarak, hücreleri birebir yaz (sayı biçimini "
                  "değiştirme). Grafik varsa eksenleri ve okunabilen değerleri anlat. Yorum ekleme, uydurma.")
 MARKDOWN_ROW = re.compile(r"^\s*\|(.+)\|\s*$")
@@ -575,13 +630,44 @@ def markdown_tables(text: str, min_rows: int = 2) -> list[pd.DataFrame]:
 
 def read_image(image: bytes, mime: str = "image/png", reader: str = "ocr",
                question: str | None = None) -> tuple[str, list[pd.DataFrame]]:
-    """One image -> (text, tables). reader='ocr': Unlimited-OCR transcription; 'qwen': the vision chat model."""
+    """One image -> (text, tables). reader='ocr': OCR, Qwen vision when OCR comes back weak; 'qwen': vision only."""
     if reader == "ocr":
-        return ocr_image(image, mime)
+        text, tables, _ = read_scan(image, mime, question)
+        return text, tables
+    return look_image(image, mime, question)
+
+
+def look_image(image: bytes, mime: str = "image/png", question: str | None = None) -> tuple[str, list[pd.DataFrame]]:
     from kkb_agent.llm_client import look
     prompt = VISION_PROMPT + (f"\nÖzellikle şu soruya yarayan kısımları aktar: {question}" if question else "")
     text = _drop_repeats(look(image, prompt, mime))
     return text, markdown_tables(text) or text_tables(text)
+
+
+def weak_reading(text: str, tables: list[pd.DataFrame]) -> bool:
+    """OCR found no table and hardly any number: nothing an answer could be built on."""
+    return not tables and len(NUMBER_TOKEN.findall(text or "")) < WEAK_OCR_NUMBERS
+
+
+def read_scan(image: bytes, mime: str = "image/png",
+              question: str | None = None) -> tuple[str, list[pd.DataFrame], str]:
+    """OCR first; if it fails or comes back weak, the same image goes to the Qwen vision model.
+
+    Returns (text, tables, reader) with reader 'ocr' or 'qwen', so the caller can say how the numbers were read.
+    The vision reading is kept only when it found more than OCR did."""
+    try:
+        text, tables = ocr_image(image, mime)
+    except Exception:
+        text, tables = "", []
+    if not weak_reading(text, tables):
+        return text, tables, "ocr"
+    try:
+        seen, seen_tables = look_image(image, mime, question)
+    except Exception:
+        return text, tables, "ocr"
+    if seen_tables or len(NUMBER_TOKEN.findall(seen)) > len(NUMBER_TOKEN.findall(text)):
+        return seen, seen_tables, "qwen"
+    return text, tables, "ocr"
 
 
 def screenshot_tables(png: bytes, reader: str = "ocr", question: str | None = None) -> tuple[str, list[pd.DataFrame], int]:
@@ -610,7 +696,7 @@ def read_pdf(content: bytes, ocr_budget: int = MAX_OCR_PAGES) -> Document:
     """Text layer per page; clean ruled tables from pdfplumber; OCR for scanned pages and for pages that hold
     numbers in a layout pdfplumber cannot split into cells."""
     import pdfplumber
-    document, ocr_pages = Document(), 0
+    document, ocr_pages, vision_pages = Document(), 0, 0
     with pdfplumber.open(io.BytesIO(content)) as pdf:
         if len(pdf.pages) > MAX_PDF_PAGES:
             document.notes.append(f"Belge {len(pdf.pages)} sayfa; ilk {MAX_PDF_PAGES} sayfa okundu.")
@@ -623,8 +709,9 @@ def read_pdf(content: bytes, ocr_budget: int = MAX_OCR_PAGES) -> Document:
             if (scanned or tabular) and ocr_pages < ocr_budget:
                 image = io.BytesIO()
                 page.to_image(resolution=PDF_DPI).original.save(image, format="PNG")
-                ocr_text, ocr_tables = ocr_image(image.getvalue())
+                ocr_text, ocr_tables, reader = read_scan(image.getvalue())
                 ocr_pages += 1
+                vision_pages += reader == "qwen"
                 if scanned:
                     text = ocr_text
                 clean = ocr_tables or clean or text_tables(ocr_text)
@@ -635,6 +722,9 @@ def read_pdf(content: bytes, ocr_budget: int = MAX_OCR_PAGES) -> Document:
     document.text = "\n".join(texts)
     if ocr_pages:
         document.notes.append(f"{ocr_pages} sayfa Unlimited-OCR ile okundu; OCR rakamları kaynakla karşılaştırılmalı.")
+    if vision_pages:
+        document.notes.append(f"{vision_pages} sayfada OCR yetersiz kaldı, Qwen görsel modeliyle okundu; bu "
+                              "rakamlar görselden okunmuştur.")
     return document
 
 
@@ -656,10 +746,42 @@ def _looks_tabular(text: str) -> bool:
 
 # --- spreadsheets ---------------------------------------------------------------------------------
 
+def excel_grids(content: bytes) -> dict[str, pd.DataFrame]:
+    """Every sheet as a raw grid, with each merged cell's value copied into all the cells it covers.
+
+    A group header merged over two columns ("İç Borç Ödemeleri" over "Anapara | Faiz") otherwise sits in the
+    first column only, the row looks half empty and the header is lost (HMB debt tables). .xlsx is read with
+    openpyxl, the old .xls format (most HMB and TCMB files) with xlrd."""
+    if content[:4] == b"\xd0\xcf\x11\xe0":      # OLE2 container: the old binary .xls format
+        import xlrd
+        book = xlrd.open_workbook(file_contents=content, formatting_info=True)
+        grids = {}
+        for sheet in book.sheets():
+            rows = [sheet.row_values(r) for r in range(sheet.nrows)]
+            for top, bottom, left, right in sheet.merged_cells:
+                for r in range(top, bottom):
+                    for c in range(left, right):
+                        rows[r][c] = rows[top][left]
+            grids[sheet.name] = pd.DataFrame(rows).replace("", None)
+        return grids
+    import openpyxl
+    book = openpyxl.load_workbook(io.BytesIO(content), data_only=True)
+    grids = {}
+    for sheet in book.worksheets:
+        rows = [list(row) for row in sheet.iter_rows(values_only=True)]
+        for merged in sheet.merged_cells.ranges:
+            value = rows[merged.min_row - 1][merged.min_col - 1]
+            for r in range(merged.min_row - 1, min(merged.max_row, len(rows))):
+                for c in range(merged.min_col - 1, min(merged.max_col, len(rows[r]))):
+                    rows[r][c] = value
+        grids[sheet.title] = pd.DataFrame(rows)
+    return grids
+
+
 def read_spreadsheet(content: bytes, kind: str) -> Document:
     if kind == "csv":
         return Document(tables=[pd.read_csv(io.BytesIO(content), sep=None, engine="python", encoding_errors="replace")])
-    sheets = pd.read_excel(io.BytesIO(content), sheet_name=None, header=None)
+    sheets = excel_grids(content)
     document = Document()
     for name, frame in sheets.items():
         frame = frame.dropna(how="all").dropna(axis=1, how="all")

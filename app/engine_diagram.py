@@ -97,7 +97,7 @@ MANDATORY_TOOLS: tuple[tuple[str, str, str], ...] = tuple(
     (tool_id, TOOL_ID_TO_GROUP[tool_id], subtitle) for tool_id, subtitle in (
         ("tool_lakehouse", "Katalog arama · seri getir · DuckDB SQL"),
         ("tool_web_search", "Güncel haber / resmi kaynak bul"),
-        ("tool_web_url", "PDF · Excel · HTML · OCR"),
+        ("tool_web_url", "PDF · Excel · HTML · OCR, yetersizse Qwen görsel"),
         ("tool_anomaly", "STL + robust z-skoru"),
         ("tool_change", "Yapısal kırılma · ruptures"),
         ("tool_causality", "Toda–Yamamoto Granger"),
@@ -131,7 +131,7 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
     for tool_id, label, subtitle in MANDATORY_TOOLS:
         # Visual reading is part of the brief's Web URL tool, so it is a line on that card, not a seventh one.
         if tool_id == VISION_TOOL_HOST:
-            subtitle += " · gözle oku: AÇIK (Qwen görsel)" if vision else " · gözle oku: kapalı"
+            subtitle += " · gözle oku: açık" if vision else " · gözle oku: kapalı"
         nodes.append(FlowNode(tool_id, label, subtitle, None, _step_status(it.tools), "tool", tool_id))
     nodes.extend([
         FlowNode("draft", "Qwen · Taslak cevap", "Tool çağırmayı bırakınca yazar · [R#] kaynak", None, "pending",

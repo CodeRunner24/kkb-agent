@@ -441,3 +441,70 @@ def test_a_firewall_page_is_reported_as_blocked_not_read_as_the_page():
     with pytest.raises(web.ToolError, match="güvenlik duvarıyla engelledi"):
         web.check_not_blocked(page, "https://www.bddk.org.tr/BultenAylik/")
     web.check_not_blocked("<html><body>Nakit Değerler 1.234</body></html>", "https://www.bddk.org.tr/")
+
+
+# --- OCR, then the Qwen vision model when OCR comes back weak --------------------------------------
+
+def test_a_good_ocr_reading_never_calls_the_vision_model(monkeypatch):
+    monkeypatch.setattr(docs, "ocr_image", lambda image, mime: ("a 1 2 3 4 5 6", []))
+    monkeypatch.setattr(docs, "look_image", lambda *a: pytest.fail("vision model called"))
+    assert docs.read_scan(b"png")[2] == "ocr"
+
+
+def test_a_weak_or_failed_ocr_reading_goes_to_the_vision_model(monkeypatch):
+    seen = ("| Ay | Tutar |\n|---|---|\n| Ocak | 1.250,5 |\n| Şubat | 1.300,0 |", [pd.DataFrame({"Tutar": [1, 2]})])
+    monkeypatch.setattr(docs, "look_image", lambda *a: seen)
+    monkeypatch.setattr(docs, "ocr_image", lambda image, mime: ("Başlık 2026", []))
+    assert docs.read_scan(b"png") == (*seen, "qwen")
+
+    def broken(image, mime):
+        raise RuntimeError("OCR endpoint down")
+    monkeypatch.setattr(docs, "ocr_image", broken)
+    assert docs.read_scan(b"png")[2] == "qwen"
+
+
+def test_the_ocr_reading_stays_when_the_vision_model_finds_no_more(monkeypatch):
+    monkeypatch.setattr(docs, "ocr_image", lambda image, mime: ("Başlık 2026 sayfa 3", []))
+    monkeypatch.setattr(docs, "look_image", lambda *a: ("Boş sayfa", []))
+    assert docs.read_scan(b"png") == ("Başlık 2026 sayfa 3", [], "ocr")
+
+
+# --- spreadsheets with merged group headers, pages with an empty table frame ------------------------
+
+def test_a_merged_group_header_in_excel_names_both_columns():
+    """HMB debt tables: 'İç Borç Ödemeleri' merged over 'Anapara | Faiz' must not be lost."""
+    import io
+    import openpyxl
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.append(["MERKEZİ YÖNETİM BORÇ SERVİSİ"])
+    sheet.append([None, "İç Borç Ödemeleri", None, "Dış Borç Ödemeleri", None])
+    sheet.append([None, "Anapara", "Faiz", "Anapara", "Faiz"])
+    sheet.append([2024, 586801.4, 897457.8, 346187.4, 200861.5])
+    sheet.append([2025, 886888.6, 1588991.8, 513826.8, 242544.3])
+    sheet.merge_cells("B2:C2")
+    sheet.merge_cells("D2:E2")
+    buffer = io.BytesIO()
+    book.save(buffer)
+    table = docs.tidy_table(docs.read_spreadsheet(buffer.getvalue(), "excel").tables[0])
+    assert "İç Borç Ödemeleri Faiz" in table.columns and "Dış Borç Ödemeleri Faiz" in table.columns
+    assert table["İç Borç Ödemeleri Faiz"].iloc[-1] == 1588991.8
+
+
+def test_an_empty_table_frame_sends_the_page_to_the_browser():
+    frame = pd.DataFrame({"Endeks Kodu": ["Endeks Tipi", "Toplam Piyasa Değeri (TL)"], "XTUMY": ["Fiyat", None]})
+    filled = pd.DataFrame({"Ay": ["Ocak", "Şubat", "Mart"], "Değer": [1.5, 2.5, 3.5]})
+    assert docs.needs_browser(b"<html></html>", docs.Document(text="x" * 500, tables=[frame]))
+    assert not docs.needs_browser(b"<html></html>", docs.Document(text="x" * 500, tables=[filled]))
+
+
+def test_view_page_reads_a_file_address_as_a_file_not_a_screenshot(monkeypatch):
+    """A .png/.pdf link goes OCR first (read_url), never straight to a screenshot for the vision model."""
+    from kkb_agent.tools.base import ToolOutput
+    seen = []
+    monkeypatch.setattr(web, "check_public_url", lambda url: url)
+    monkeypatch.setattr(web, "read_url", lambda args, workspace: seen.append(args) or ToolOutput(summary="okundu"))
+    monkeypatch.setattr(docs, "render_page", lambda *a: pytest.fail("screenshot taken of a file"))
+    output = web.view_page(web.ViewPageArgs(url="https://example.org/grafik.png", question="emisyon"), Workspace())
+    assert seen[0].url == "https://example.org/grafik.png" and seen[0].focus == "emisyon"
+    assert output.summary.startswith("Adres bir dosya")

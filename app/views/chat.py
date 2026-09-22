@@ -27,11 +27,12 @@ def controls(prefix: str) -> tuple[int, bool, bool, bool]:
         help="Açık: Qwen cevaptan önce düşünür; daha yavaş ama akıl yürütmede daha iyi. "
              "Kapalı: hızlı. Her iki modda da sayılar tool'lardan gelir.")
     vision = vision_column.toggle(
-        "Gözle oku", key=f"{prefix}_vision", value=False,
+        "Gözle oku", key=f"{prefix}_vision", value=True,
         help="Açık: bir adres verildiğinde agent sayfayı tarayıcıda açıp EKRAN GÖRÜNTÜSÜNÜ görsel modele "
              "okutabilir (view_page). Veri grafik içindeyse veya sayfa HTML'de tablo vermiyorsa işe yarar; "
-             "rakamlar görselden okunduğu için daha yavaş ve kaynaktan doğrulanmalı.")
-    report = report_column.toggle(report_view.SWITCH_LABEL, key=f"{prefix}_report", value=False,
+             "rakamlar görselden okunduğu için daha yavaş ve kaynaktan doğrulanmalı. PDF ve resimlerde OCR "
+             "yetersiz kalırsa Qwen görsel okuması bu düğmeden bağımsız her zaman devrededir.")
+    report = report_column.toggle(report_view.SWITCH_LABEL, key=f"{prefix}_report", value=True,
                                   help=report_view.SWITCH_HELP)
     if iteration == 5:
         st.info('İter 5: Basit sorular doğrudan sorgulanır. Çok adımlı sorularda plan yapılır. '
