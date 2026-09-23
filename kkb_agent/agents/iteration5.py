@@ -145,11 +145,12 @@ def revise(state, thinking, emit):
         state.sources_check=original_sources
         emit('guard','Taslak korundu','Düzeltme sorunu azaltmadı veya doğrulanmış sayı kaybetti: '+', '.join(lost))
 
-def run(question, thinking=False, on_event=None, session=None, vision=True, overrides=None):
+def run(question, thinking=False, on_event=None, session=None, vision=True, overrides=None, model=None):
     from kkb_agent.agents import engine
     state=RunResult(question=question,iteration=engine.ITERATIONS[5],thinking=thinking,vision=vision,
                     workspace=Workspace(prior=session.tables if session else None))
-    state.execution={'settings':settings(overrides)}
+    from kkb_agent.llm_client import load_llm_config
+    state.execution={'settings':settings(overrides), 'model': model or load_llm_config()['chat_model']}
     state.workspace.adaptive_web = True
     start=time.perf_counter()
     def emit(kind,title,detail=''):

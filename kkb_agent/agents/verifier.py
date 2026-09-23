@@ -19,6 +19,7 @@ CITATION = re.compile(r"\[[RT]\d+(?:\s*,\s*[RT]\d+)*\]")
 DATES = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b|\b\d{1,2}[./]\d{1,2}[./]\d{4}\b|\b\d{4}[./]\d{1,2}\b")
 LIST_MARKER = re.compile(r"^\s*\d+[.)]\s", flags=re.MULTILINE)
 NUMBER = re.compile(r"(?<![\w])[-−]?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?(?![\d.,]*\d)|(?<![\w])[-−]?\d+(?:[.,]\d+)?")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=\S)")   # "33.264,8" has no space after its dots
 PLAIN_NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:e[+-]?\d+)?")
 
 
@@ -82,7 +83,15 @@ def check_numbers(answer: str, workspace: Workspace, known: list[float] | None =
     derived = checked_calculations(answer, facts)
     known = list(known or [])
     checks = []
-    for written, value, decimals, cited in extract_numbers(answer):
+    for line in answer.splitlines():
+        for sentence in SENTENCE_END.split(line):   # a paragraph is one line; its sentences are the scope
+            checks += _derive_from_line(_check_line(sentence, facts, derived, known))
+    return checks
+
+
+def _check_line(line: str, facts, derived: list[float], known: list[float]) -> list[NumberCheck]:
+    checks = []
+    for written, value, decimals, cited in extract_numbers(line):
         target = abs(value)
         tolerance = max(0.5 * 10 ** -decimals, target * RELATIVE_TOLERANCE)
         # Results cited on the same line are searched first, so the reported source is the cited one.
@@ -96,6 +105,39 @@ def check_numbers(answer: str, workspace: Workspace, known: list[float] | None =
             checks.append(NumberCheck(written, value, True, "önceki cevap"))
             continue
         checks.append(NumberCheck(written, value, match is not None, match, cited_match=bool(match and match in cited)))
+    return checks
+
+
+# A number the model derived without writing the arithmetic ("… 33.264,8 iken 108.927,6'ya çıktı; artış %227,5").
+# VeriFin (arXiv 2608.10213) re-derives a claim from grounded operands. The operands here are only the numbers
+# the same sentence states and that are themselves verified in a tool result, and the formulas are the few an
+# analyst writes, so a made-up value cannot match by searching dozens of numbers.
+FORMULAS = {"oran": lambda a, b: a / b, "yüzde değişim": lambda a, b: (a / b - 1) * 100,
+            "pay": lambda a, b: a / b * 100, "fark": lambda a, b: a - b, "toplam": lambda a, b: a + b}
+MAX_SENTENCE_OPERANDS = 4   # 12 ordered pairs × 5 formulas; a busier sentence is left to the atomic check
+SYMBOLS = {"oran": "{a} ÷ {b}", "yüzde değişim": "({a} ÷ {b} − 1) × 100", "pay": "{a} ÷ {b} × 100",
+           "fark": "{a} − {b}", "toplam": "{a} + {b}"}
+
+
+def _derive_from_line(checks: list[NumberCheck]) -> list[NumberCheck]:
+    operands = [c for c in checks if c.verified and not c.derived]   # checks: one sentence
+    if len({c.value for c in operands}) > MAX_SENTENCE_OPERANDS:
+        return checks
+    for index, check in enumerate(checks):
+        if check.verified:
+            continue
+        decimals = len(check.text.split(",", 1)[1]) if "," in check.text else 0
+        tolerance = 0.5 * 10 ** -decimals + 1e-9
+        # The order whose sign matches what is written wins ("13,59 − 12,02" for an increase of 1,57);
+        # a fall written without its sign ("%60 düştü") matches in absolute value.
+        found = [(abs(value - check.value) > tolerance, name, a, b)
+                 for a in operands for b in operands if a is not b and b.value
+                 for name, formula in FORMULAS.items()
+                 if abs(abs(value := formula(abs(a.value), abs(b.value))) - abs(check.value)) <= tolerance]
+        if found:
+            _, name, a, b = min(found, key=lambda item: item[0])
+            how = SYMBOLS[name].format(a=a.text, b=b.text)
+            checks[index] = NumberCheck(check.text, check.value, True, f"hesap: {how}", derived=True)
     return checks
 
 
@@ -183,6 +225,8 @@ def mark_unverified(answer: str, checks: list[NumberCheck]) -> str:
 
 def numbers_table(checks: list[NumberCheck]) -> pd.DataFrame:
     return pd.DataFrame([{"sayı": c.text, "doğrulandı": c.verified,
-                          "nasıl": "hesap tekrar yapıldı" if c.derived else ("tool sonucunda" if c.verified else "—"),
+                          "nasıl": ("hesap tekrar yapıldı" + (f" ({c.result_id[7:]})" if (c.result_id or "").startswith("hesap: ")
+                                                                 else "")) if c.derived
+                                   else ("tool sonucunda" if c.verified else "—"),
                           "bulunduğu sonuç": c.result_id or "—", "atıf yapılan sonuçta": c.cited_match}
                          for c in checks])

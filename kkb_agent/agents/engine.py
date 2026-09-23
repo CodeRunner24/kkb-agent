@@ -78,19 +78,37 @@ def error_origin(error: Exception) -> str:
 
 def run(question: str, iteration: int = 1, thinking: bool = False,
         on_event: Callable[[Event], None] | None = None, session: Session | None = None,
-        vision: bool = True, iteration5_options: dict | None = None) -> RunResult:
+        vision: bool = True, iteration5_options: dict | None = None, model: str | None = None) -> RunResult:
+    """See _run. A named model also reranks the catalog search of this run (only this run: a context variable)."""
+    if not model:
+        return _run(question, iteration, thinking, on_event, session, vision, iteration5_options, model)
+    from kkb_agent.retrieval.rerank import RUN_MODEL
+    token = RUN_MODEL.set(model)
+    try:
+        return _run(question, iteration, thinking, on_event, session, vision, iteration5_options, model)
+    finally:
+        RUN_MODEL.reset(token)
+
+
+def _run(question: str, iteration: int = 1, thinking: bool = False,
+         on_event: Callable[[Event], None] | None = None, session: Session | None = None,
+         vision: bool = True, iteration5_options: dict | None = None, model: str | None = None) -> RunResult:
     """Answer one question. With a session, earlier turns and their tables (T1, T2 …) are available.
+
+    model: the model for this run, for the answer and the catalog reranker (DeepSeek with DeepSeek, Qwen with
+    Qwen); None keeps each iteration's own (config chat_model, iteration 7 its final_model; reranker rerank_model).
 
     vision: offer view_page, which reads a page's screenshot with the vision model. On by default (demo questions
     read web pages); the model calls it only when read_url finds no table. The chat page can turn it off."""
     if iteration == 7:   # its own package; nothing below runs for it
         from kkb_agent.agents.iter7 import run as run_iteration7
-        return run_iteration7(question, thinking, on_event, session, vision)
+        return run_iteration7(question, thinking, on_event, session, vision, model=model)
     if iteration == 5:
         from kkb_agent.agents.iteration5 import run as run_iteration5
-        return run_iteration5(question, thinking, on_event, session, vision, iteration5_options)
+        return run_iteration5(question, thinking, on_event, session, vision, iteration5_options, model=model)
     state = RunResult(question=question, iteration=ITERATIONS[iteration], thinking=thinking, vision=vision,
                       workspace=Workspace(prior=session.tables if session else None))
+    state.execution["model"] = model or llm_client.load_llm_config()["chat_model"]
     start = time.perf_counter()
 
     def emit(kind: str, title: str, detail: str = "") -> None:
@@ -147,7 +165,7 @@ def _chat(state: RunResult, messages: list[dict], **options):
     if state.iteration.number == 5:
         from kkb_agent.agents.iteration5 import chat_options
         messages, options = chat_options(state, messages, options)
-    reply = CHAT(messages, **options)
+    reply = CHAT(messages, model=state.execution.get("model"), **options)
     state.track(reply)
     return reply
 

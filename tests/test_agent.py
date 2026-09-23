@@ -140,8 +140,21 @@ def test_get_series_keeps_quarterly_series_at_source_frequency_and_asks_for_prov
     assert "province seçilmeli" in missing_province.error
     ankara = workspace.run(TOOLS["get_series"], {"series_ids": ["bddk_finturk:t03:KonutKredisi"], "province": "Ankara",
                                                 "start": "2026-01"})
-    assert list(ankara.output.table.columns) == ["period_date", "bddk_finturk:t03:KonutKredisi"]
+    assert list(ankara.output.table.columns) == ["period_date", "bddk_finturk:t03:KonutKredisi",
+                                                 "bddk_finturk:t03:KonutKredisi turkiye_toplami"]
     assert ankara.output.table.iloc[-1, 1] == pytest.approx(108927.596)
+
+
+@lakehouse
+def test_a_province_comes_with_its_turkiye_total_from_the_same_series_and_period():
+    """A share's denominator: every province but the branches abroad, same series, bank group and quarter."""
+    ankara = Workspace().run(TOOLS["get_series"], {"series_ids": ["bddk_finturk:t03:KonutKredisi"],
+                                                    "province": "Ankara", "start": "2026-04"})
+    last = ankara.output.table.iloc[-1]
+    assert last["bddk_finturk:t03:KonutKredisi turkiye_toplami"] == pytest.approx(801440.785)
+    assert last.iloc[1] / last.iloc[2] * 100 == pytest.approx(13.59, abs=0.01)
+    assert "YURT DIŞI hariç" in ankara.output.summary
+    assert ankara.output.chart["y"] == ["bddk_finturk:t03:KonutKredisi"]   # the total would flatten the chart
 
 
 # --- engine with a scripted model -----------------------------------------------------------------
@@ -380,4 +393,54 @@ def test_an_engine_error_says_where_it_happened(monkeypatch):
     monkeypatch.setattr(verifier, "check_numbers", broken)
     result = engine.run("Soru", iteration=1)
     assert result.error.startswith("ValueError: could not convert")
-    assert "@ agents/engine.py:" in result.error and "(run)" in result.error   # the project frame that raised
+    assert "@ agents/engine.py:" in result.error and "(_run)" in result.error   # the project frame that raised
+
+
+# --- column labels --------------------------------------------------------------------------------
+
+def test_run_sql_keeps_the_models_labels_only_for_columns_it_returns():
+    result = Workspace().run(TOOLS["run_sql"], {
+        "sql": "SELECT DATE '2025-01-01' AS month, 1.5 AS ankara_nominal", "purpose": "etiket testi",
+        "labels": {"ankara_nominal": " Ankara konut kredisi, nominal (bin TL) ", "yok_boyle": "x", "month": ""}})
+    assert result.error is None
+    assert list(result.output.table.columns) == ["month", "ankara_nominal"]   # the data keeps its names
+    assert result.output.extra["labels"] == {"ankara_nominal": "Ankara konut kredisi, nominal (bin TL)"}
+
+
+def test_run_sql_without_labels_still_runs():
+    result = Workspace().run(TOOLS["run_sql"], {"sql": "SELECT 1 AS n, 2 AS m", "purpose": "etiketsiz"})
+    assert result.error is None and result.output.extra["labels"] == {}
+
+
+def test_extend_table_keeps_the_parents_labels_and_adds_its_own():
+    workspace = Workspace()
+    first = workspace.run(TOOLS["run_sql"], {
+        "sql": "SELECT DATE '2025-01-01' AS month, 10.0 AS ankara_nominal", "purpose": "ilk",
+        "labels": {"ankara_nominal": "Ankara, nominal (bin TL)"}})
+    extended = workspace.run(TOOLS["extend_table"], {
+        "table_id": first.id, "sql": f"SELECT month, ankara_nominal / 2 AS ankara_reel FROM {first.id}",
+        "purpose": "reel", "labels": {"ankara_reel": "Ankara, reel (bin TL, 2025 fiyatlarıyla)"}})
+    assert extended.error is None, extended.error
+    assert extended.output.extra["labels"] == {"ankara_nominal": "Ankara, nominal (bin TL)",
+                                               "ankara_reel": "Ankara, reel (bin TL, 2025 fiyatlarıyla)"}
+
+
+@lakehouse
+def test_get_series_names_each_column_from_the_catalog():
+    result = Workspace().run(TOOLS["get_series"], {"series_ids": ["bddk_finturk:t03:KonutKredisi"],
+                                                    "province": "Ankara", "start": "2025-01"})
+    assert result.error is None, result.error
+    label = result.output.extra["labels"]["bddk_finturk:t03:KonutKredisi"]
+    assert "ANKARA" in label.upper() and label.endswith("(milyon TL)")
+
+
+def test_a_query_on_an_earlier_table_inherits_its_labels():
+    workspace = Workspace()
+    first = workspace.run(TOOLS["run_sql"], {
+        "sql": "SELECT DATE '2025-01-01' AS month, 10.0 AS ankara_nominal", "purpose": "ilk",
+        "labels": {"ankara_nominal": "Ankara, nominal (bin TL)"}})
+    second = workspace.run(TOOLS["run_sql"], {
+        "sql": f"SELECT month, ankara_nominal, ankara_nominal * 2 AS iki_kat FROM {first.id}", "purpose": "ikinci",
+        "labels": {"iki_kat": "İki katı (bin TL)"}})
+    assert second.output.extra["labels"] == {"ankara_nominal": "Ankara, nominal (bin TL)",
+                                             "iki_kat": "İki katı (bin TL)"}

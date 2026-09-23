@@ -23,6 +23,9 @@ SQL_TIMEOUT_SECONDS = 30
 PERIOD = r"^\d{4}-\d{2}(-\d{2})?$"
 PREFERRED_DIMENSION_VALUES = ("Sektör", "SEKTÖR", "Toplam", "TOPLAM", "Türkiye", "TÜRKİYE")
 DIMENSIONS = ("bank_group", "breakdown", "province")
+# How a province breakdown adds up to Türkiye: every province, not the branches abroad (BDDK FinTürk).
+OUTSIDE_TURKIYE = ("YURT DIŞI",)
+TOTAL_SUFFIX = " turkiye_toplami"
 COARSE_FREQUENCIES = ("ÜÇ AYLIK", "YILLIK")
 
 
@@ -98,7 +101,7 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
         coarse = set(catalog.series_id[catalog.frequency.isin(COARSE_FREQUENCIES)])
         monthly = args.monthly and len(coarse) < len(ids)
         date_column = "month" if monthly and not coarse else "period_date"
-        frames, notes, sources = [], [], []
+        frames, notes, sources, labels = [], [], [], {}
         for info in catalog.set_index("series_id").loc[ids].reset_index().itertuples():
             chosen = _choose_dimensions(info, args)
             use_monthly = monthly and info.series_id not in coarse
@@ -118,6 +121,9 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
             if frame.empty:
                 raise ToolError(f"{info.series_id} için bu dönemde/kırılımda gözlem yok.")
             frames.append(frame.set_index(date_column).value.rename(info.series_id))
+            if chosen.get("province"):
+                total = _province_total(con, info.series_id, table, source_date, date_column, chosen, args)
+                frames.append(total.set_index(date_column).value.rename(info.series_id + TOTAL_SUFFIX))
             dims = ", ".join(f"{k}={v}" for k, v in chosen.items() if v)
             flags = []
             if (frame.obs_status == "B").any():
@@ -131,6 +137,13 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
             if info.value_basis and info.value_basis != "kaynak_degeri":
                 flags.append(f"değer tabanı: {info.value_basis}")
             label = explorer.series_label(info.series_id, info.name_tr, info.group_title)
+            place = chosen.get("province") or ""
+            labels[info.series_id] = f"{label}{' · ' + place if place else ''} ({info.unit or '-'})"
+            if place:
+                labels[info.series_id + TOTAL_SUFFIX] = f"{label} · Türkiye toplamı ({info.unit or '-'})"
+                notes.append(f"- {info.series_id + TOTAL_SUFFIX}: aynı serinin Türkiye toplamı = {place} dahil "
+                             f"tüm illerin toplamı ({', '.join(OUTSIDE_TURKIYE)} hariç), aynı dönem ve banka grubu. "
+                             f"{place} payı = {info.series_id} / bu sütun.")
             notes.append(f"- {info.series_id}: {label} | birim: {info.unit or '-'} | tür: {info.value_type} | "
                          f"kaynak sıklığı: {info.frequency}{' | ' + dims if dims else ''} | {len(frame)} gözlem "
                          f"({frame[date_column].min():%Y-%m} – {frame[date_column].max():%Y-%m})"
@@ -143,7 +156,28 @@ def get_series(args: GetSeriesArgs, workspace) -> ToolOutput:
     shape = "aylık" if date_column == "month" else "kaynak frekansı" + (
         " (çeyreklik/yıllık seriler aylara bölünmez; tarih dönemin ilk günüdür)" if coarse else "")
     summary = f"{len(ids)} seri, {len(wide)} satır ({shape}). Sütun adları seri kimlikleridir.\n" + "\n".join(notes)
-    return ToolOutput(summary=summary, table=wide, sources=sources, chart={"x": date_column, "y": ids})
+    return ToolOutput(summary=summary, table=wide, sources=sources, chart={"x": date_column, "y": ids},
+                      extra={"labels": labels})
+
+
+def _province_total(con, series_id: str, table: str, source_date: str, date_column: str, chosen: dict,
+                    args: GetSeriesArgs) -> pd.DataFrame:
+    """The Türkiye total of a province series, from the same series, dates and other dimensions, so a share's
+    numerator and denominator always come from one source and one period."""
+    where = ["series_id = ?", "province IS NOT NULL", "province NOT IN (SELECT unnest(?))"]
+    params = [series_id, list(OUTSIDE_TURKIYE)]
+    for dimension in DIMENSIONS:
+        if dimension != "province":
+            where.append(f"{dimension} IS NOT DISTINCT FROM ?")
+            params.append(chosen[dimension])
+    if args.start:
+        where.append(f"{source_date} >= CAST(? AS DATE)")
+        params.append(_month(args.start))
+    if args.end:
+        where.append(f"{source_date} <= CAST(? AS DATE)")
+        params.append(_month(args.end, end=True))
+    return con.execute(f"SELECT {source_date} AS {date_column}, SUM(value) AS value FROM {table} "
+                       f"WHERE {' AND '.join(where)} GROUP BY 1 ORDER BY 1", params).df()
 
 
 def _choose_dimensions(info, args: GetSeriesArgs) -> dict:
@@ -171,9 +205,35 @@ def _choose_dimensions(info, args: GetSeriesArgs) -> dict:
 
 # --- run_sql --------------------------------------------------------------------------------------
 
+LABELS_HELP = ("Sorgunun ürettiği sütunların insan için okunur adı ve birimi, arayüzde tablo başlığı ve grafik "
+               "lejantı olur: {\"ankara_nominal\": \"Ankara konut kredisi, nominal (bin TL)\"}. Sütun adı "
+               "SQL'deki gibi kalır; tarih sütunu gerekmez.")
+
+
 class RunSqlArgs(BaseModel):
     sql: str = Field(min_length=10, description="Tek bir DuckDB SELECT sorgusu")
     purpose: str = Field(description="Bu sorgunun neyi hesapladığı, tek cümle (kaynak gösteriminde kullanılır)")
+    labels: dict[str, str] | None = Field(None, description=LABELS_HELP)
+
+
+def inherited_labels(sql: str, workspace) -> dict[str, str]:
+    """Names the earlier tables a query reads (T1, R2 …) already gave their columns; the query's own win."""
+    labels = {}
+    for table_id in dict.fromkeys(re.findall(r"\b[RT]\d+\b", sql)):
+        try:
+            earlier = workspace.get(table_id)
+        except ToolError:
+            continue
+        if earlier.output is not None:
+            labels.update(earlier.output.extra.get("labels", {}))
+    return labels
+
+
+def given_labels(labels: dict[str, str] | None, frame: pd.DataFrame) -> dict[str, str]:
+    """The model's names for the columns the table really has; the rest keep their own name."""
+    columns = set(map(str, frame.columns))
+    return {column: label.strip() for column, label in (labels or {}).items()
+            if column in columns and isinstance(label, str) and label.strip()}
 
 
 def select(sql: str, workspace) -> pd.DataFrame:
@@ -212,7 +272,9 @@ def run_sql(args: RunSqlArgs, workspace) -> ToolOutput:
     numeric = [c for c in frame.columns if pd.api.types.is_numeric_dtype(frame[c]) and c != date_like]
     chart = {"x": date_like, "y": numeric[:6]} if date_like and numeric else None
     return ToolOutput(summary=summary, table=frame, chart=chart,
-                      sources=[Source("DuckDB SQL · " + (", ".join(tables) or "lakehouse"), args.sql)])
+                      sources=[Source("DuckDB SQL · " + (", ".join(tables) or "lakehouse"), args.sql)],
+                      extra={"labels": given_labels({**inherited_labels(args.sql, workspace), **(args.labels or {})},
+                                                    frame)})
 
 
 # --- extend_table ---------------------------------------------------------------------------------
@@ -222,6 +284,7 @@ class ExtendTableArgs(BaseModel):
     sql: str = Field(min_length=10, description="Tablonun tarih sütununu ve YALNIZCA yeni sütunları döndüren SELECT. "
                                                 "Tabloya kimliğiyle erişilir, örn. FROM T1 b JOIN gold.… USING (month)")
     purpose: str = Field(description="Eklenen sütunların ne olduğu, tek cümle")
+    labels: dict[str, str] | None = Field(None, description=LABELS_HELP)
 
 
 def extend_table(args: ExtendTableArgs, workspace) -> ToolOutput:
@@ -269,7 +332,8 @@ def extend_table(args: ExtendTableArgs, workspace) -> ToolOutput:
                and not pd.api.types.is_bool_dtype(merged[c])]
     sources = [*parent.output.sources, Source("DuckDB SQL · sütun ekleme", args.sql)]
     return ToolOutput(summary=summary, table=merged, sources=sources, chart={"x": key, "y": numeric[:6]},
-                      extra={"parent": args.table_id, "added": added, "already_present": present})
+                      extra={"parent": args.table_id, "added": added, "already_present": present,
+                             "labels": {**parent.output.extra.get("labels", {}), **given_labels(args.labels, merged)}})
 
 
 def _month(value: str | None, end: bool = False) -> str | None:

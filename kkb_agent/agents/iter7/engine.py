@@ -8,7 +8,7 @@
                           (AgenticDataBench, arXiv 2607.01647)
   5  source and number checks, by code, shown on screen; no extra round (iteration 2 had none either)
 Iteration 7 is iteration 2's behaviour plus only what was measured: the code's catalog search with the
-reranker, web tools only for web questions (iteration 6), the careful-wording rules, and the answer text
+reranker, web tools only for web questions (iteration 6), three general answer principles, and the answer text
 starting at its first section.
 There is no model review round: iterations 3–4 had it and were no more accurate at 2–4 times the time, and
 verification belongs in the system layer, not in a prompt (Verified Tool Calls, arXiv 2608.02645). Thinking is
@@ -34,7 +34,7 @@ from kkb_agent.agents.session import Session, main_result
 from kkb_agent.tools import TOOLS, schemas
 
 ITERATION = Iteration(7, "İter 7 · Nihai", "Katalog kodla aranır ve yeniden sıralanır, plan + araç döngüsü; "
-                      "sayılar ve kaynaklar kodla doğrulanır. DeepSeek.", plan=True, verify=False, meta_thinking=False)
+                      "sayılar ve kaynaklar kodla doğrulanır.", plan=True, verify=False, meta_thinking=False)
 MAX_ROUNDS = 10
 # Web tools are offered only when the question points to the web (as in the fast mode). In the rehearsal the
 # model otherwise "confirmed" lakehouse answers on the web: A03-2/3 took 118 s and 201 s instead of ~20 s.
@@ -85,11 +85,11 @@ def model_name() -> str:
 
 
 def run(question: str, thinking: bool = False, on_event: Callable[[Event], None] | None = None,
-        session: Session | None = None, vision: bool = True) -> RunResult:
+        session: Session | None = None, vision: bool = True, model: str | None = None) -> RunResult:
     from kkb_agent.tools import Workspace
     state = RunResult(question=question, iteration=ITERATION, thinking=thinking, vision=vision,
                       workspace=Workspace(prior=session.tables if session else None))
-    state.execution["model"] = model_name()
+    state.execution["model"] = model or model_name()
     start = time.perf_counter()
 
     def emit(kind: str, title: str, detail: str = "") -> None:

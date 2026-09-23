@@ -141,3 +141,37 @@ def test_the_table_shown_is_the_one_the_summary_cites():
     assert main_result(run).id == "R4"
     run.answer = "**Özet** atıfsız."
     assert main_result(run).id == "R6"          # nothing cited: the old rule (most rows)
+
+
+def test_a_run_can_name_its_model_for_every_iteration(monkeypatch, offline):
+    """The comparison page runs every iteration on one chosen model."""
+    seen = []
+
+    def chat(messages, **options):
+        seen.append(options.get("model"))
+        return reply(PLAN) if "Return only a JSON" in messages[0]["content"] else reply("**Özet** Tamam.")
+    monkeypatch.setattr(engine, "CHAT", chat)
+    monkeypatch.setattr(iter7, "CHAT", chat)
+    for number in (2, 7):
+        seen.clear()
+        run = engine.run("Aralık 2025 konut kredisi?", iteration=number, model="kkbhackathon2026/Qwen3.8-27B")
+        assert run.execution["model"] == "kkbhackathon2026/Qwen3.8-27B" and set(seen) == {run.execution["model"]}
+    assert engine.run("Soru?", iteration=2).execution["model"] == "kkbhackathon2026/Qwen3.8-27B"   # config default
+
+
+def test_the_reranker_follows_the_run_model_and_parallel_runs_keep_their_own(monkeypatch):
+    """DeepSeek with DeepSeek, Qwen with Qwen: the comparison page runs both at once."""
+    from concurrent.futures import ThreadPoolExecutor
+    from kkb_agent.retrieval import rerank as reranking
+    monkeypatch.setattr(iter7, "check_search_setup", lambda: "test")
+    seen = {}
+
+    def search(args, workspace):
+        seen[args.query] = reranking.RUN_MODEL.get()
+        return ToolOutput(summary="1 aday", table=pd.DataFrame({"doc_id": ["x"]}))
+    monkeypatch.setitem(TOOLS, "search_catalog", replace(TOOLS["search_catalog"], run=search))
+    monkeypatch.setattr(iter7, "CHAT", lambda messages, **options: reply("**Özet** Tamam."))
+    runs = {"Soru D?": "deepseek-ai/DeepSeek-V4.1-Flash", "Soru Q?": "kkbhackathon2026/Qwen3.8-27B"}
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(lambda item: engine.run(item[0], iteration=7, model=item[1]), runs.items()))
+    assert seen == runs and reranking.RUN_MODEL.get() is None   # each run its own, nothing left behind

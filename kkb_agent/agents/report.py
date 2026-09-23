@@ -229,8 +229,8 @@ def _chart(table: pd.DataFrame, x: str, series: list[tuple[str, str]], caption: 
 
 def _markdown(result: RunResult, draft: Draft, checks: list[NumberCheck], tables, charts: list[Chart],
               labels: dict, titles: dict, error: str | None, image) -> str:
-    def mark(text: str) -> str:
-        return verifier.mark_unverified(text, checks)
+    def mark(text: str) -> str:   # numbers are listed in the verification section, not marked in the text
+        return text
 
     model = llm_client.load_llm_config()["chat_model"].split("/")[-1]
     lines = [f"# {draft.title.strip()}", "",
@@ -240,7 +240,7 @@ def _markdown(result: RunResult, draft: Draft, checks: list[NumberCheck], tables
     if error:
         lines += [f"> ⚠️ Rapor ajanı metni yazamadı ({error}); metin motorun cevabından alındı.", ""]
     if unverified := verifier.unverified_summary(checks):
-        lines += [f"> ⚠️ Araç sonuçlarında bulunamayan sayılar işaretlendi: {unverified}", ""]
+        lines += [f"> Araç sonuçlarında bulunamayan sayılar (Doğrulama bölümünde): {unverified}", ""]
     lines += ["## Yönetici özeti", "", mark(draft.summary.strip()), ""]
     if draft.findings:
         lines += ["## Bulgular", "", *[f"- {mark(f.strip())}" for f in draft.findings if f.strip()], ""]
@@ -261,8 +261,7 @@ def _markdown(result: RunResult, draft: Draft, checks: list[NumberCheck], tables
         lines += ["## Sınırlar", "", mark(draft.limitations.strip()), ""]
     lines += _sources(result)
     lines += _verification(result, checks)
-    lines += ["## Ek: Motorun cevabı", "", verifier.mark_unverified(result.answer or "_Cevap yok._",
-                                                                   result.number_checks), ""]
+    lines += ["## Ek: Motorun cevabı", "", result.answer or "_Cevap yok._", ""]
     return "\n".join(lines)
 
 

@@ -346,11 +346,13 @@ def housing_columns() -> pd.DataFrame:
 
 
 def provenance(series_ids: tuple[str, ...] = (), gold_columns: tuple[str, ...] = (),
-               files_per_series: int = 2) -> pd.DataFrame:
+               files_per_series: int = 2, period: tuple[str, str] | None = None) -> pd.DataFrame:
     """Where an answer's numbers were published: the series behind it, its source and its raw files.
 
     Gold columns are resolved to the series they are computed from (gold.housing_finance_monthly_columns),
-    so a scenario-table answer also names BDDK or TCMB as the publisher."""
+    so a scenario-table answer also names BDDK or TCMB as the publisher. period (first, last date of the
+    answer's table): the raw files of its first and last period, where a reader finds those very numbers;
+    without it, the files holding most of the series."""
     columns = ["series_id", "name_tr", "source", "unit", "frequency", "metadata_url", "source_files"]
     ids = set(series_ids)
     with _connection() as con:
@@ -365,12 +367,29 @@ def provenance(series_ids: tuple[str, ...] = (), gold_columns: tuple[str, ...] =
         series = con.execute("SELECT series_id, name_tr, source, unit, frequency, metadata_url FROM silver.series "
                              "WHERE series_id IN (SELECT unnest(?)) ORDER BY source, series_id",
                              [sorted(ids)]).df()
+        if period:
+            files = con.execute(
+                "SELECT series_id, source_file, min(period_date) AS first, max(period_date) AS last "
+                "FROM silver.observations WHERE series_id IN (SELECT unnest(?)) "
+                "AND period_date BETWEEN CAST(? AS DATE) AND last_day(CAST(? AS DATE)) GROUP BY ALL",
+                [sorted(ids), period[0], period[1]]).df()
+            if not files.empty:
+                grouped = files.groupby("series_id").apply(_first_and_last_file, include_groups=False)
+                series["source_files"] = series.series_id.map(grouped).fillna("")
+                return series[columns]
         files = con.execute("SELECT series_id, source_file, count(*) AS rows FROM silver.observations "
                             "WHERE series_id IN (SELECT unnest(?)) GROUP BY ALL ORDER BY rows DESC",
                             [sorted(ids)]).df()
     grouped = files.groupby("series_id").source_file.apply(lambda s: "; ".join(s.head(files_per_series)))
     series["source_files"] = series.series_id.map(grouped).fillna("")
     return series[columns]
+
+
+def _first_and_last_file(files: pd.DataFrame) -> str:
+    """The file of a series' first period in range, then the file of its last (once if they are the same)."""
+    first = files.sort_values("first").source_file.iloc[0]
+    last = files.sort_values("last").source_file.iloc[-1]
+    return first if first == last else f"{first}; {last}"
 
 
 def source_preview(relative_path: str) -> dict:

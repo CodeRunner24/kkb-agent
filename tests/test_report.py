@@ -63,7 +63,7 @@ def test_prose_is_written_by_the_agent_and_tables_charts_sources_by_code(monkeyp
     assert result.error is None and result.llm_calls == 1
     assert text.startswith("# Konut kredisi ve faiz, 2025")
     assert "## Yönetici özeti" in text and "678.970 milyon TL'ye" in text
-    assert "⚠️999.999" in text                                        # the writer's number no tool result has
+    assert "⚠️999.999" not in text and "bulunamayan sayılar (Doğrulama bölümünde): 999.999" in text  # listed, not marked
     assert [(c.text, c.verified) for c in result.number_checks if not c.verified] == [("999.999", False)]
     assert "| month | Konut kredisi (milyon TL) | housing_loan_rate_pct |" in text
     assert "| 2025-02 | 615.081,7 | 44,2 |" in text                   # table from the tool result, Turkish format

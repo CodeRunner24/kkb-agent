@@ -8,6 +8,7 @@ candidates.
 """
 import json
 import time
+from contextvars import ContextVar
 
 import pandas as pd
 
@@ -30,6 +31,11 @@ def candidate_line(number: int, text: str) -> str:
     return f"[{number}] " + " | ".join(lines)[:MAX_LINE * 2]
 
 
+# The model of the run in progress (engine.run(model=...)): the reranker follows the model that writes the answer,
+# DeepSeek with DeepSeek, Qwen with Qwen. A context variable, so parallel runs on the comparison page keep their own.
+RUN_MODEL: ContextVar[str | None] = ContextVar("rerank_run_model", default=None)
+
+
 def rerank(question: str, pool: pd.DataFrame, texts: pd.Series, limit: int, chat=None) -> tuple[pd.DataFrame, dict]:
     """pool: candidates best first (doc_id column); texts: doc_id -> document text. Returns (reordered, info)."""
     start = time.perf_counter()
@@ -48,7 +54,7 @@ def rerank(question: str, pool: pd.DataFrame, texts: pd.Series, limit: int, chat
 def _chat(prompt: str) -> str:
     from kkb_agent.llm_client import get_client, load_llm_config
     config = load_llm_config()
-    model = config.get("rerank_model") or config["chat_model"]
+    model = RUN_MODEL.get() or config.get("rerank_model") or config["chat_model"]
     response = get_client().with_options(timeout=30, max_retries=1).chat.completions.create(
         model=model, messages=[{"role": "user", "content": prompt}], temperature=0, max_tokens=300,
         response_format={"type": "json_object"}, extra_body={"chat_template_kwargs": {"enable_thinking": False}})
