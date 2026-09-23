@@ -13,8 +13,8 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from app import data, reload_guard, ui  # noqa: E402
-from app.views import accuracy, compare, datamap, housing, lakehouse, series, source_trace  # noqa: E402
-from app_v2 import chat  # noqa: E402
+from app.views import accuracy, datamap, housing, lakehouse, series, source_trace  # noqa: E402
+from app_v2 import chat, compare  # noqa: E402
 
 # Benchmark and Canlı koşu show runs from before the final comparison; they come back once it is read.
 SECTIONS = {

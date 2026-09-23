@@ -93,7 +93,7 @@ def rows_html(events: list[Event], results: list[Result] | None = None, running:
         elif live:
             parts.append('<b>ÇIKTI</b><pre class="v2-out live">çalışıyor…</pre>')
         moment = f"{event.seconds:.1f}".replace(".", ",")   # time since the question, not the step's length
-        parts.append(f"</div></div><div class=\"v2-sec\">{moment}. sn</div></div>")
+        parts.append(f"</div></div><div class=\"v2-sec\">{moment} sn'de</div></div>")
         rows.append("".join(parts))
     return STYLE + f'<div class="v2-feed">{"".join(rows)}</div>'
 

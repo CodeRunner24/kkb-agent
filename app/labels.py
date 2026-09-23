@@ -2,7 +2,7 @@
 import re
 
 from kkb_agent.tools import tool_name
-from kkb_agent.tools.base import Result
+from kkb_agent.tools.base import Result, find_date_column
 
 
 # Which layer a result's numbers come from, so an answer's source can be traced without opening the data map.
@@ -59,6 +59,18 @@ def result_sources(result: Result, results: list[Result] = ()) -> tuple[tuple[st
         series |= set(older_series)
         columns |= set(older_columns)
     return tuple(sorted(series)), tuple(sorted(columns))
+
+
+def result_period(result: Result, results: list[Result] = ()) -> tuple[str, str] | None:
+    """(first, last date) of the numbers a result shows: its own date column, else the results it builds on."""
+    table = result.output.table if result.output else None
+    key = find_date_column(table) if table is not None and not table.empty else None
+    if key is not None:
+        dates = table[key].dropna().astype(str).str[:10]
+        return (dates.min(), dates.max()) if not dates.empty else None
+    spans = [span for earlier in _referenced(result, results)
+             if (span := result_period(earlier, [r for r in results if r.id != result.id]))]
+    return (min(s[0] for s in spans), max(s[1] for s in spans)) if spans else None
 
 
 def _referenced(result: Result, results: list[Result]) -> list[Result]:

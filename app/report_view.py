@@ -18,7 +18,9 @@ IMAGE = re.compile(r"^!\[[^\]]*\]\(grafikler/(?P<name>[^)]+)\)$")
 def build(run) -> report_agent.Report:
     with st.spinner("Rapor ajanı raporu yazıyor…"):
         titles = {item.id: result_label(item) for item in run.workspace.results}
-        return report_agent.build(run, column_labels=answer._column_labels(), titles=titles)
+        labels = {**answer._column_labels(), **{column: label for item in run.workspace.results
+                                                 for column, label in answer.table_labels(item).items()}}
+        return report_agent.build(run, column_labels=labels, titles=titles)
 
 
 def render(entry: dict, key: str, enabled: bool) -> None:

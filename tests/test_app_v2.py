@@ -20,45 +20,58 @@ EVENTS = [
 ]
 
 
-def status(nodes):
-    return {node.node_id: node.status for node in nodes}
+def status(flow_nodes):
+    steps, tools = flow_nodes
+    return {**{s.key: s.status for s in steps}, **{t.name: t.status for t in tools}}
 
 
-def test_iteration_7_shows_its_numbered_steps_only():
-    labels = [node.label for node in flow.nodes(7)]
-    assert labels[1].startswith("① Kurulum") and labels[2].startswith("② Katalog") and "③" in labels[3]
-    assert not {"repair", "review", "revision"} & {node.node_id for node in flow.nodes(7)}
+def test_iteration_7_shows_the_numbered_steps_with_the_reranker_inside_the_search():
+    steps, tools = flow.nodes(7)
+    titles = [s.title for s in steps]
+    assert titles[1].startswith("① Kurulum") and titles[2] == "② Veri arama" and titles[3] == "③ Plan"
+    search = steps[2]
+    assert [kind for _, kind in search.parts] == ["code", "code", "model"] and "Reranker" in search.parts[-1][0]
+    assert len(tools) == 6
 
 
 def test_while_running_the_catalog_search_is_step_two_and_the_loop_is_live():
-    shown = status(flow.nodes(7, events=EVENTS, running=True))
+    shown = status(flow.nodes(7, events=EVENTS, running=True, question="Ankara konut kredisi?"))
     assert shown["setup"] == shown["catalog"] == shown["plan"] == "done"
-    assert shown["select"] == "running" and shown["tool_lakehouse"] == "running"
+    assert shown["loop"] == "running" and shown["Lakehouse Tool"] == "running"
+    assert shown["Web Search Tool"] == "off"          # not offered for a lakehouse question
     assert shown["draft"] == shown["numbers"] == "pending"
 
 
 def test_the_catalog_search_does_not_light_the_loop_before_the_plan():
     shown = status(flow.nodes(7, events=EVENTS[:1], running=True))
-    assert shown["catalog"] == "done" and shown["plan"] == "running" and shown["tool_lakehouse"] == "pending"
+    assert shown["catalog"] == "done" and shown["plan"] == "running" and shown["Lakehouse Tool"] == "idle"
 
 
-def test_a_finished_lakehouse_question_needs_no_source_check():
+def test_a_finished_lakehouse_question_says_the_source_check_was_not_needed():
     events = EVENTS + [Event("answer", "Taslak cevap", "3.5 sn", 12.0), Event("verify", "Sayı kontrolü",
                                                                                  "42 sayı, 0 doğrulanamadı", 12.1)]
-    run = SimpleNamespace(error=None, seconds=12.3, events=events)
-    shown = status(flow.nodes(7, result=run))
-    assert shown["sources"] == "not_needed" and shown["numbers"] == shown["answer"] == "done"
+    run = SimpleNamespace(error=None, seconds=12.3, events=events, question="Ankara konut kredisi?")
+    steps, _ = flow.nodes(7, result=run)
+    by = {s.key: s for s in steps}
+    assert by["sources"].status == "skipped" and by["sources"].text == "Gerekmedi (web yok)"
+    assert by["numbers"].text == "42 sayı · hepsi doğrulandı" and by["output"].status == "done"
+    assert by["plan"].text == "2 adımlı plan · 1,3 sn"          # its own time, not the time since the question
 
 
 def test_a_setup_error_marks_step_one():
     events = [Event("error", "Çalışma durdu", "SetupError: İter 7 yalnızca yeni dizin …", 0.1)]
-    run = SimpleNamespace(error="SetupError: …", seconds=0.1, events=events)
+    run = SimpleNamespace(error="SetupError: …", seconds=0.1, events=events, question="Soru")
     assert status(flow.nodes(7, result=run))["setup"] == "error"
 
 
 def test_other_iterations_hide_the_steps_they_do_not_run():
     assert "plan" not in {node.node_id for node in flow.nodes(1)}
     assert {"review", "revision"} <= {node.node_id for node in flow.nodes(3)}
+
+
+def test_the_drawing_has_no_empty_status_text():
+    drawing = flow.html(flow.nodes(7, events=EVENTS, running=True))
+    assert "Havuzda" not in drawing and "· —" not in drawing and "KOD + RERANKER" in drawing
 
 
 def test_the_feed_shows_the_input_and_output_live_and_in_full_after_the_run():
@@ -69,3 +82,43 @@ def test_the_feed_shows_the_input_and_output_live_and_in_full_after_the_run():
                     ToolOutput("SQL sonucu: 22 satır\n2021-01 … 2026-04", pd.DataFrame({"a": [1, 2]})))
     done = feed.rows_html(EVENTS, [result])
     assert "x" * 500 in done and "2021-01 … 2026-04" in done   # nothing cut once the results are there
+
+
+def test_tables_show_the_tools_names_then_the_gold_dictionary_then_a_readable_name(monkeypatch):
+    import pandas as pd
+    from app import answer
+    from kkb_agent.tools import ToolOutput
+    from kkb_agent.tools.base import Result
+    monkeypatch.setattr(answer, "_column_labels", lambda: {"month": "Ay (ay)"})
+    table = pd.DataFrame({"month": pd.to_datetime(["2025-01-01"]), "ankara_nominal": [1.0], "pay_yuzde": [2.0]})
+    item = Result("R1", "run_sql", "Lakehouse Tool", {}, 0.0,
+                  ToolOutput("s", table, extra={"labels": {"ankara_nominal": "Ankara, nominal (bin TL)"}}))
+    labels = answer.table_labels(item)
+    assert labels == {"month": "Ay (ay)", "ankara_nominal": "Ankara, nominal (bin TL)", "pay_yuzde": "Pay yuzde"}
+    shown = answer.labelled(table, labels)
+    assert list(shown.columns) == ["Ay (ay)", "Ankara, nominal (bin TL)", "Pay yuzde"]
+    assert shown.iloc[0, 0] == "2025-01" and list(table.columns) == ["month", "ankara_nominal", "pay_yuzde"]
+
+
+def test_a_results_period_comes_from_its_dates_or_the_table_it_reads():
+    import pandas as pd
+    from app.labels import result_period
+    from kkb_agent.tools import ToolOutput
+    from kkb_agent.tools.base import Result
+    dated = Result("R1", "get_series", "Lakehouse Tool", {}, 0.0, ToolOutput("s", pd.DataFrame(
+        {"period_date": pd.to_datetime(["2021-01-01", "2026-04-01"]), "x": [1.0, 2.0]})))
+    summary = Result("R2", "run_sql", "Lakehouse Tool", {"sql": "SELECT max(x) / min(x) AS kat FROM R1"}, 0.0,
+                     ToolOutput("s", pd.DataFrame({"kat": [2.0]})))
+    assert result_period(dated) == ("2021-01-01", "2026-04-01")
+    assert result_period(summary, [dated, summary]) == ("2021-01-01", "2026-04-01")
+
+
+def test_provenance_names_the_raw_files_of_the_first_and_last_period():
+    from kkb_agent import explorer
+    from kkb_agent.lakehouse.paths import CATALOG_PATH
+    import pytest
+    if not CATALOG_PATH.exists():
+        pytest.skip("Published lakehouse required")
+    rows = explorer.provenance(("bddk_finturk:t03:KonutKredisi",), (), period=("2021-01-01", "2026-04-01"))
+    files = rows.source_files.iloc[0].split("; ")
+    assert files[0].endswith("finturk/2021/03/table_03.json") and files[1].endswith("finturk/2026/06/table_03.json")

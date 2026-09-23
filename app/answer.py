@@ -10,8 +10,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app import dataflow, engine_diagram, ui
-from app.labels import (copied_from, event_title, result_heading, result_label, result_layers, result_sources,
-                        result_subtitle)
+from app.labels import (copied_from, event_title, result_heading, result_label, result_layers, result_period,
+                        result_sources, result_subtitle)
 from kkb_agent.lakehouse import paths
 from kkb_agent.tools import tool_name
 from kkb_agent.agents import verifier
@@ -112,7 +112,12 @@ def _cite_dialog(result, result_id: str) -> None:
     st.markdown(item.output.summary.splitlines()[0])
     if item.output.table is not None and not item.output.table.empty:
         preview = item.output.table.head(12)
-        ui.table(preview, height=min(320, 38 + 35 * len(preview)))
+        labels = table_labels(item)
+        ui.table(shown(labelled(preview, labels)), height=min(320, 38 + 35 * len(preview)))
+        renamed = {column: label for column, label in labels.items() if label != column}
+        if renamed:
+            with st.expander("Sütun adları: gösterilen ad ve verideki adı"):
+                ui.table(pd.DataFrame({"Gösterilen ad": list(renamed.values()), "Verideki adı": list(renamed)}))
         if len(item.output.table) > 12:
             st.caption(f"Tam tablo **Tablolar** sekmesinde ({len(item.output.table)} satır).")
         ui.csv_download(item.output.table, f"{item.id}_{item.tool}.csv", key=f"dialog_{result_id}_csv")
@@ -127,9 +132,10 @@ def _publishers(item, every) -> None:
     series, columns = result_sources(item, every)
     if not series and not columns:
         return
+    period = result_period(item, every)
     try:
         from app import data
-        rows = data.provenance(series, columns)
+        rows = data.provenance(series, columns, period)
     except Exception as error:   # provenance is evidence, not the answer: never break the dialog over it
         st.caption(f"Yayımlayan kaynak bilgisi alınamadı ({type(error).__name__}: {error}).")
         return
@@ -138,14 +144,18 @@ def _publishers(item, every) -> None:
     st.markdown("**Kaynakta yayımlandığı yer**")
     st.dataframe(rows.rename(columns=PUBLISHER_COLUMNS), hide_index=True, width="stretch",
                  column_config={"Metaveri": st.column_config.LinkColumn("Metaveri", display_text="aç")})
-    st.caption(f"Ham dosyalar `{paths.DATA_DIR}/raw` altındadır; başka bir veri kökünden gelen kaynak izleri de aktif klasörden açılır.")
+    st.caption((f"Ham dosya: tablonun ilk ({period[0][:7]}) ve son ({period[1][:7]}) döneminin dosyası; bu sayılar "
+                f"orada bulunur. " if period else "")
+               + f"Ham dosyalar `{paths.DATA_DIR}/raw` altındadır; başka bir veri kökünden gelen kaynak izleri de "
+                 f"aktif klasörden açılır.")
 
 
 def render_cited_text(result, text: str, key_prefix: str, markdown: bool = False,
                       cite_source: str | None = None) -> None:
-    """Text with clickable [R#] source chips; numbers no tool result contains are marked ⚠️."""
+    """Text with clickable [R#] source chips. Numbers are checked by code; the result is shown in the
+    Doğrulama tab and the verified-numbers card, not as marks inside the text."""
     refs = _cite_ids(cite_source or text)
-    marked = verifier.mark_unverified(text, result.number_checks)
+    marked = text
     if markdown:
         st.markdown(marked or "_Boş_")
     else:
@@ -170,7 +180,7 @@ def analysis_markdown(result) -> str:
 
 
 def answer_markdown(result) -> str:
-    return verifier.mark_unverified(analysis_markdown(result), result.number_checks)
+    return analysis_markdown(result)
 
 
 def metrics(result) -> None:
@@ -201,10 +211,11 @@ def run_header(result) -> None:
     )
 
 
-def render(result, key: str) -> None:
+def render(result, key: str, steps: bool = True) -> None:
+    """steps=False leaves out the Adımlar tab, for a page that draws the trace itself (arayüz v2)."""
     if result.error:
         st.error(f"Çalışma tamamlanamadı: {result.error}")
-    tabs = st.tabs(TABS)
+    tabs = st.tabs(TABS if steps else TABS[:-1])
     with tabs[0]:
         _brief(result, key)
     with tabs[1]:
@@ -221,8 +232,9 @@ def render(result, key: str) -> None:
         _sources(result)
     with tabs[7]:
         _verification(result)
-    with tabs[8]:
-        _steps(result)
+    if steps:
+        with tabs[8]:
+            _steps(result)
 
 
 INTENT_LABELS = {"table": "Tablo", "chart": "Grafik", "both": "Grafik + tablo"}
@@ -239,13 +251,55 @@ def _column_labels() -> dict[str, str]:
         return {}
 
 
+# The fixed columns our own tools return (catalog search, change and anomaly detection, web search).
+TOOL_COLUMNS = {"doc_id": "Seri kimliği", "kind": "Tür", "name": "Ad", "unit": "Birim", "frequency": "Sıklık",
+                "source": "Kaynak", "first_period": "İlk dönem", "last_period": "Son dönem", "dimensions": "Kırılımlar",
+                "score": "Benzerlik skoru", "period_date": "Dönem", "date": "Tarih", "value": "Değer",
+                "start": "Başlangıç", "end": "Bitiş", "observations": "Gözlem sayısı", "mean": "Ortalama",
+                "first": "İlk değer", "last": "Son değer", "change_in_mean": "Ortalamadaki değişim",
+                "expected": "Beklenen değer", "robust_z": "Sapma skoru (robust z)", "is_anomaly": "Anomali",
+                "title": "Başlık", "url": "Adres", "snippet": "Özet"}
+
+
+def readable(column) -> str:
+    """ankara_nominal -> Ankara nominal: the last resort when nobody named a column."""
+    text = str(column).replace("_", " ").strip()
+    return text[:1].upper() + text[1:] if text else str(column)
+
+
+def table_labels(item) -> dict[str, str]:
+    """A readable name for every column of a result's table: the one the tool gave (the catalog for get_series,
+    the model for SQL), else the gold dictionary, else our tools' fixed columns, else the column name made
+    readable. The data keeps its names."""
+    table = item.output.table if item.output is not None else None
+    if table is None:
+        return {}
+    given, gold = item.output.extra.get("labels", {}), _column_labels()
+    return {column: given.get(column) or gold.get(column) or TOOL_COLUMNS.get(column) or readable(column)
+            for column in map(str, table.columns)}
+
+
+def shown(frame: pd.DataFrame):
+    """A table as the answer shows it: an empty cell reads "—" (not None/NaN); numbers keep their digits."""
+    return frame.style.format(lambda v: f"{v:.15g}" if isinstance(v, float) else str(v), na_rep="—")
+
+
+def labelled(table: pd.DataFrame, labels: dict[str, str]) -> pd.DataFrame:
+    """The table as shown: months as YYYY-MM, columns under their readable names."""
+    frame = table.copy()
+    for column in frame.columns:
+        if pd.api.types.is_datetime64_any_dtype(frame[column]):
+            frame[column] = frame[column].dt.strftime("%Y-%m")
+    return frame.rename(columns=lambda c: labels.get(str(c), c))
+
+
 def _main_output(result, key: str) -> None:
     """The table/chart the question asked for, above the text (as data products lead with the result)."""
     main = result.main_result
     if result.output_intent == "text" or main is None:
         return
     table = main.output.table
-    labels = _column_labels()
+    labels = table_labels(main)
     badge = INTENT_LABELS.get(result.output_intent, "")
     with ui.panel(result_label(main), f"{len(table)} satır · {main.id}"
                   + (f" · sonraki sorularda {result.table_id} olarak kullanılır" if result.table_id else ""),
@@ -253,12 +307,7 @@ def _main_output(result, key: str) -> None:
         if result.chart:
             st.plotly_chart(_spec_figure(table, result.chart, labels), width="stretch", key=f"{key}_main_chart")
         if result.output_intent in ("table", "both"):
-            shown = table.copy()
-            for column in shown.columns:
-                if pd.api.types.is_datetime64_any_dtype(shown[column]):
-                    shown[column] = shown[column].dt.strftime("%Y-%m")
-            shown = shown.rename(columns=lambda c: labels.get(c, c))
-            ui.table(shown, height=min(420, 38 + 35 * len(shown)))
+            ui.table(shown(labelled(table, labels)), height=min(420, 38 + 35 * len(table)))
             ui.csv_download(table, f"{main.id}_tablo.csv", key=f"{key}_main_csv")
 
 
@@ -281,8 +330,6 @@ def _spec_figure(table, spec: dict, labels: dict) -> go.Figure:
 def _brief(result, key: str) -> None:
     run_header(result)
     metrics(result)
-    if unverified := verifier.unverified_summary(result.number_checks):
-        st.warning(f"Tool sonuçlarında bulunamayan sayılar ⚠️ ile işaretlendi: {unverified}", icon=":material/warning:")
     _main_output(result, key)
     brief_col, feed_col = st.columns([2, 1])
     with brief_col:
@@ -313,15 +360,15 @@ def _dataflow(result) -> None:
         st.info("Bu cevapta tool çağrılmadı.")
         return
     labels = {column: label.split(" (")[0] for column, label in _column_labels().items()}
+    for item in result.workspace.results:   # the names the tools gave, as in the tables
+        labels.update({column: label.split(" (")[0]
+                       for column, label in (item.output.extra.get("labels", {}) if item.output else {}).items()})
     st.graphviz_chart(dataflow.to_dot(nodes, edges, labels))  # natural size: stretching enlarges small graphs
     st.caption("Soldan sağa: gri kaynak tablolar ve web, mor önceki adım tabloları, renkli kutular tool sonuçları "
                "(R#), yeşil cevap. Oklar sütun sütun nereden nereye gittiğini gösterir; kırmızı kutu hata veren çağrıdır.")
 
 
 def _analysis(result, key: str) -> None:
-    unverified = verifier.unverified_summary(result.number_checks)
-    if unverified:
-        st.warning(f"Tool sonuçlarında bulunamayan sayılar ⚠️ ile işaretlendi: {unverified}", icon=":material/warning:")
     render_cited_text(result, analysis_markdown(result) or "_Cevap üretilemedi._", f"{key}_analysis",
                       markdown=True, cite_source=result.answer)
     if _draw_charts(result, key, scope="analysis", inline_limit=1):
@@ -353,7 +400,8 @@ def _tables(result, key: str) -> None:
         with st.expander(f"{result_heading(item)} ({len(item.output.table)} satır)", expanded=False):
             st.caption(result_subtitle(item))
             st.caption(item.output.summary.splitlines()[0])
-            ui.table(item.output.table, height=min(420, 38 + 35 * len(item.output.table)))
+            ui.table(shown(labelled(item.output.table, table_labels(item))),
+                     height=min(420, 38 + 35 * len(item.output.table)))
             ui.csv_download(item.output.table, f"{item.id}_{item.tool}.csv", key=f"{key}_{item.id}_csv")
     if not shown:
         st.info("Bu cevapta tablo üreten bir tool çalışmadı.")
@@ -367,9 +415,11 @@ def _chart_figure(item) -> go.Figure | None:
     columns = [c for c in spec["y"] if c in table.columns]
     if not columns:
         return None
+    labels = table_labels(item)
     figure = go.Figure()
     for color, column in zip(COLORS, columns):
-        figure.add_trace(go.Scatter(x=table[spec["x"]], y=table[column], name=str(column), mode="lines",
+        figure.add_trace(go.Scatter(x=table[spec["x"]], y=table[column], name=labels.get(str(column), str(column)),
+                                    mode="lines",
                                     line=dict(color=color, width=2.3)))
     marker = spec.get("markers")
     if marker in table.columns and table[marker].any():
@@ -423,6 +473,8 @@ def _sources(result) -> None:
 def _verification(result) -> None:
     if result.number_checks:
         st.markdown("**Sayı kontrolü (kod):** cevaptaki her sayı tool sonuçlarında aranır.")
+        if unverified := verifier.unverified_summary(result.number_checks):
+            st.caption(f"Araç sonuçlarında bulunamayan sayılar: {unverified}")
         ui.table(verifier.numbers_table(result.number_checks))
     else:
         st.info("Cevapta kontrol edilecek sayı yok.")
