@@ -23,3 +23,9 @@ kkb_data.zip
 
 # 687 MB data archive, too large for GitHub
 data.zip
+
+# chat logs of the app (app_v2/logbook.py): local, for looking at a run afterwards
+outputs/sohbet_kayitlari/
+
+# a local copy of data/ (hundreds of MB); never committed
+data.zip

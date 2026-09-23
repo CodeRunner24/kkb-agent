@@ -122,3 +122,23 @@ def test_provenance_names_the_raw_files_of_the_first_and_last_period():
     rows = explorer.provenance(("bddk_finturk:t03:KonutKredisi",), (), period=("2021-01-01", "2026-04-01"))
     files = rows.source_files.iloc[0].split("; ")
     assert files[0].endswith("finturk/2021/03/table_03.json") and files[1].endswith("finturk/2026/06/table_03.json")
+
+
+def _answer_page():
+    """Draws a finished answer the way the chat does, every tab included (run by AppTest below)."""
+    import sys
+    from pathlib import Path
+    root = Path.cwd()
+    sys.path.insert(0, str(root))
+    from app import answer
+    from tests.test_report import finished_run
+    run = finished_run()
+    run.workspace.results[0].output.table.loc[0, "housing_loan_rate_pct"] = None   # an empty cell
+    answer.render(run, key="t", steps=False)
+
+
+def test_the_answer_page_draws_every_tab_without_an_error():
+    from streamlit.testing.v1 import AppTest
+    page = AppTest.from_function(_answer_page, default_timeout=60).run()
+    assert not page.exception, [e.value for e in page.exception]
+    assert [tab.label for tab in page.tabs][-1] == "Doğrulama"   # no Adımlar tab in arayüz v2

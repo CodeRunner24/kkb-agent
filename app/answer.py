@@ -113,7 +113,7 @@ def _cite_dialog(result, result_id: str) -> None:
     if item.output.table is not None and not item.output.table.empty:
         preview = item.output.table.head(12)
         labels = table_labels(item)
-        ui.table(shown(labelled(preview, labels)), height=min(320, 38 + 35 * len(preview)))
+        ui.table(styled(labelled(preview, labels)), height=min(320, 38 + 35 * len(preview)))
         renamed = {column: label for column, label in labels.items() if label != column}
         if renamed:
             with st.expander("Sütun adları: gösterilen ad ve verideki adı"):
@@ -279,7 +279,7 @@ def table_labels(item) -> dict[str, str]:
             for column in map(str, table.columns)}
 
 
-def shown(frame: pd.DataFrame):
+def styled(frame: pd.DataFrame):
     """A table as the answer shows it: an empty cell reads "—" (not None/NaN); numbers keep their digits."""
     return frame.style.format(lambda v: f"{v:.15g}" if isinstance(v, float) else str(v), na_rep="—")
 
@@ -307,7 +307,7 @@ def _main_output(result, key: str) -> None:
         if result.chart:
             st.plotly_chart(_spec_figure(table, result.chart, labels), width="stretch", key=f"{key}_main_chart")
         if result.output_intent in ("table", "both"):
-            ui.table(shown(labelled(table, labels)), height=min(420, 38 + 35 * len(table)))
+            ui.table(styled(labelled(table, labels)), height=min(420, 38 + 35 * len(table)))
             ui.csv_download(table, f"{main.id}_tablo.csv", key=f"{key}_main_csv")
 
 
@@ -400,7 +400,7 @@ def _tables(result, key: str) -> None:
         with st.expander(f"{result_heading(item)} ({len(item.output.table)} satır)", expanded=False):
             st.caption(result_subtitle(item))
             st.caption(item.output.summary.splitlines()[0])
-            ui.table(shown(labelled(item.output.table, table_labels(item))),
+            ui.table(styled(labelled(item.output.table, table_labels(item))),
                      height=min(420, 38 + 35 * len(item.output.table)))
             ui.csv_download(item.output.table, f"{item.id}_{item.tool}.csv", key=f"{key}_{item.id}_csv")
     if not shown:

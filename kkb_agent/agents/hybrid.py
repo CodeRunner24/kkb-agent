@@ -19,7 +19,7 @@ import pandas as pd
 from kkb_agent.tools.base import find_date_column
 
 URL = re.compile(r"https?://\S+")
-WEB_TOOLS = ("read_url", "web_search", "to_monthly")
+WEB_TOOLS = ("read_url", "web_search", "to_monthly", "inspect_page", "interact_page")
 LAKEHOUSE_TOOLS = ("search_catalog", "get_series", "run_sql", "extend_table")
 LAKEHOUSE_TABLES = re.compile(r"\b(?:gold|silver|bronze|meta)\.\w+")
 TOOL_SOURCE = {**{t: "web" for t in WEB_TOOLS}, "get_series": "lakehouse", "search_catalog": "lakehouse"}

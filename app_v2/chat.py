@@ -1,16 +1,16 @@
-"""Sohbet (v2): iteration 7 by default, the demo's question types as examples, the numbered engine diagram and a
+"""Sohbet (v2): iteration 8 by default, the demo's question types as examples, the numbered engine diagram and a
 live feed with each tool's input and output. Once done, the answer (drawn by the first UI, app.answer) comes first
 and the diagram with the full trace folds under it."""
 import streamlit as st
 
 from app import answer, report_view, ui
-from app_v2 import feed, flow
+from app_v2 import feed, flow, logbook
 from kkb_agent.agents import engine
 from kkb_agent.agents.schemas import Event, RunResult
 from kkb_agent.agents.session import Session
 from kkb_agent.llm_client import load_llm_config
 
-DEFAULT_ITERATION = 7
+DEFAULT_ITERATION = 8
 # The demo asks three connected questions in one chat, then questions about a given address.
 EXAMPLES = [
     "Ankara'da son 5 yılda konut kredileri nasıl değişti? Tablo ve grafikle gösterir misin?",
@@ -54,7 +54,7 @@ def controls() -> tuple[int, str, bool, bool, bool]:
 
 
 def _diagram(iteration: int, flow_nodes) -> None:
-    if iteration == 7:
+    if iteration in (7, 8):
         st.html(flow.html(flow_nodes))
     else:
         st.markdown(flow.html(flow_nodes), unsafe_allow_html=True)
@@ -119,6 +119,8 @@ def render():
                              session=st.session_state.setdefault("v2_session", Session()), vision=vision,
                              model=model)
         messages.append({"role": "assistant", "run": run})
+        folder = st.session_state.setdefault("v2_log_folder", logbook.new_chat_folder())
+        logbook.save(run, folder, sum(m["role"] == "assistant" for m in messages))
 
     history = [(messages[i]["content"], messages[i + 1]) for i in range(0, len(messages) - 1, 2)
                if messages[i]["role"] == "user" and messages[i + 1]["role"] == "assistant"]
@@ -145,4 +147,5 @@ def render():
         messages.clear()
         st.session_state.pop("v2_pending", None)
         st.session_state.pop("v2_session", None)
+        st.session_state.pop("v2_log_folder", None)   # the next chat gets its own folder
         st.rerun()

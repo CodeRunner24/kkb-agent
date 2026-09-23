@@ -15,7 +15,7 @@ yapar, cevaptaki her sayıyı kod araç sonuçlarında arar.
 | Depolama | DuckDB + DuckLake, Raw → Bronze → Silver → Gold |
 | Modeller (Kloudeks) | DeepSeek-V4.1-Flash (nihai motor, reranker), Qwen3.8-27B (görsel okuma, önceki iterasyonlar), Qwen3-Embedding-8B (arama), Unlimited-OCR (belge) |
 | Arayüz | Streamlit (`app_v2/`, demo arayüzü): sohbet, numaralı motor adımları, her aracın girdi ve çıktısı, veri gezgini, iterasyon karşılaştırma |
-| Nihai motor | **İter 7** — [docs/iter7.md](docs/iter7.md) |
+| Nihai motor | **İter 8** = İter 7 + demo gününde görülen hatalara genel çözümler — [docs/iter8.md](docs/iter8.md) (temeli: [docs/iter7.md](docs/iter7.md)) |
 
 İçindekiler: [1. Genel mimari](#1-genel-mimari) · [2. Agentic karar alma ve görev işleme](#2-agentic-karar-alma-ve-görev-işleme) ·
 [3. Doküman okuma](#3-doküman-okuma-yaklaşımı) · [4. Modüler kod yapısı](#4-modüler-kod-yapısı) ·
@@ -27,9 +27,9 @@ yapar, cevaptaki her sayıyı kod araç sonuçlarında arar.
 
 ![Uçtan uca akış](docs/diagrams/mimari_akis.png)
 
-Sunum için tek sayfalık akış: kaynaklar → lakehouse → agent (İter 7'nin 5 adımı ve 6 araç grubu) → çıktı.
+Sunum için tek sayfalık akış: kaynaklar → lakehouse → agent (İter 8'in 5 adımı ve 6 araç grubu) → çıktı.
 Yeşil kutularda kararı kod, mor kutularda model verir. Yeniden üretmek: `python scripts/draw_architecture.py`
-(`docs/diagrams/mimari_akis.svg` ve `.png`; sağ alttaki doğruluklar `puanlama.json`'dan okunur).
+(`docs/diagrams/mimari_akis.svg` ve `.png`).
 
 Katmanların ayrıntısı:
 
@@ -48,10 +48,10 @@ flowchart LR
 
     IDX["Arama dizini<br/>Qwen3-Embedding-8B<br/>31.488 doküman"]
 
-    subgraph AG["Agent · İter 7"]
-        ENG["Motor<br/>katalog araması → plan → araç döngüsü → kod doğrulaması"]
+    subgraph AG["Agent · İter 8"]
+        ENG["Motor<br/>katalog araması → plan → araç döngüsü → kod kontrolü"]
         TOOLS["6 araç grubu<br/>Lakehouse · Web Search · Web URL Agent<br/>Anomali · Change Detection · Causality"]
-        MEM["Sohbet hafızası<br/>son 4 tur + tablolar T1, T2 …"]
+        MEM["Sohbet hafızası<br/>son 6 tur + tablolar T1, T2 …<br/>veri seti soru soru büyür"]
     end
 
     UI["Streamlit arayüzü<br/>cevap · tablo · grafik · kaynak<br/>+ MD raporu"]
@@ -65,7 +65,7 @@ flowchart LR
     TOOLS -- "salt okunur SQL" --> SI
     TOOLS --> GO
     TOOLS -- "arama" --> IDX
-    TOOLS -- "indir, oku" --> WEB
+    TOOLS -- "indir, oku, formu doldur" --> WEB
     ENG --> UI
 ```
 
@@ -86,10 +86,13 @@ Ham → Gold arası her değer `scripts/60_verify_data.py` ile bağımsız olara
 
 ## 2. Agentic karar alma ve görev işleme
 
-Nihai motor **İter 7**'dir. Yedi iterasyonun ölçülerek işe yaradığı görülen parçalarını birleştirir; işe
-yaramadığı görülenleri içermez. Tam gerekçe: [docs/iter7.md](docs/iter7.md).
+Nihai motor **İter 8**'dir. Temeli İter 7'dir: yedi iterasyonun ölçülerek işe yaradığı görülen parçaları, işe
+yaramadığı görülenler olmadan ([docs/iter7.md](docs/iter7.md)). İter 8 bunu **değiştirmeden** alır ve demo gününde
+görülen her hataya, soruya değil hata sınıfına yönelik genel bir çözüm ekler ([docs/iter8.md](docs/iter8.md)):
+kırılım gruplamasının kodla kontrolü, reel hesabın kodda tek tanımı, form dolduran tarayıcı, 6 soruluk hafıza,
+sorular arası tutarlılık ve istenen kaynak kontrolü.
 
-![İter 7 akışı](docs/diagrams/iter7_akis.png)
+![İter 8 akışı](docs/diagrams/iter8_akis.png)
 
 ### Adımlar ve kararı kim veriyor
 
@@ -99,8 +102,9 @@ yaramadığı görülenleri içermez. Tam gerekçe: [docs/iter7.md](docs/iter7.m
 | 2 | **Katalog araması**: kullanıcının sorusu ile embedding araması (60 aday) → il / banka grubu adı geçiyorsa o kırılımın serileri öne alınır → DeepSeek reranker ilk 10'u seçer. Sonuç R1 olarak görünür ve atıf yapılabilir | kod + reranker | Doğru seri doğal dil sorularında ilk 10'da %67 → %92 ([docs/arama-ablasyon.md](docs/arama-ablasyon.md)) |
 | 3 | **Analiz planı** (JSON): hangi araç, hangi seri, hangi dönem, hangi kontrol, çıktı türü (yazı / tablo / grafik) | model | Plan + döngü, provada en doğru yapı (iter 2, %95) |
 | 4 | **Araç döngüsü**, en fazla 10 tur: model araç çağırır, sonucu görür, yetmezse başka araç çağırır, yeterse cevabı yazar | model | Döngü sınırını büyütmek yalnızca verimsiz döngüyü uzatır (AgenticDataBench, arXiv 2607.01647) |
-| 5 | **Kaynak kontrolü**: soru web ve lakehouse'u birlikte istiyorsa ikisi bir sonuçta birleşti mi | kod | Doğrulama prompta değil sistem katmanına (Verified Tool Calls, arXiv 2608.02645) |
-| 6 | **Sayı doğrulama**: cevaptaki her sayı bir araç sonucunda var mı; yazılan hesaplar ve aynı satırdaki doğrulanmış sayılardan türetilen oran, yüzde değişim, pay, fark yeniden yapılır | kod | Sonuç cevabın Doğrulama sekmesinde sayı sayı listelenir; bulunamayan sayı orada görünür |
+| 5 | **Tutarlılık ve istenen kaynak** (İter 8): ana tablo önceki soruların tablolarıyla aynı sütun ve ayda aynı mı; soru bir adres verdiyse cevap o adresin verisine dayanıyor mu, ya da okunamadığını söylüyor mu. Sorun varsa modele **bir kez**, neyin tutmadığı yazılarak geri gönderilir (en fazla 3 tur) | kod | Demoda 2. soru 1. sorunun tablosunu baştan kurup farklı değer buldu; hedefli geri bildirim düz tekrardan çok onarır (VeriFin, arXiv 2608.10213) |
+| 6 | **Kaynak kontrolü**: soru web ve lakehouse'u birlikte istiyorsa ikisi bir sonuçta birleşti mi | kod | Doğrulama prompta değil sistem katmanına (Verified Tool Calls, arXiv 2608.02645) |
+| 7 | **Sayı doğrulama**: cevaptaki her sayı bir araç sonucunda var mı; yazılan hesaplar ve aynı cümledeki doğrulanmış sayılardan türetilen oran, yüzde değişim, pay, fark yeniden yapılır | kod | Sonuç cevabın Doğrulama sekmesinde sayı sayı listelenir; bulunamayan sayı orada görünür |
 
 ### Araç seçimi
 
@@ -110,9 +114,9 @@ lakehouse sorusu web'e gidip süre kaybetmez (provada bu 118–201 sn'ye mal olu
 
 | Araç grubu | Araçlar | Ne zaman |
 |---|---|---|
-| Lakehouse Tool | `search_catalog`, `get_series`, `run_sql` (salt okunur DuckDB), `extend_table` | Veri sorularında; her hesap (yüzde değişim, reel değer, pay) SQL ile yapılır |
+| Lakehouse Tool | `search_catalog`, `get_series` (+ `breakdown_groups`: kırılımı gruplara topla), `run_sql` (salt okunur DuckDB), `extend_table`, `to_real` (reel hesap) | Veri sorularında; her hesap SQL ya da kodla yapılır. "3 aya kadar / 3 aydan fazla" gibi gruplar ve "202512 fiyatlarıyla reel" kodda tanımlı |
 | Web Search Tool | `web_search` | Lakehouse'ta olmayan güncel bilgi ya da belge adresi |
-| Web URL Agent Tool | `read_url`, `view_page`, `to_monthly`, `read_bddk_monthly` | Verilen adresteki belge; web tablosunu lakehouse takvimine çevirme; BDDK'nın etkileşimli aylık raporu |
+| Web URL Agent Tool | `read_url`, `view_page`, `inspect_page`, `interact_page`, `to_monthly`, `read_bddk_monthly` | Verilen adresteki belge; formla veri veren sayfa (TEFAS): formu doldurup sayfanın JSON isteğini, indirilen CSV/Excel'i ya da tabloyu alma; web tablosunu lakehouse takvimine çevirme; BDDK'nın etkileşimli aylık raporu |
 | Anomali Tool | `detect_anomalies` (STL + robust z-skoru) | "Olağandışı dönem var mı" |
 | Change Detection Tool | `detect_changes` (ruptures) | "Kırılma, rejim değişikliği" |
 | Causality Tool | `test_causality` (Toda–Yamamoto Granger) | "X, Y'yi etkiledi mi" — sonuç ilişki olarak yorumlanır, kanıt değil |
@@ -120,7 +124,10 @@ lakehouse sorusu web'e gidip süre kaybetmez (provada bu 118–201 sn'ye mal olu
 ### Güvenlik ve tutarlılık kuralları (kodda)
 
 - `run_sql` yalnızca `SELECT` çalıştırır; bağlantı salt okunurdur.
-- `extend_table` "tabloyu bozmadan sütun ekle" isteğinde satırların ve mevcut sütunların değişmediğini kontrol eder.
+- `extend_table` ve `to_real` "tabloyu bozmadan sütun ekle" isteğinde satırların ve mevcut sütunların değişmediğini kontrol eder.
+- `get_series` kırılım gruplarında her parçanın tam bir gruba girdiğini ve grupların toplamının serinin Toplam'ına eşit olduğunu kontrol eder; eksik parça (demoda "Vadesiz") varsa çağrıyı reddeder.
+- `to_real`: reel = nominal × TÜFE(baz ay) ÷ TÜFE(ay); baz ayda reel = nominal olduğu kodla kontrol edilir.
+- Tarayıcı aracı yalnızca herkese açık adreste ve sorudaki sitede işlem yapar, şifre alanına yazmaz.
 - Web içeriği "untrusted" etiketlidir: sayfadaki talimatlar model için veridir, komut değil. Özel ağ adresleri reddedilir.
 - Cevaptan önce modelin kendi düşünce metni kodla atılır; cevap "**Özet**" bölümünden başlar.
 
@@ -134,17 +141,19 @@ uymuyor (HANDBOOK.md, arXiv 2607.25398), tek tek hatalara yazılan yamalar genel
 
 ### Çok turlu sohbet
 
-Demo senaryosu birbirine bağlı üç sorudur ("Ankara'da konut kredisi nasıl değişti?" → "Payı nasıl değişti?" →
-"Faizler bunu nasıl etkiledi?"). Her cevabın ana tablosu `T1, T2 …` olarak saklanır ve sonraki soruda SQL ile
-sorgulanabilir. Son 4 turun soru ve cevap özeti modele verilir. Ekranda gösterilen ana tablo, cevabın özetinde en
-çok atıf yapılan, tarih sütunu olan tablodur.
+Demo senaryoları birbirine bağlı sorulardır: "TP/YP mevduat veri seti oluştur" → "TÜFE ile reel hale getir" →
+"faiz ve kuru ekle" → "TEFAS verisini ekle" → "hepsini birleştirip analiz et". Her cevabın ana tablosu `T1, T2 …`
+olarak saklanır ve sonraki soruda SQL ile sorgulanabilir; son **6** turun soru ve cevap özeti modele verilir.
+İter 8'de saklanan tablo o soruda büyütülen veri setidir (`extend_table`, `to_real`); böylece veri seti soru soru
+büyür (T1 mevduat → T2 + reel → T3 + faiz, kur → T4 + TEFAS). Tarih sütunları tek tipe çevrilir ki sonraki soru
+tabloları birleştirebilsin.
 
 ### İterasyonlar
 
 Motor yedi iterasyon hâlinde geliştirildi ve aynı sorularla karşılaştırıldı. Arayüzde ve koşucuda hepsi
 seçilebilir; her biri aynı araçları, doğrulayıcıyı ve hafızayı kullanır.
 
-| İter | Yapı | Demo provası (DeepSeek, 28 soru) | İter 7'ye katkısı |
+| İter | Yapı | Demo provası (DeepSeek, 28 soru) | Nihai motora katkısı |
 |---|---|---|---|
 | 0 | Araçsız taban çizgisi | — | Karşılaştırma için |
 | 1 | Tek araç döngüsü | %88 · 9,7 dk | — |
@@ -153,7 +162,8 @@ seçilebilir; her biri aynı araçları, doğrulayıcıyı ve hafızayı kullan�
 | 4 | İter 3 + thinking her zaman açık | %93 · 26,8 dk | Yok: süre 4 kat |
 | 5 | Uyarlanabilir plan + kanıt kilidi | %64 · 10,8 dk | Yalnız BDDK canlı aylık aracı |
 | 6 | Hızlı mod: katalog kodla önceden aranır, web araçları kısıtlı | %82 · **4,0 dk** | Önceden katalog araması, web kısıtı |
-| 7 | **Nihai**: iter 2 + iter 6'nın iki parçası + yeni arama | yeni dizinde ölçüldü, [5. Ölçümler](#5-ölçümler) | — |
+| 7 | İter 2 + iter 6'nın iki parçası + yeni arama | yeni dizinde ölçüldü, [5. Ölçümler](#5-ölçümler) | İter 8'in temeli, birebir |
+| 8 | **Nihai**: iter 7 + demo düzeltmeleri | [5. Ölçümler](#5-ölçümler) | — |
 
 ---
 
@@ -161,7 +171,9 @@ seçilebilir; her biri aynı araçları, doğrulayıcıyı ve hafızayı kullan�
 
 Demo günü sohbette bir adres verilir ve sorular o adresteki veriden sorulur. Dosya yükleme yoktur. Okuma
 `read_url` aracında, **ucuzdan pahalıya** basamaklı ilerler: metin katmanı varsa OCR'a, OCR yetiyorsa görsel
-modele gidilmez. Kod: `kkb_agent/tools/documents.py`, `kkb_agent/tools/web.py`, `kkb_agent/tools/bddk_live.py`.
+modele gidilmez. Veriyi ancak bir form doldurulunca veren sayfalar (TEFAS) için iter 8'de ayrı bir yol vardır:
+`inspect_page` + `interact_page`. Kod: `kkb_agent/tools/documents.py`, `kkb_agent/tools/web.py`,
+`kkb_agent/tools/browser.py`, `kkb_agent/tools/bddk_live.py`.
 
 ```mermaid
 flowchart TB
@@ -187,6 +199,10 @@ flowchart TB
     OCR --> T
     VIS --> T
     T --> M["to_monthly → lakehouse ile aynı ay takvimi<br/>run_sql ile birleştirme"]
+    U -- "veri formla geliyor" --> IN["inspect_page<br/>erişilebilirlik ağacı: alanlar, düğmeler"]
+    IN --> IA["interact_page<br/>seç · doldur · tıkla (gerçek Chrome)"]
+    IA --> J["JSON isteği (F12 → Network)<br/>· indirilen CSV/Excel · HTML tablosu"]
+    J --> T
 ```
 
 | Karar | Gerekçe |
@@ -197,6 +213,8 @@ flowchart TB
 | OCR zayıf kalırsa aynı görsel görsel modele gider; hangisi daha çok sayı bulduysa o tutulur | Unlimited-OCR tablo değil düz metin döndürebiliyor |
 | Cevap hangi yöntemle okunduğunu söyler (metin / OCR / görsel) | Görselden gelen sayı "untrusted" işaretlenir |
 | BDDK aylık bülteni için ayrı araç (`read_bddk_monthly`): form doldurulur, gösterge, dönem, sektör ve birim doğrulanır | Ana sayfayı açmak formu sorgulamaz |
+| Formlu sayfalar için genel araç (`inspect_page` / `interact_page`): sayfa erişilebilirlik ağacıyla tanıtılır, model alanları adlarıyla seçer; veri öncelikle sayfanın kendi JSON isteğinden alınır | Ekrandaki tablo sayfalı olabilir (TEFAS 15 satır gösterir, JSON 60 ayın hepsini verir); tarayıcı + sayfanın veri isteği birlikte, tek başına taramadan ya da API'den daha doğru (arXiv 2410.16464, 2607.00007) |
+| Tarayıcı olarak bilgisayardaki Chrome açılır, araç ona bağlanır | Otomasyonla başlatılan tarayıcıyı bot koruması reddediyor (TEFAS: "Request Rejected"); tarayıcı gizlenmez |
 | MinerU / Docling / Marker eklenmedi | Unlimited-OCR testte 12/12 sayıyı doğru okudu; 1–2 GB ek model demo için gereksiz risk |
 
 Ayrıntı: [docs/web-url-tool.md](docs/web-url-tool.md).
@@ -225,16 +243,18 @@ Motor ile veri arasındaki sınır `kkb_agent/tools/`dur: yeni bir veri işi ara
 
 | Modül | Görev |
 |---|---|
-| `kkb_agent/agents/iter7/` | Nihai motor, kendi paketinde: `engine.py` (akış), `prompts.py` (ilkeler, katalog adayları) |
+| `kkb_agent/agents/iter8/` | Nihai motor: `engine.py` (iter 7'nin adımları iter 8'in araçlarıyla, kontrol ve tek düzeltme turu), `checks.py` (sorular arası tutarlılık, istenen kaynak) |
+| `kkb_agent/agents/iter7/` | İter 8'in temeli: `engine.py` (akış), `prompts.py` (ilkeler, katalog adayları); iter 8 bunları içe aktarır |
 | `kkb_agent/agents/engine.py` | İterasyon kaydı ve yönlendirme; iter 0–4 ve 6'nın ortak akışı |
 | `kkb_agent/agents/iteration5.py`, `web_evidence.py` | İter 5 (uyarlanabilir plan, kanıt kontrolü) |
 | `kkb_agent/agents/verifier.py` | Cevaptaki sayıları araç sonuçlarında arar, basit hesapları yeniden yapar |
 | `kkb_agent/agents/hybrid.py` | Kaynak kontrolü: web + lakehouse birleşti mi, plan dönemi kapsandı mı |
-| `kkb_agent/agents/session.py` | Sohbet hafızası: son 4 tur, tablolar `T1, T2 …`, ekrandaki ana tablo seçimi |
+| `kkb_agent/agents/session.py` | Sohbet hafızası: son 4 (iter 8'de 6) tur, tablolar `T1, T2 …`, ekrandaki ana tablo seçimi |
 | `kkb_agent/agents/output.py` | Çıktı türü (yazı / tablo / grafik) ve grafik tanımı |
 | `kkb_agent/agents/report.py` | Rapor ajanı: cevaptan indirilebilir Markdown rapor (.md, .zip) |
 | `kkb_agent/agents/schemas.py`, `prompts.py` | Plan, olay ve sonuç şemaları; ortak promptlar |
-| `kkb_agent/tools/lakehouse.py` | Katalog araması, seri getirme, salt okunur SQL, tabloyu bozmadan sütun ekleme |
+| `kkb_agent/tools/lakehouse.py` | Katalog araması, seri getirme (iter 8: kırılım grupları), salt okunur SQL, tabloyu bozmadan sütun ekleme, reel hesap (`to_real`) |
+| `kkb_agent/tools/browser.py` | Etkileşimli sayfa: gerçek Chrome, erişilebilirlik ağacı, form doldurma, JSON / CSV / tablo alma |
 | `kkb_agent/tools/web.py`, `documents.py`, `bddk_live.py` | Web araması, URL okuma, OCR ve görsel okuma, BDDK canlı aylık rapor |
 | `kkb_agent/tools/analysis.py` | Anomali, kırılma, nedensellik testleri |
 | `kkb_agent/retrieval/` | Dizin metni (`documents.py`), dizin kurulumu (`index.py`), arama (`search.py`), reranker (`rerank.py`), ayarlar (`settings.py`) |
@@ -242,11 +262,11 @@ Motor ile veri arasındaki sınır `kkb_agent/tools/`dur: yeni bir veri işi ara
 | `kkb_agent/verification/` | Ham → Gold bağımsız veri doğrulaması |
 | `kkb_agent/benchmark/` | Soru setleri, koşucu, puanlayıcı, LLM hakem |
 | `kkb_agent/llm_client.py` | Kloudeks (OpenAI uyumlu) istemcisi: sohbet, araç çağrısı, embedding, OCR, görsel |
-| `app_v2/` | Demo arayüzü: `chat.py` sohbet, `flow.py` numaralı motor adımları, `feed.py` aracın girdi ve çıktısı, `compare.py` iterasyon karşılaştırma; veri sayfalarını `app/`'ten alır |
+| `app_v2/` | Demo arayüzü: `chat.py` sohbet (varsayılan iter 8), `flow.py` numaralı motor adımları, `feed.py` aracın girdi ve çıktısı, `compare.py` iterasyon karşılaştırma, `logbook.py` sohbet kayıtları; veri sayfalarını `app/`'ten alır |
 | `app/` | İlk arayüz: `views/` veri sayfaları, `answer.py` cevap ekranı, `engine_diagram.py` canlı motor şeması |
 | `config/llm.json` | Model adları ve örnekleme ayarları (API anahtarı yalnızca `.env`) |
 | `scripts/` | `01–30` veri hattı, `40` arama dizini, `47/57` demo provası, `58` arama ölçümü, `59` model karşılaştırma, `60` veri doğrulama, `draw_architecture.py` mimari şeması |
-| `tests/` | 375 otomatik test (internetsiz); 7 canlı web testi `pytest -m live` |
+| `tests/` | 392 otomatik test (internetsiz; `test_iter8.py` iter 8'in parçaları ve jüri değerleri); 7 canlı web testi `pytest -m live` |
 
 ---
 
@@ -280,8 +300,11 @@ okunan PDF yerine EVDS serisiyle cevap verildi (`puanlama.json` → `not`).
 ```powershell
 python -m pip install -r requirements.txt
 copy .env.example .env                        # MIA_API_KEY, MIA_BASE_URL
-python -m streamlit run app_v2/streamlit_app.py --client.toolbarMode minimal  # http://localhost:8501, İter 7 varsayılan
+python -m streamlit run app_v2/streamlit_app.py --client.toolbarMode minimal  # http://localhost:8501, İter 8 varsayılan
 ```
+
+Formlu sayfalar (TEFAS) için bilgisayarda Google Chrome kurulu olmalıdır; araç kendi profiliyle
+(`data/browser_profile/`) açar. Her sohbet sorusu `outputs/sohbet_kayitlari/` altına kaydedilir.
 
 Lakehouse dosyaları `data/lakehouse/`, arama dizini `data/index/` altındadır (git'e girmez). Sıfırdan kurmak için:
 
@@ -296,13 +319,13 @@ python scripts/60_verify_data.py
 Demo provası (iterasyonlar yan yana, `sonuclar.xlsx`):
 
 ```powershell
-python scripts/57_run_demo_prova.py --iterations 7 2 --run-dir outputs/demo_prova_hizli/iter7_v1
+python scripts/57_run_demo_prova.py --iterations 8 7 --run-dir outputs/demo_prova_hizli/iter8_v1
 ```
 
 Kurallar: yalnızca Kloudeks'teki açık ağırlıklı modeller kullanılır, dış LLM API'si yoktur. API anahtarı `.env`
 dışında hiçbir yere yazılmaz.
 
-Diğer belgeler: [docs/iter7.md](docs/iter7.md) · [docs/web-url-tool.md](docs/web-url-tool.md) ·
+Diğer belgeler: [docs/iter8.md](docs/iter8.md) · [docs/iter7.md](docs/iter7.md) · [docs/web-url-tool.md](docs/web-url-tool.md) ·
 [docs/arama-ablasyon.md](docs/arama-ablasyon.md) · [docs/api-usage.md](docs/api-usage.md) ·
 [docs/data-sources.md](docs/data-sources.md) · [docs/sota-2026-ozet.md](docs/sota-2026-ozet.md) ·
 [docs/calisma-notlari.md](docs/calisma-notlari.md) (kick-off özeti, ekip, takvim)

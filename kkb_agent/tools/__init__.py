@@ -27,7 +27,8 @@ def functions_of(group: str) -> list[str]:
 
 def tool_name(function: str) -> str:
     """'read_url' -> 'Web URL Agent Tool · read_url'; a name the model made up stays as it is."""
-    tool = TOOLS.get(function)
+    from kkb_agent.tools.browser import TOOLS as BROWSER_TOOLS   # iteration 8's own tools, named the same way
+    tool = TOOLS.get(function) or next((t for t in BROWSER_TOOLS if t.name == function), None)
     return f"{tool.group} · {function}" if tool else function
 
 

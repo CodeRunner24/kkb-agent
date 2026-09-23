@@ -10,7 +10,7 @@ LAYER_ORDER = ("raw", "bronze", "silver", "gold", "meta", "web")
 LAKE_TABLE = re.compile(r"\b(gold|silver|bronze|meta)\.\w+")
 SERIES_ID = re.compile(r"\b(?:evds|bddk_monthly|bddk_weekly|bddk_finturk):[A-Za-z0-9._:\-]*[A-Za-z0-9_]")
 WORD = re.compile(r"\b[a-z][a-z0-9_]{3,}\b")   # gold column candidates in SQL; checked against the catalog
-WEB_TOOLS = ("web_search", "read_url", "view_page", "to_monthly")
+WEB_TOOLS = ("web_search", "read_url", "view_page", "to_monthly", "inspect_page", "interact_page")
 TOOL_TABLES = {   # tools that read fixed tables (kkb_agent.tools.lakehouse)
     "get_series": ("silver.series", "silver.observations", "silver.observations_monthly"),
     "search_catalog": ("silver.series", "gold.housing_finance_monthly_columns"),

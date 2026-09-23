@@ -1,9 +1,9 @@
-"""Draw the end-to-end architecture of iteration 7 as a 16:9 slide: docs/diagrams/mimari_akis.svg and .png.
+"""Draw the end-to-end architecture of iteration 8 as a 16:9 slide: docs/diagrams/mimari_akis.svg and .png.
 
     python scripts/draw_architecture.py
 
 The SVG is written by hand (fixed coordinates) so the slide stays readable; Playwright turns it into a 2x PNG.
-The numbers on the slide come from outputs/demo_prova_hizli/kiyas_v3dizin_iter2567/puanlama.json.
+The scenario results are the connected demo questions on iteration 8; the rehearsal score is iteration 7's (puanlama.json).
 """
 import json
 from pathlib import Path
@@ -12,6 +12,8 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "diagrams"
 SCORES = ROOT / "outputs" / "demo_prova_hizli" / "kiyas_v3dizin_iter2567" / "puanlama.json"
+# The demo's connected scenarios, asked word for word on iteration 8 (outputs/sohbet_kayitlari/test_iter8_*).
+SCENARIOS = (("Mevduat → reel → faiz → TEFAS", "5/5"), ("Taşıt kredisi → faiz", "2/2"))
 W, H = 1920, 1080
 FONT = "Segoe UI, Arial, sans-serif"
 
@@ -79,7 +81,7 @@ def draw() -> str:
     deepseek, qwen = runs[("deepseek", 7)], runs[("qwen", 7)]
 
     # title
-    text(40, 62, "KKB Agentic Analiz · uçtan uca akış (İter 7)", 34, 700)
+    text(40, 62, "KKB Agentic Analiz · uçtan uca akış (İter 8)", 34, 700)
     text(40, 98, "Model rakam uydurmaz: model planlar ve araç seçer, veriyi DuckDB getirir, hesabı SQL yapar, "
                  "cevaptaki her sayıyı kod kaynağında arar.", 18, 400, MUTED)
 
@@ -110,11 +112,11 @@ def draw() -> str:
     arrow("M270 370 C300 370 300 290 334 286")
 
     # 3 agent
-    section(752, 200, "Agent · İter 7 · DeepSeek-V4.1-Flash")
+    section(752, 200, "Agent · İter 8 · DeepSeek-V4.1-Flash")
     box(630, 215, 980, 700, ("#94A3B8", "#FFFFFF"), radius=14, width=1.5)
     box(650, 128, 560, 58, USER, radius=29)
     text(930, 153, "💬 Kullanıcı sorusu", 17, 600, USER[0], "middle")
-    text(930, 175, "+ sohbet hafızası: son 4 tur, tablolar T1, T2 …", 13.5, 400, INK, "middle")
+    text(930, 175, "+ sohbet hafızası: son 6 tur, veri seti soru soru büyür (T1, T2 …)", 13.5, 400, INK, "middle")
     arrow("M736 186 L736 238")
 
     steps = [
@@ -124,7 +126,8 @@ def draw() -> str:
          ("KOD + RERANKER", CODE)),
         ("③ Analiz planı", ["JSON: araç, seri,", "dönem, kontrol,", "çıktı türü"], ("MODEL", MODEL)),
         ("④ Araç döngüsü", ["araç çağır → sonucu", "gör → yeterse yaz", "en fazla 10 tur"], ("MODEL", MODEL)),
-        ("⑤ Doğrulama", ["kaynaklar birleşti mi", "her sayı bir araç", "sonucunda / hesapta mı"], ("KOD", CODE)),
+        ("⑤ Kod kontrolü", ["önceki tabloyla tutarlı", "istenen adres kullanıldı", "her sayı araç sonucunda"],
+         ("KOD", CODE)),
     ]
     for i, (title, lines, tag) in enumerate(steps):
         x = 650 + i * 192
@@ -137,12 +140,13 @@ def draw() -> str:
     text(1300, 438, "çağrı ⇄ sonuç", 13, 600, MODEL[0])
     box(650, 460, 690, 435, ("#CBD5E1", "#F8FAFC"), radius=12, width=1.5)
     text(668, 488, "6 araç grubu · JSON şemalı function calling", 16, 600, INK)
-    card(668, 505, 320, 110, DATA, "Lakehouse Tool", ["search_catalog · get_series", "run_sql (salt okunur SELECT)",
-                                                     "extend_table (tabloyu bozmadan)"], size=13.5)
-    card(668, 632, 320, 150, WEB, "Web URL Agent Tool *", ["read_url: ucuzdan pahalıya", "metin → OCR (Unlimited-OCR)",
-                                                          "→ görsel model (Qwen3.8-27B)",
+    card(668, 505, 320, 110, DATA, "Lakehouse Tool", ["search_catalog · get_series (+ gruplar)",
+                                                     "run_sql (salt okunur) · extend_table",
+                                                     "to_real: reel hesap kodda"], size=13.5)
+    card(668, 628, 320, 176, WEB, "Web URL Agent Tool *", ["read_url: ucuzdan pahalıya", "metin → OCR → görsel model",
+                                                          "inspect / interact_page: formu", "doldur → JSON · CSV · tablo",
                                                           "to_monthly · read_bddk_monthly"], size=13.5)
-    card(668, 798, 320, 80, WEB, "Web Search Tool *", ["güncel bilgi, belge adresi"], size=13.5)
+    card(668, 816, 320, 68, WEB, "Web Search Tool *", ["güncel bilgi, belge adresi"], size=13.5)
     card(1008, 505, 314, 86, ANALYSIS, "Anomali Tool", ["STL + robust z-skoru"], size=13.5)
     card(1008, 605, 314, 86, ANALYSIS, "Change Detection Tool", ["kırılma, rejim değişikliği (ruptures)"], size=13.5)
     card(1008, 705, 314, 86, ANALYSIS, "Causality Tool", ["Toda–Yamamoto Granger", ], size=13.5)
@@ -154,7 +158,7 @@ def draw() -> str:
     box(1360, 460, 230, 435, CODE, radius=12)
     text(1376, 488, "Kodda, promptta değil", 16, 600, CODE[0])
     rules = [("run_sql yalnızca", "SELECT, salt okunur"), ("web içeriği", "“untrusted” veri"),
-             ("özel ağ adresi", "reddedilir"), ("“Özet”ten önceki", "düşünce metni atılır"),
+             ("kırılım grupları", "toplamı = Toplam"), ("reel = nominal ×", "TÜFE(baz) ÷ TÜFE(ay)"),
              ("veri bilgisi (birim,", "dönem) araç sonucunda"), ("promptta 3 genel ilke,", "hataya göre kural yok")]
     for i, (first, second) in enumerate(rules):
         y = 522 + i * 62
@@ -183,15 +187,15 @@ def draw() -> str:
     text(1540, 104, "sonraki soru: önceki tablolar T1, T2 … SQL ile", 13, 600, USER[0], "middle")
 
     box(1660, 705, 220, 210, ("#CBD5E1", "#F8FAFC"), radius=12, width=1.5)
-    text(1676, 732, "Demo provası · 28 soru", 15, 600, INK)
-    for i, (name, run) in enumerate((("DeepSeek", deepseek), ("Qwen", qwen))):
-        y = 770 + i * 70
-        accuracy = f"%{run['dogruluk']:.1f}".replace(".", ",")
-        minutes = f"{run['toplam_dk']:.1f}".replace(".", ",")
-        text(1676, y, name, 14, 600, MUTED)
-        text(1676, y + 30, accuracy, 26, 700, CODE[0])
-        text(1778, y + 30, f"{minutes} dk", 16, 600, INK)
-    text(1676, 905, "İter 7 · yeni dizin", 12.5, 400, MUTED)
+    text(1676, 732, "Bağlı demo senaryoları", 15, 600, INK)
+    for i, (name, result) in enumerate(SCENARIOS):
+        y = 770 + i * 58
+        text(1676, y, name, 13.5, 600, MUTED)
+        text(1676, y + 28, result, 24, 700, CODE[0])
+        text(1760, y + 28, "soru doğru", 14, 600, INK)
+    accuracy = f"%{deepseek['dogruluk']:.1f}".replace(".", ",")
+    text(1676, 888, f"İter 7 provası (28 soru): {accuracy}", 12.5, 400, MUTED)
+    text(1676, 905, "İter 8 · DeepSeek", 12.5, 400, MUTED)
 
     # legend
     legend = [("kod karar verir", CODE), ("model karar verir", MODEL), ("veri", DATA), ("web / belge", WEB),
@@ -201,7 +205,7 @@ def draw() -> str:
         box(x, 962, 22, 16, colors, radius=4)
         text(x + 30, 975, label, 14, 400, MUTED)
         x += 50 + len(label) * 7.6
-    text(1880, 975, "Kod: kkb_agent/agents/iter7/ · araçlar: kkb_agent/tools/", 13, 400, MUTED, "end")
+    text(1880, 975, "Kod: kkb_agent/agents/iter8/ · araçlar: kkb_agent/tools/", 13, 400, MUTED, "end")
 
     defs = (f'<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
             f'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>')

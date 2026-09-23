@@ -21,7 +21,7 @@ from kkb_agent.agents import engine
 
 ROOT = Path(__file__).resolve().parents[1]
 GRADING = ROOT / "outputs" / "demo_prova_hizli" / "kiyas_v3dizin_iter2567" / "puanlama.json"
-DEFAULT_ITERATIONS = [2, 6, 7]
+DEFAULT_ITERATIONS = [2, 7, 8]
 OWN_QUESTION = "Kendi sorum"
 MARK = {"D": "✓", "K": "½", "Y": "✗", "-": "–"}
 STYLE = """<style>
@@ -64,8 +64,8 @@ def _layouts(available: dict[str, str]) -> dict[str, list[tuple[int, str]]]:
     first, *rest = list(available)
     second = rest[0] if rest else first
     return {"Aynı model, farklı iterasyon": [(n, first) for n in DEFAULT_ITERATIONS],
-            "Aynı iterasyon, iki model": [(7, first), (7, second)],
-            "İter 2 ve 7, iki model": [(2, first), (7, first), (2, second), (7, second)]}
+            "Aynı iterasyon, iki model": [(8, first), (8, second)],
+            "İter 7 ve 8, iki model": [(7, first), (8, first), (7, second), (8, second)]}
 
 
 def _column_choices(available: dict[str, str]) -> list[tuple[int, str]]:
@@ -82,7 +82,7 @@ def _column_choices(available: dict[str, str]) -> list[tuple[int, str]]:
     choices = []
     for index, column in enumerate(st.columns(count)):
         with column:
-            st.session_state.setdefault(f"v2c_iter_{index}", 7)
+            st.session_state.setdefault(f"v2c_iter_{index}", 8)
             st.session_state.setdefault(f"v2c_model_{index}", list(available)[0])
             iteration = st.selectbox(f"Sütun {index + 1} · iterasyon", list(engine.ITERATIONS),
                                      format_func=answer.iteration_label, key=f"v2c_iter_{index}")

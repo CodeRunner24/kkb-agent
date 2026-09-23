@@ -47,7 +47,7 @@ def nodes(iteration: int, thinking: bool = False, vision: bool = True, events: l
     """Iteration 7: (steps, tools). Other iterations: the first UI's nodes without the steps they skip.
 
     model: the run's model, which also reranks the catalog search (the diagram names it)."""
-    if iteration != 7:
+    if iteration not in (7, 8):   # iteration 8 is iteration 7's steps
         shown = first.pipeline_nodes(iteration, thinking, result=result, events=events, running=running, vision=vision)
         return [node for node in shown if node.status != "skipped"]
     model = model or (result.execution.get("model", "") if result is not None and hasattr(result, "execution") else "")

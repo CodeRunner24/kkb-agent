@@ -362,3 +362,185 @@ TOOLS = [
          "sütunlar kodla korunur. 'Tabloyu bozmadan', 'yeni sütun olarak ekle' isteklerinde bunu kullan.",
          ExtendTableArgs, extend_table),
 ]
+
+
+# --- get_series with breakdown groups (iteration 8) -------------------------------------------------
+# A question may ask for a breakdown summed into groups ("3 aya kadar" and "3 aydan fazla" vadeli mevduat).
+# The model once left "Vadesiz" out of both groups (demo, 2023-06: 3.140.061 instead of 4.309.878). Governed
+# definitions checked by code (GROUND, arXiv 2608.26157): every part of the breakdown must go into exactly one
+# group, and the groups must add up to the series' own Toplam, or the call is refused with what is missing.
+
+TOTAL_PART = "Toplam"
+GROUPS_HELP = ("Kırılımı gruplara topla: {grup adı: [kırılım değerleri]}. Her kırılım değeri (Toplam hariç) "
+               "tam bir gruba girmeli; kod grupların toplamını serinin Toplam'ıyla karşılaştırır. Örn. "
+               "{\"3 aya kadar\": [\"Vadesiz\", \"1 Aya Kadar\", \"1-3 Ay Arası\"], \"3 aydan fazla\": [...]}")
+
+
+class GetSeriesGroupedArgs(GetSeriesArgs):
+    breakdown_groups: dict[str, list[str]] | None = Field(None, description=GROUPS_HELP)
+
+
+def _breakdown_parts(series_id: str) -> list[str]:
+    with connect(read_only=True) as con:
+        row = con.execute("SELECT dimensions FROM silver.series WHERE series_id = ?", [series_id]).fetchone()
+    if row is None:
+        raise ToolError(f"Katalogda olmayan seri: {series_id}. Önce search_catalog ile ara.")
+    return [v for v in (json.loads(row[0] or "{}").get("breakdown") or []) if v]
+
+
+def get_series_grouped(args: GetSeriesGroupedArgs, workspace) -> ToolOutput:
+    plain = GetSeriesArgs(**args.model_dump(exclude={"breakdown_groups"}))
+    if not args.breakdown_groups:
+        output = get_series(plain, workspace)
+        notes = []
+        for series_id in dict.fromkeys(args.series_ids):
+            parts = [p for p in _breakdown_parts(series_id) if p != TOTAL_PART]
+            if len(parts) > 1:
+                notes.append(f"- {series_id} kırılımları: {', '.join(parts)}; bunların toplamı {TOTAL_PART}. "
+                             f"Gruplara toplamak için breakdown_groups kullan.")
+        if notes:
+            output.summary += "\n" + "\n".join(notes)
+        return output
+    if len(set(args.series_ids)) != 1:
+        raise ToolError("breakdown_groups tek bir seriyle kullanılır; diğer serileri ayrı get_series ile getir.")
+    series_id = args.series_ids[0]
+    parts = [p for p in _breakdown_parts(series_id) if p != TOTAL_PART]
+    if not parts:
+        raise ToolError(f"{series_id} serisinin kırılımı yok; breakdown_groups kullanılamaz.")
+    by_name = {p.casefold(): p for p in parts}
+    placed: dict[str, str] = {}
+    unknown, twice = [], []
+    for group, members in args.breakdown_groups.items():
+        for member in members:
+            part = by_name.get(member.strip().casefold())
+            if part is None:
+                unknown.append(member)
+            elif part in placed:
+                twice.append(part)
+            else:
+                placed[part] = group
+    missing = [p for p in parts if p not in placed]
+    if unknown or twice or missing:
+        problems = ([f"bilinmeyen: {', '.join(unknown)}"] if unknown else []) + \
+                   ([f"iki gruba girmiş: {', '.join(twice)}"] if twice else []) + \
+                   ([f"hiçbir gruba girmemiş: {', '.join(missing)}"] if missing else [])
+        raise ToolError(f"Gruplar kırılımı tam bölmüyor ({'; '.join(problems)}). {series_id} kırılımları: "
+                        f"{', '.join(parts)}; her biri tam bir gruba girmeli ki gruplar toplamı {TOTAL_PART}'ı versin.")
+
+    frames, sources, first_summary = {}, [], ""
+    for part in [*parts, TOTAL_PART]:
+        output = get_series(plain.model_copy(update={"series_ids": [series_id], "breakdown": part}), workspace)
+        key = find_date_column(output.table)
+        frames[part] = output.table.set_index(key)[series_id]
+        sources += output.sources[:1]
+        first_summary = first_summary or output.summary.splitlines()[0]
+    table = pd.DataFrame(frames)
+    grouped = pd.DataFrame({f"{series_id} {group}": table[[p for p, g in placed.items() if g == group]].sum(axis=1, min_count=1)
+                            for group in args.breakdown_groups})
+    grouped[f"{series_id} {TOTAL_PART}"] = table[TOTAL_PART]
+    gap = (grouped.iloc[:, :-1].sum(axis=1) - grouped.iloc[:, -1]).abs()
+    worst = float((gap / grouped.iloc[:, -1].abs()).max()) if len(gap) else 0.0
+    check = (f"Kontrol: gruplar toplamı {TOTAL_PART}'a eşit (en büyük fark {gap.max():,.0f}, yuvarlama)."
+             if worst < 0.001 else f"UYARI: gruplar toplamı {TOTAL_PART}'tan en fazla %{worst * 100:.2f} ayrılıyor.")
+    grouped = grouped.reset_index()
+    membership = "; ".join(f"{group} = {' + '.join(p for p, g in placed.items() if g == group)}"
+                           for group in args.breakdown_groups)
+    labels = {f"{series_id} {group}": group for group in args.breakdown_groups}
+    labels[f"{series_id} {TOTAL_PART}"] = TOTAL_PART
+    summary = f"{first_summary}\nGruplar ({series_id}): {membership}. {check}"
+    return ToolOutput(summary=summary, table=grouped, sources=sources,
+                      chart={"x": grouped.columns[0], "y": list(grouped.columns[1:-1])},
+                      extra={"labels": labels, "groups": {g: [p for p, x in placed.items() if x == g]
+                                                          for g in args.breakdown_groups}})
+
+
+GET_SERIES_GROUPED = Tool(
+    "get_series", GROUP,
+    "Seri kimlikleriyle zaman serisi verisini getirir; birden fazla seri tarihe göre yan yana hizalanır. "
+    "Kırılımlı bir seriyi gruplara toplamak için breakdown_groups kullan (kod her kırılımın bir gruba girdiğini "
+    "ve toplamın tuttuğunu kontrol eder).", GetSeriesGroupedArgs, get_series_grouped)
+
+
+# --- to_real: amounts at one month's prices (iteration 8) ----------------------------------------------
+# The demo's connected questions deflated by hand in SQL and mixed it up across turns: the base (the 2025
+# average instead of 2025-12) and the direction (dividing by a column that was built as a multiplier). One
+# governed definition, computed by code (GROUND, arXiv 2608.26157): real = nominal × CPI(base month) ÷ CPI(month),
+# so at the base month real equals nominal, which code checks.
+
+CPI_SERIES = "evds:TP.TUKFIY2025.GENEL"
+
+
+class ToRealArgs(BaseModel):
+    table_id: str = Field(pattern=r"^[RT]\d+$", description="Aylık tarih sütunu olan tablo (T1, R3 …); bozulmadan korunur")
+    columns: list[str] = Field(min_length=1, description="Reel hale getirilecek nominal tutar sütunları")
+    base_month: str = Field(pattern=PERIOD, description="Hangi ayın fiyatlarıyla (YYYY-MM), örn. '2025-12' = 202512 fiyatlarıyla")
+    cpi_series: str = Field(CPI_SERIES, description="Fiyat endeksi serisi; boşsa TÜFE Genel Endeks (2025=100, TCMB EVDS)")
+
+
+def to_real(args: ToRealArgs, workspace) -> ToolOutput:
+    parent = workspace.get(args.table_id)
+    table = parent.output.table
+    key = find_date_column(table)
+    if key is None:
+        raise ToolError(f"{args.table_id} tablosunda tarih sütunu yok; reel hesap aylık tarih ister.")
+    missing = [c for c in args.columns if c not in table.columns]
+    if missing:
+        raise ToolError(f"{args.table_id} tablosunda olmayan sütun: {', '.join(missing)}. Sütunlar: {', '.join(map(str, table.columns))}")
+    months = pd.to_datetime(table[key]).dt.to_period("M")
+    base = pd.Period(args.base_month, freq="M")
+    with connect(read_only=True) as con:
+        cpi = con.execute("SELECT month, value FROM silver.observations_monthly WHERE series_id = ? ORDER BY month",
+                          [args.cpi_series]).df()
+        name = con.execute("SELECT name_tr FROM silver.series WHERE series_id = ?", [args.cpi_series]).fetchone()
+    if cpi.empty:
+        raise ToolError(f"{args.cpi_series} aylık fiyat endeksi bulunamadı.")
+    index = pd.Series(cpi["value"].to_numpy(), index=pd.to_datetime(cpi["month"]).dt.to_period("M"))
+    if base not in index.index:
+        raise ToolError(f"{args.cpi_series} için {base} değeri yok (son ay {index.index.max()}).")
+    gaps = sorted({str(m) for m in months if m not in index.index})
+    if gaps:
+        raise ToolError(f"Fiyat endeksinde olmayan aylar: {', '.join(gaps[:12])}; bu aylar reel hale getirilemez.")
+    factor = index[base] / months.map(index).astype(float).to_numpy()   # CPI(base) ÷ CPI(month)
+    tag = f"{base.year}{base.month:02d}"
+    added = {}
+    for column in args.columns:
+        nominal = pd.to_numeric(table[column], errors="coerce")
+        if nominal.isna().all():
+            raise ToolError(f"'{column}' sayısal değil.")
+        added[f"{column}_reel_{tag}"] = nominal.to_numpy() * factor
+    added[f"tufe_{tag}_carpani"] = factor
+    clash = [c for c in added if c in table.columns]
+    if clash:
+        raise ToolError(f"Bu sütunlar tabloda zaten var: {', '.join(clash)}; önceki reel sütunları kullan.")
+    result = table.assign(**added)
+
+    at_base = months == base   # at the base month real equals nominal
+    if at_base.any():
+        worst = max(float(abs(result.loc[at_base, f"{c}_reel_{tag}"] - pd.to_numeric(table.loc[at_base, c])).max())
+                    for c in args.columns)
+        if worst > 1e-6:
+            raise ToolError("İç kontrol tutmadı: baz ayda reel ≠ nominal.")
+    example_row = int(len(table) // 2)
+    column = args.columns[0]
+    example = (f"Örnek {months.iloc[example_row]}: {table[column].iloc[example_row]:,.2f} × ({index[base]:.6f} ÷ "
+               f"{index[months.iloc[example_row]]:.6f}) = {result[f'{column}_reel_{tag}'].iloc[example_row]:,.2f}")
+    labels = dict(parent.output.extra.get("labels", {}))
+    for c in args.columns:
+        labels[f"{c}_reel_{tag}"] = f"{labels.get(c, c)}, reel ({base} fiyatlarıyla)"
+    labels[f"tufe_{tag}_carpani"] = f"Çarpan: TÜFE({base}) ÷ TÜFE(ay)"
+    summary = (f"{args.table_id} korundu ({len(table)} satır, mevcut sütunlar değişmedi). Reel hesap: reel = nominal × "
+               f"TÜFE({base}) ÷ TÜFE(ay); TÜFE({base}) = {index[base]:.6f} ({name[0] if name else args.cpi_series}, "
+               f"{args.cpi_series}). Eklenen sütunlar: {', '.join(added)}. "
+               + (f"Kontrol: {base} ayında reel = nominal. " if at_base.any() else "")
+               + example.replace(",", "X").replace(".", ",").replace("X", "."))
+    sources = [*parent.output.sources, Source(f"TCMB EVDS · {args.cpi_series}", "reel hesap: nominal × TÜFE(baz) ÷ TÜFE(ay)")]
+    numeric = [c for c in added if not c.startswith("tufe_")]
+    return ToolOutput(summary=summary, table=result, sources=sources, chart={"x": key, "y": numeric[:6]},
+                      extra={"parent": args.table_id, "added": list(added), "labels": labels, "base_month": str(base)})
+
+
+TO_REAL = Tool(
+    "to_real", GROUP,
+    "Tutarları enflasyondan arındırır: seçilen ayın fiyatlarıyla reel değer = nominal × TÜFE(baz ay) ÷ TÜFE(ay). "
+    "Tabloyu bozmadan yeni sütun ekler; formül ve TÜFE değerleri kodda. 'Reel hale getir', 'enflasyondan arındır', "
+    "'202512 fiyatlarıyla' isteklerinde bunu kullan, SQL ile elle hesaplama.", ToRealArgs, to_real)
