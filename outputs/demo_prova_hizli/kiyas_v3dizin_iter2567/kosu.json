@@ -1,0 +1,44 @@
+[
+ {
+  "saat": "2026-09-23T03:28:02",
+  "olay": "başladı",
+  "arama": "dizin v1 · 31.488 doküman · kırılım eşleştirme + reranker açık",
+  "commit": "9b16cbc",
+  "iterasyonlar": [
+   2,
+   5,
+   6,
+   7
+  ],
+  "modeller": {
+   "deepseek": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "qwen": "kkbhackathon2026/Qwen3.8-27B"
+  }
+ },
+ {
+  "saat": "2026-09-23T03:28:02",
+  "olay": "model başladı",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "hazır": 0
+ },
+ {
+  "saat": "2026-09-23T04:10:55",
+  "olay": "model bitti",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "çıkış kodu": 0,
+  "hazır": 112
+ },
+ {
+  "saat": "2026-09-23T04:10:55",
+  "olay": "model başladı",
+  "model": "kkbhackathon2026/Qwen3.8-27B",
+  "hazır": 0
+ },
+ {
+  "saat": "2026-09-23T07:08:35",
+  "olay": "model bitti",
+  "model": "kkbhackathon2026/Qwen3.8-27B",
+  "çıkış kodu": 0,
+  "hazır": 112
+ }
+]

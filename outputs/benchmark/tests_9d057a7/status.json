@@ -1,0 +1,62 @@
+{
+ "state": "finished",
+ "message": "Yalnızca testler istendi.",
+ "waiting_until": null,
+ "turns_done": 0,
+ "turns_total": 396,
+ "percent": 0.0,
+ "pairs_done": 0,
+ "pairs_total": 356,
+ "iterations": {
+  "1": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  },
+  "2": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  },
+  "3": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  },
+  "4": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  }
+ },
+ "current": null,
+ "errors": 0,
+ "retries": 0,
+ "last_retry": null,
+ "eta_seconds": null,
+ "eta_at": null,
+ "started_at": "2026-09-16T13:25:29+00:00",
+ "first_started_at": "2026-09-16T13:25:29+00:00",
+ "updated_at": "2026-09-16T13:26:30+00:00",
+ "host": "erdem",
+ "pid": 29796,
+ "python": "3.11.9",
+ "split": "dev",
+ "commit": "9d057a7",
+ "thinking": false,
+ "command": "--tests-only --run-dir C:\\Users\\atak6\\Downloads\\KKB\\outputs\\benchmark\\tests_9d057a7",
+ "phase": "done",
+ "tests": {
+  "tests": 227,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 227,
+  "seconds": 36.6,
+  "failed": [],
+  "state": "passed",
+  "exit_code": 0,
+  "commit": "9d057a7",
+  "finished_at": "2026-09-16T13:26:30+00:00"
+ }
+}

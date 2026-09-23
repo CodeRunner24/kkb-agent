@@ -1,0 +1,33 @@
+{
+ "created_at": "2026-09-16T13:27:48+00:00",
+ "resumed_at": [],
+ "iterations": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "items": [
+  "L01-001",
+  "L01-002",
+  "L01-006"
+ ],
+ "thinking": false,
+ "split": "dev",
+ "commit": "17ba109",
+ "command": "--run-dir C:\\Users\\atak6\\Downloads\\KKB\\outputs\\benchmark\\smoke_pc --split dev --iterations 1 2 3 4 --limit 3",
+ "phase": "benchmark",
+ "tests": {
+  "tests": 227,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 227,
+  "seconds": 27.9,
+  "failed": [],
+  "state": "passed",
+  "exit_code": 0,
+  "commit": "17ba109",
+  "finished_at": "2026-09-16T13:27:48+00:00"
+ }
+}

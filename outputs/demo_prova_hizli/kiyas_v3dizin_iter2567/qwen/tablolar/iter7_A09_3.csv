@@ -1,0 +1,4 @@
+﻿rate_group,ay_sayisi,ort_faiz,ort_ipotekli_satis,ort_pay
+Düşük (<%25),30,18.72,24992.0,19.47
+Orta (%25-40),9,37.69,20885.0,14.24
+Yüksek (>%40),21,42.31,13665.0,10.42

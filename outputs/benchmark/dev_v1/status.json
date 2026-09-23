@@ -1,0 +1,62 @@
+{
+ "state": "stopped",
+ "message": "Elle durduruldu; kanit metni kaydeden kodla dev_v2 olarak yeniden baslatildi.",
+ "waiting_until": null,
+ "turns_done": 83,
+ "turns_total": 396,
+ "percent": 21.0,
+ "pairs_done": 73,
+ "pairs_total": 356,
+ "iterations": {
+  "1": {
+   "done": 83,
+   "total": 99,
+   "seconds_per_turn": 9.9
+  },
+  "2": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  },
+  "3": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  },
+  "4": {
+   "done": 0,
+   "total": 99,
+   "seconds_per_turn": null
+  }
+ },
+ "current": null,
+ "errors": 0,
+ "retries": 0,
+ "last_retry": null,
+ "eta_seconds": null,
+ "eta_at": null,
+ "started_at": "2026-09-16T13:45:51+00:00",
+ "first_started_at": "2026-09-16T13:45:17+00:00",
+ "updated_at": "2026-09-16T14:00:12+00:00",
+ "host": "erdem",
+ "pid": 16256,
+ "python": "3.11.9",
+ "tests": {
+  "tests": 227,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 227,
+  "seconds": 27.3,
+  "failed": [],
+  "state": "passed",
+  "exit_code": 0,
+  "commit": "17ba109",
+  "finished_at": "2026-09-16T13:45:51+00:00"
+ },
+ "split": "dev",
+ "commit": "17ba109",
+ "thinking": false,
+ "command": "--run-dir C:\\Users\\atak6\\Downloads\\KKB\\outputs\\benchmark\\dev_v1 --split dev --iterations 1 2 3 4",
+ "phase": "benchmark"
+}

@@ -1,0 +1,97 @@
+
+===== 2026-09-16 16:45:17 · başlatıldı · pid 16256 · C:\Users\atak6\Downloads\KKB\outputs\benchmark\dev_v1 =====
+89 soru · 396 tur · iterasyon 1, 2, 3, 4
+aile dağılımı: analysis: 19, chain: 5, lookup: 46, mixed: 6, unanswerable: 13
+ek dosya: 21
+tahmini LLM çağrısı: ~2376 (tur başına plan + tool turları + kontrol)
+[16:45:17] testler başladı
+[16:45:51] testler: 227 geçti, 0 kaldı (27.3 sn)
+[16:45:51] benchmark başladı
+[16:46:03] iter 1 · L01-001 bitti
+[16:46:10] iter 1 · L01-002 bitti
+[16:46:14] iter 1 · L01-006 bitti
+[16:46:21] iter 1 · L01-009 bitti
+[16:46:25] iter 1 · L01-010 bitti
+[16:46:33] iter 1 · L01-011 bitti
+[16:46:40] iter 1 · L01-014 bitti
+[16:46:50] iter 1 · L02-002 bitti
+[16:47:06] iter 1 · L02-005 bitti
+[16:47:13] iter 1 · L02-008 bitti
+[16:47:27] iter 1 · L02-009 bitti
+[16:47:37] iter 1 · L02-013 bitti
+[16:47:49] iter 1 · L03-002 bitti
+[16:48:02] iter 1 · L03-005 bitti
+[16:48:09] iter 1 · L03-007 bitti
+[16:48:18] iter 1 · L03-011 bitti
+[16:48:23] iter 1 · L03-014 bitti
+[16:48:31] iter 1 · L04-002 bitti
+[16:48:38] iter 1 · L04-005 bitti
+[16:48:54] iter 1 · L04-006 bitti
+[16:48:59] iter 1 · L04-011 bitti
+[16:49:16] iter 1 · L05-004 bitti
+[16:49:24] iter 1 · L05-009 bitti
+[16:49:33] iter 1 · L05-010 bitti
+[16:49:43] iter 1 · L05-011 bitti
+[16:49:47] iter 1 · L06-005 bitti
+[16:49:56] iter 1 · L06-008 bitti
+[16:50:20] iter 1 · L06-010 bitti
+[16:50:28] iter 1 · L06-011 bitti
+[16:50:31] iter 1 · L06-013 bitti
+[16:50:45] iter 1 · L07-002 bitti
+[16:51:02] iter 1 · L07-004 bitti
+[16:51:18] iter 1 · L07-007 bitti
+[16:51:27] iter 1 · L07-011 bitti
+[16:51:40] iter 1 · L08-004 bitti
+[16:51:48] iter 1 · L08-006 bitti
+[16:51:55] iter 1 · L08-008 bitti
+[16:52:01] iter 1 · L09-001 bitti
+[16:52:08] iter 1 · L09-003 bitti
+[16:52:16] iter 1 · L09-007 bitti
+[16:52:29] iter 1 · L10-002 bitti
+[16:52:55] iter 1 · L10-007 bitti
+[16:53:06] iter 1 · L10-009 bitti
+[16:53:12] iter 1 · L11-001 bitti
+[16:53:20] iter 1 · L11-004 bitti
+[16:53:26] iter 1 · L11-006 bitti
+[16:53:57] iter 1 · Z01-002 bitti
+[16:54:30] iter 1 · Z01-004 bitti
+[16:55:20] iter 1 · Z01-006 bitti
+[16:55:48] iter 1 · Z02-001 bitti
+[16:56:17] iter 1 · Z02-004 bitti
+127.0.0.1 - - [16/Sep/2026 16:56:19] "GET /files/analysis/A01-001.csv HTTP/1.1" 200 -
+[16:56:24] iter 1 · A01-001 bitti
+127.0.0.1 - - [16/Sep/2026 16:56:24] "GET /files/analysis/A01-008.csv HTTP/1.1" 200 -
+[16:56:35] iter 1 · A01-008 bitti
+127.0.0.1 - - [16/Sep/2026 16:56:36] "GET /files/analysis/A01-010.csv HTTP/1.1" 200 -
+[16:56:41] iter 1 · A01-010 bitti
+127.0.0.1 - - [16/Sep/2026 16:56:42] "GET /files/analysis/A01-013.csv HTTP/1.1" 200 -
+[16:56:48] iter 1 · A01-013 bitti
+127.0.0.1 - - [16/Sep/2026 16:56:49] "GET /files/analysis/A01-015.csv HTTP/1.1" 200 -
+[16:56:54] iter 1 · A01-015 bitti
+127.0.0.1 - - [16/Sep/2026 16:56:55] "GET /files/analysis/A02-007.csv HTTP/1.1" 200 -
+[16:57:02] iter 1 · A02-007 bitti
+127.0.0.1 - - [16/Sep/2026 16:57:03] "GET /files/analysis/A02-009.csv HTTP/1.1" 200 -
+[16:57:12] iter 1 · A02-009 bitti
+127.0.0.1 - - [16/Sep/2026 16:57:13] "GET /files/analysis/A02-011.csv HTTP/1.1" 200 -
+[16:57:23] iter 1 · A02-011 bitti
+127.0.0.1 - - [16/Sep/2026 16:57:23] "GET /files/analysis/A02-013.csv HTTP/1.1" 200 -
+[16:57:32] iter 1 · A02-013 bitti
+127.0.0.1 - - [16/Sep/2026 16:57:33] "GET /files/analysis/A02-014.csv HTTP/1.1" 200 -
+[16:57:42] iter 1 · A02-014 bitti
+127.0.0.1 - - [16/Sep/2026 16:57:43] "GET /files/analysis/A03-002.csv HTTP/1.1" 200 -
+[16:57:52] iter 1 · A03-002 bitti
+127.0.0.1 - - [16/Sep/2026 16:57:53] "GET /files/analysis/A03-003.csv HTTP/1.1" 200 -
+[16:57:59] iter 1 · A03-003 bitti
+127.0.0.1 - - [16/Sep/2026 16:58:00] "GET /files/analysis/A03-005.csv HTTP/1.1" 200 -
+[16:58:08] iter 1 · A03-005 bitti
+127.0.0.1 - - [16/Sep/2026 16:58:11] "GET /files/analysis/A03-009.csv HTTP/1.1" 200 -
+[16:58:16] iter 1 · A03-009 bitti
+127.0.0.1 - - [16/Sep/2026 16:58:16] "GET /files/analysis/A03-010.csv HTTP/1.1" 200 -
+[16:58:22] iter 1 · A03-010 bitti
+[16:58:29] iter 1 · A04-002 bitti
+[16:58:38] iter 1 · A04-003 bitti
+[16:58:46] iter 1 · A04-004 bitti
+[16:58:55] iter 1 · A04-005 bitti
+[16:59:15] iter 1 · U01-002 bitti
+[16:59:38] iter 1 · U01-007 bitti
+[16:59:47] iter 1 · U01-008 bitti

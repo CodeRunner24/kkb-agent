@@ -1,0 +1,8 @@
+
+===== 2026-09-16 16:25:28 · başlatıldı · pid 29796 · C:\Users\atak6\Downloads\KKB\outputs\benchmark\tests_9d057a7 =====
+89 soru · 396 tur · iterasyon 1, 2, 3, 4
+aile dağılımı: analysis: 19, chain: 5, lookup: 46, mixed: 6, unanswerable: 13
+ek dosya: 21
+tahmini LLM çağrısı: ~2376 (tur başına plan + tool turları + kontrol)
+[16:25:29] testler başladı
+[16:26:30] testler: 227 geçti, 0 kaldı (36.6 sn)

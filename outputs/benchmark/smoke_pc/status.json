@@ -1,0 +1,63 @@
+{
+ "state": "finished",
+ "message": "Bütün sorular koşuldu.",
+ "waiting_until": null,
+ "turns_done": 12,
+ "turns_total": 12,
+ "percent": 100.0,
+ "pairs_done": 12,
+ "pairs_total": 12,
+ "iterations": {
+  "1": {
+   "done": 3,
+   "total": 3,
+   "seconds_per_turn": 7.7
+  },
+  "2": {
+   "done": 3,
+   "total": 3,
+   "seconds_per_turn": 38.7
+  },
+  "3": {
+   "done": 3,
+   "total": 3,
+   "seconds_per_turn": 22.9
+  },
+  "4": {
+   "done": 3,
+   "total": 3,
+   "seconds_per_turn": 267.6
+  }
+ },
+ "current": null,
+ "errors": 0,
+ "retries": 0,
+ "last_retry": null,
+ "eta_seconds": null,
+ "eta_at": null,
+ "started_at": "2026-09-16T13:27:48+00:00",
+ "first_started_at": "2026-09-16T13:27:14+00:00",
+ "updated_at": "2026-09-16T13:44:40+00:00",
+ "host": "erdem",
+ "pid": 27924,
+ "python": "3.11.9",
+ "tests": {
+  "tests": 227,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 227,
+  "seconds": 27.9,
+  "failed": [],
+  "state": "passed",
+  "exit_code": 0,
+  "commit": "17ba109",
+  "finished_at": "2026-09-16T13:27:48+00:00"
+ },
+ "split": "dev",
+ "commit": "17ba109",
+ "thinking": false,
+ "command": "--run-dir C:\\Users\\atak6\\Downloads\\KKB\\outputs\\benchmark\\smoke_pc --split dev --iterations 1 2 3 4 --limit 3",
+ "phase": "done",
+ "reports_at": "2026-09-16T13:44:40+00:00"
+}
