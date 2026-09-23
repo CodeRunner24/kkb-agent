@@ -177,7 +177,7 @@ def metrics(result) -> None:
     ratio = result.verified_ratio
     ui.kpi_row([
         ("Süre", f"{ui.decimal(result.seconds, 1)} sn", "Toplam koşu süresi", "linear-gradient(90deg,#7B5CFA,#4F9CF9)"),
-        ("LLM çağrısı", str(result.llm_calls), "Qwen istek sayısı", "linear-gradient(90deg,#4F9CF9,#38BDF8)"),
+        ("LLM çağrısı", str(result.llm_calls), "Model istek sayısı", "linear-gradient(90deg,#4F9CF9,#38BDF8)"),
         ("Tool çağrısı", str(len(result.workspace.results)), "Lakehouse ve analiz tool'ları", "linear-gradient(90deg,#A78BFA,#7B5CFA)"),
         ("Doğrulanan sayı", "—" if ratio is None else f"%{ui.decimal(ratio * 100, 0)}",
          ("Atıflı kaynak eşleşmesi; BDDK aylık veride dönem ve birim kontrolü" if result.iteration.number == 5
@@ -193,7 +193,7 @@ def run_header(result) -> None:
         f'<div class="run-label">Soru</div>'
         f'<div class="run-question">{html.escape(result.question)}</div>'
         f'<div class="run-meta">'
-        f'<span><b>Model</b> {_chat_model_name()}</span>'
+        f'<span><b>Model</b> {html.escape(result.execution.get("model", "").split("/")[-1] or _chat_model_name())}</span>'
         f'<span><b>Mod</b> {html.escape(iteration_label(result.iteration.number))} · thinking {thinking}</span>'
         f'<span><b>Token</b> {tokens}</span>'
         f'</div></div>',

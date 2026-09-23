@@ -76,10 +76,27 @@ def main_result(run) -> Result | None:
     candidates = [r for r in run.workspace.results
                   if not r.error and r.output is not None and r.output.table is not None
                   and len(r.output.table) > 1 and r.tool in MAIN_TABLE_TOOLS]
+    if run.iteration.number == 7 and (cited := most_cited(run.answer, candidates)) is not None:
+        return cited
     extended = [r for r in candidates if r.tool == "extend_table"]
     if extended:
         return extended[-1]
     return max(candidates, key=lambda r: len(r.output.table), default=None)  # ties: the earliest
+
+
+def most_cited(answer: str, candidates: list[Result]) -> Result | None:
+    """Iteration 7: the table the answer's summary cites most (ties: an extended table, then more rows).
+
+    The rehearsal showed "most rows" picking a side query: the Ankara answer was about the quarterly FinTürk
+    table (22 rows), the screen showed a 66-row monthly sales table the model had also fetched."""
+    summary = (answer or "").split("**Bulgular")[0]
+    counts = {c.id: len(re.findall(rf"\b{re.escape(c.id)}\b", summary)) for c in candidates}
+    cited = [c for c in candidates if counts[c.id]]
+    if not cited:
+        return None
+    # A period of data (a date column) is what "tablo ve grafikle göster" wants on screen, not a 2-row summary.
+    return max(cited, key=lambda r: (find_date_column(r.output.table) is not None, r.tool == "extend_table",
+                                     counts[r.id], len(r.output.table)))
 
 
 def describe(result: Result) -> str:

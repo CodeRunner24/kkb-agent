@@ -1,0 +1,67 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Arial", "fontSize": "18px", "lineColor": "#475569"}, "flowchart": {"nodeSpacing": 28, "rankSpacing": 46, "padding": 12}}}%%
+flowchart TB
+    Q(["💬 Kullanıcı sorusu<br/><small>+ son 4 turun özeti ve tabloları</small>"]):::user
+
+    subgraph S1["① Kurulum kontrolü · kod"]
+        direction LR
+        G{"Yeni dizin v1<br/>+ kırılım eşleştirme<br/>+ reranker?"}:::code
+        X(["⛔ Durur<br/><small>model çağrılmaz</small>"]):::stop
+        G -. hayır .-> X
+    end
+
+    subgraph S2["② Katalog araması · kod"]
+        direction LR
+        E["Embedding araması<br/><small>31.488 doküman</small>"]:::code
+        V["Kırılım eşleştirme<br/><small>il · banka grubu</small>"]:::code
+        R["Reranker<br/><small>60 aday → ilk 10</small>"]:::model
+        E --> V --> R
+    end
+
+    subgraph S3["③ Plan"]
+        P["JSON analiz planı<br/><small>adaylarla</small>"]:::model
+    end
+
+    subgraph S4["④ Araç döngüsü · en fazla 10 tur"]
+        direction LR
+        L["Model araç seçer<br/><small>DeepSeek</small>"]:::model
+        subgraph TV["Veri araçları"]
+            direction LR
+            T1["Lakehouse Tool<br/><small>katalog · seri · DuckDB SQL</small>"]:::tool
+            T3["Web URL Agent Tool*<br/><small>PDF · Excel · CSV · HTML · PNG</small>"]:::web
+            T2["Web Search Tool*"]:::web
+        end
+        NOTE["* Web araçları yalnızca soruda adres<br/>ya da web ifadesi varsa sunulur"]:::note
+        subgraph TA["Analiz araçları"]
+            direction LR
+            T4["Anomali Tool"]:::tool
+            T5["Change Detection Tool"]:::tool
+            T6["Causality Tool"]:::tool
+        end
+        L <--> TV
+        L <--> TA
+    end
+
+    subgraph S5["⑤ Doğrulama · kod"]
+        direction LR
+        K["Kaynak kontrolü<br/><small>web + veri birleşti mi? ekranda raporlanır</small>"]:::code
+        N["Sayı doğrulama<br/><small>her sayı bir araç sonucunda</small>"]:::code
+        K --> N
+    end
+
+    O(["📊 Cevap<br/><small>özet · tablo · grafik · kaynak [R#]<br/>+ MD raporu</small>"]):::out
+
+    Q --> G
+    G -- evet --> E
+    R -- "R1: adaylar" --> P
+    P --> L
+    L -- "cevap hazır" --> K
+    N --> O
+
+    classDef user fill:#F5F3FF,stroke:#7C3AED,stroke-width:2px,color:#1E1B4B
+    classDef code fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
+    classDef model fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
+    classDef tool fill:#EFF6FF,stroke:#2563EB,color:#1E3A8A
+    classDef web fill:#F0FDFA,stroke:#0D9488,color:#134E4A
+    classDef out fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
+    classDef stop fill:#FEF2F2,stroke:#DC2626,color:#7F1D1D
+    classDef note fill:#FFFFFF,stroke:#94A3B8,stroke-dasharray:4 3,color:#334155

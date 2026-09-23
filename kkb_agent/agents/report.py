@@ -107,7 +107,7 @@ def _write(result: RunResult, tables, charts, titles) -> tuple[Draft, int, str |
     for _ in range(2):
         try:
             calls += 1
-            reply = CHAT(messages)
+            reply = CHAT(messages, model=result.execution.get("model"))   # the answer's own model (iteration 7)
         except Exception as error:   # endpoint down: the report still comes, from the answer itself
             problem = f"{type(error).__name__}: {str(error)[:200]}"
             break

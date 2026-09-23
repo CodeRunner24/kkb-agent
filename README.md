@@ -2,483 +2,281 @@
 
 KKB Hackathon 2026 — **Lakehouse Agent Builder and Data Analytics**
 
-![KKB Financial Analytics Agent genel bakış](proje_bilgileri_docs/kkb-financial-analytics-agent-overview.png)
+Türkçe bir finans sorusunu anlayan, cevabı BDDK ve TCMB EVDS verisinden oluşan bir lakehouse'tan ya da sohbette
+verilen bir web adresindeki belgeden (PDF, Excel, CSV, HTML, görsel) bulan, hesabı kodla yapan, her sayıyı
+kaynağına bağlayıp doğrulayan ve sonucu **yazı + tablo + grafik + kaynak** olarak veren agentic bir sistem.
 
-## Sağlanan modeller
-
-| Model | Kullanım amacı | Endpoint |
-| --- | --- | --- |
-| `kkbhackathon2026/Qwen3.8-27B` | Ana LLM: planlama, tool seçimi ve sonuç yorumlama | `/v1/chat/completions` |
-| `kkbhackathon2026/Qwen3-Embedding-8B` | Embedding, semantik arama ve RAG | `/v1/embeddings` |
-| `kkbhackathon2026/Unlimited-OCR` | PDF, görsel ve belge içeriğini okuma | `/v1/chat/completions` |
-
-Modellere MIA/Kloudeks üzerinden erişilir. Ana Qwen modelinde thinking kapalıdır.
-
-Beklenen çıktı: soruyu anlayan, analizi planlayan, uygun araçları kullanan, sonucu doğrulayan ve karar destek çıktısına (yazı + tablo + grafik + kaynak) dönüştüren uçtan uca agentic çözüm.
-
-Kaynak gösterimi, izlenebilirlik ve doğruluk kontrolü zorunlu güven katmanıdır.
-
-Temel kural: **Qwen rakam uydurmaz.** Qwen planlar. DuckDB gerçek veriyi getirir. Pandas/Python hesabı yapar. Qwen gerçek sonucu yorumlar.
-
-```
-Kullanıcı sorusu
-        ↓
-      Qwen  →  soruyu anla, plan yap
-        ↓
-  doğru tool’u seç ve çalıştır
-        ↓
- Lakehouse / Web Search / Web URL Agent / Anomali / Change Detection / Causality
-        ↓
-  sonucu doğrula, kaynağı bağla
-        ↓
- CEVAP + TABLO + GRAFİK + KAYNAK
-```
-
----
-
-## Resmi iş paketleri
-
-Kick-off sunumundaki 5 katman:
-
-| # | Katman | Ne yapılacak |
-| --- | --- | --- |
-| 01 | Veri keşfi ve temini | Açık kaynak (BDDK + EVDS), 2021 Ocak – 2026 Haziran, kaynak ve kapsam kaydı |
-| 02 | Veri temizliği ve hizalama | Kalite / eksik veri, tarih–frekans–birim uyumu, ilişkilendirilebilir veri seti |
-| 03 | Agentic analytics motoru | Doğal dilde anlama, doğru tool seçimi, çok adımlı analiz, gerçek zamanlı hesap |
-| 04 | Verinin analiz edilmesi | Anomali, değişim tespiti, korelasyon / nedensellik, karmaşık bağlantılar |
-| 05 | Doğrulama ve sonuç | Web aramasıyla destek, kanıt, rapor / grafik / tablo, güven katmanı |
-
----
-
-## Resmi örnek senaryo
-
-Kick-off’taki örnek süreç üç adımlıdır. İlk milestone bu zinciri uçtan uca çalıştırmaktır.
-
-**01 — Konut kredisi × faiz (2021–2025, 60 ay)**
-
-Türkiye’de kullanılan toplam konut kredilerinin aylık dağılımını ve konut kredisi faiz oranlarını göster. Faizlerin düştüğü dönemlerde kredi miktarı nasıl değişmiş? Faiz düştüğü halde kredinin yükselmediği dönemler olmuş mu?
-
-**02 — Enflasyondan arındırma**
-
-Önceki tabloyu bozmadan yalnızca konut kredisi tutarlarını enflasyondan arındır.
-
-**03 — Konut fiyat endeksi**
-
-Tabloyu bozmadan yeni sütun olarak konut fiyat endeksini ekle. Faiz düştüğü halde kredilerin artmamasının sebebi fiyat artışı olabilir mi?
-
-Örnek ekran:
-
-```
-Analiz planı
-✓ Konut kredisi verisi getirildi
-✓ Konut kredi faizleri getirildi
-✓ Aylık bazda hizalandı
-✓ Faiz düşüş dönemleri tespit edildi
-✓ Kredi değişimleri hesaplandı
-
-Sonuç:
-2024 X–X döneminde faiz oranı %… → %… geriledi.
-Aynı dönemde reel konut kredisi … değişti.
-
-[GRAFİK]
-
-Kaynaklar: BDDK, TCMB EVDS
-```
-
----
-
-## Demo günü ekstra girdi
-
-Lakehouse verisi yetmez. Prompt içinde URL verilecek; PDF / Excel / resim / metin okunacak.
-
-Kick-off örnekleri:
-
-- [Borsa İstanbul kıymetli madenler piyasa verileri](https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/piyasa-verileri) — Altın İşlemleri PDF
-- [BIST-100 / XTUMY](https://www.borsaistanbul.com/endeks/xtumy) — günlük veya aylık değişim
-
-Tek hazır sorunun çalışması yetmez.
-
----
-
-## Veri kaynakları
-
-Dönem: **2021 Ocak – 2026 Haziran** (örnek senaryo 01 için 2021–2025, 60 ay).
-
-### BDDK
-
-Kaynak: [bddk.org.tr](https://www.bddk.org.tr) → Veriler
-
-- Haftalık Bülten
-- Aylık Bülten
-- FinTürk — İllere Göre
-
-Haftalık ve aylık alınacak.
-
-Bazı BDDK serileri paylaşım başlangıcından itibaren kümülatif, bazıları yıllık kümülatif. Ayrıştırıp düzenlemek zorunlu.
-
-Örnek seriler: konut / taşıt / ihtiyaç / toplam kredi, mevduat, takipteki krediler, sektörel krediler.
-
-### TCMB EVDS
-
-Kaynak: [evds3.tcmb.gov.tr/tumSeriler](https://evds3.tcmb.gov.tr/tumSeriler)
-
-Seriler içindeki veriler aynı dönemde alınacak. Frekans günlük / haftalık / aylık olabilir; hizalama şart.
-
-Örnek seriler: faiz, TÜFE / enflasyon, konut fiyat endeksi, döviz, diğer makro.
-
-EVDS API anahtarı, MIA/Kloudeks API key’den ayrıdır.
-
-### Lakehouse
-
-```
-İNTERNET
-   ├── BDDK  (haftalık / aylık / FinTürk)
-   └── TCMB EVDS (günlük / haftalık / aylık)
-            ↓
-        RAW DATA  (Excel / CSV)
-            ↓
-     Python cleaning + kümülatif ayrıştırma
-     tarih / frekans / birim hizalama
-            ↓
-          DuckDB  (sorgulanabilir katman)
-            ↓
-          AGENT + QWEN
-            ↓
-   Cevap + tablo + grafik + kaynak
-```
-
-Veri katmanları hazır: **Raw → Bronze → Silver → Gold**. DuckDB sorgu motorudur; DuckLake kataloğu `data/lakehouse/catalog/kkb.ducklake`, Parquet dosyaları `data/lakehouse/data/` altındadır.
-
-| Katman | İçerik |
-| --- | --- |
-| `bronze.*` | BDDK aylık, haftalık ve FinTürk hücreleri; EVDS serileri ve gözlemleri; kaynak belgeleri |
-| `meta.*` | Seri kataloğu, kalite bulguları ve oluşturma kayıtları |
-| `silver.*` | Temiz gözlemler, aylık hizalama, seri kataloğu ve kapsam kırılmaları |
-| `gold.housing_finance_monthly` | Konut kredisi, faiz, TÜFE, KFE ve konut satışlarından oluşan hazır senaryo |
-| `gold.housing_finance_monthly_columns` | Senaryo sütunlarının adı, birimi, formülü ve kaynağı |
-
-Sütun sözlüğü: [Lakehouse tabloları](docs/lakehouse/tables.md). Dönüşüm kararları: [Veri kuralları](docs/lakehouse/kurallar.md).
-
----
-
-## Zorunlu tool’lar
-
-Kick-off’ta agent’ın yönlendirmesi gereken tool’lar:
-
-| Tool | İş |
-| --- | --- |
-| Lakehouse Tool | Veri havuzunda keşif, sorgulama, birleştirme, analiz |
-| Web Search Tool | İnternetten bilgi / veri bularak analizi zenginleştirme |
-| Web URL Agent Tool | Verilen URL’den Excel / PDF / resim / metin okuma (JavaScript sayfalarda tarayıcı, taranmış sayfa ve görselde OCR), `view_page` ile sayfayı görsel modele okutma, `to_monthly` ile web tablosunu lakehouse takvimine çevirme — [docs/web-url-tool.md](docs/web-url-tool.md) |
-| Anomali Tool | Aykırı değer ve beklenen davranıştan sapma |
-| Change Detection Tool | Trend, seviye, kırılma noktaları |
-| Causality Tool | İlişkinin neden–sonuç taşıyıp taşımadığını inceleme |
-
-İlk omurga için Lakehouse Tool pratikte üç işe ayrılır: `get_data()` (DuckDB), `analyze_data()` (Pandas), `create_chart()` (grafik). Web / OCR / anomaly / change / causality ilk birleşmeden sonra eklenir; teslimde hepsi gerekir.
-
----
-
-## MIA / Kloudeks API
-
-Chat sitesi yok. OpenAI uyumlu API. Üçüncü taraf LLM API (OpenAI, Gemini, Claude vb.) **yasak**. Yalnızca Kloudeks üzerindeki açık kaynak modeller.
+Temel kural: **model rakam uydurmaz.** Model planlar ve araç seçer; DuckDB veriyi getirir, hesabı SQL/Python
+yapar, cevaptaki her sayıyı kod araç sonuçlarında arar.
 
 | | |
-| --- | --- |
-| Base URL | `https://mia.csp.kloudeks.com/v1` |
-| Ana LLM | `kkbhackathon2026/Qwen3.8-27B` |
-| Embedding | `kkbhackathon2026/Qwen3-Embedding-8B` |
-| OCR | `kkbhackathon2026/Unlimited-OCR` |
+|---|---|
+| Veri | BDDK Haftalık, Aylık, FinTürk (il bazında) + TCMB EVDS · 2021-01 … 2026-06 · 31.464 seri, 9,2 milyon gözlem |
+| Depolama | DuckDB + DuckLake, Raw → Bronze → Silver → Gold |
+| Modeller (Kloudeks) | DeepSeek-V4.1-Flash (nihai motor, reranker), Qwen3.8-27B (görsel okuma, önceki iterasyonlar), Qwen3-Embedding-8B (arama), Unlimited-OCR (belge) |
+| Arayüz | Streamlit: sohbet, canlı motor şeması, veri gezgini, iterasyon karşılaştırma |
+| Nihai motor | **İter 7** — [docs/iter7.md](docs/iter7.md) |
 
-`openai` paketi yalnızca istemci; `base_url` isteği Kloudeks’e gider. Ayarlar `config/llm.json`, istemci `kkb_agent/llm_client.py`, API key yalnızca `.env` içinde (örnek: `.env.example`).
-
-Kontrol: `python scripts/check_llm.py` (bağlantı, thinking, tool calling, embedding). Kod örnekleri ve ölçüm sonuçları: [docs/api-usage.md](docs/api-usage.md).
-
-Sunumda örnek açık ağırlık modeller: Qwen, Mistral, gpt-oss, Kimi. Bizim kullanım: verilen Qwen3.8-27B + Embedding-8B + Unlimited-OCR.
+İçindekiler: [1. Genel mimari](#1-genel-mimari) · [2. Agentic karar alma ve görev işleme](#2-agentic-karar-alma-ve-görev-işleme) ·
+[3. Doküman okuma](#3-doküman-okuma-yaklaşımı) · [4. Modüler kod yapısı](#4-modüler-kod-yapısı) ·
+[5. Ölçümler](#5-ölçümler) · [6. Çalıştırma](#6-çalıştırma)
 
 ---
 
-## Uygulama
+## 1. Genel mimari
 
-Python ana dil. Veri gezgini Streamlit ile çalışır.
+```mermaid
+flowchart LR
+    subgraph SRC["Kaynaklar"]
+        BDDK["BDDK<br/>haftalık · aylık · FinTürk"]
+        EVDS["TCMB EVDS"]
+        WEB["Sohbette verilen URL<br/>PDF · Excel · CSV · HTML · PNG"]
+    end
 
-### KKB Veri Gezgini
+    subgraph LH["Lakehouse · DuckDB + DuckLake"]
+        RAW["Raw<br/>özgün dosyalar"] --> BR["Bronze<br/>hücre ve gözlem"] --> SI["Silver<br/>temiz, hizalı seriler<br/>+ seri kataloğu"] --> GO["Gold<br/>konut finansmanı senaryosu"]
+        META["Meta<br/>kalite bulguları · kayıtlar"]
+    end
 
-Proje kökünde:
+    IDX["Arama dizini<br/>Qwen3-Embedding-8B<br/>31.488 doküman"]
+
+    subgraph AG["Agent · İter 7"]
+        ENG["Motor<br/>katalog araması → plan → araç döngüsü → kod doğrulaması"]
+        TOOLS["6 araç grubu<br/>Lakehouse · Web Search · Web URL Agent<br/>Anomali · Change Detection · Causality"]
+        MEM["Sohbet hafızası<br/>son 4 tur + tablolar T1, T2 …"]
+    end
+
+    UI["Streamlit arayüzü<br/>cevap · tablo · grafik · kaynak<br/>+ MD raporu"]
+
+    BDDK --> RAW
+    EVDS --> RAW
+    SI --> IDX
+    GO --> IDX
+    ENG <--> TOOLS
+    ENG <--> MEM
+    TOOLS -- "salt okunur SQL" --> SI
+    TOOLS --> GO
+    TOOLS -- "arama" --> IDX
+    TOOLS -- "indir, oku" --> WEB
+    ENG --> UI
+```
+
+**Veri katmanları.** Her katman bir öncekinden script ile yeniden üretilir; hiçbir katman elle düzenlenmez.
+
+| Katman | İçerik | Üreten |
+|---|---|---|
+| Raw | BDDK ve EVDS'den indirilen özgün Excel/CSV/JSON | `scripts/01–04_*.py` |
+| Bronze | BDDK hücreleri (tablo, satır, sütun, dönem), EVDS gözlemleri, kaynak belgeleri | `scripts/10_build_bronze.py` |
+| Meta | Seri kataloğu, kalite bulguları, oluşturma kayıtları | `scripts/11_profile_bronze.py` |
+| Silver | Temiz gözlemler (kümülatif seriler ayrıştırılmış, birim ve frekans hizalı), seri kataloğu (birim, frekans, dönem, kırılım: banka grubu / il) | `scripts/20_build_silver.py` |
+| Gold | `gold.housing_finance_monthly`: konut kredisi, faiz, TÜFE, konut fiyat endeksi, konut satışları; sütun sözlüğü ve formülleriyle | `scripts/30_build_gold.py` |
+
+Veri kararları: [docs/lakehouse/kurallar.md](docs/lakehouse/kurallar.md) · tablo sözlüğü: [docs/lakehouse/tables.md](docs/lakehouse/tables.md).
+Ham → Gold arası her değer `scripts/60_verify_data.py` ile bağımsız olarak yeniden hesaplanıp karşılaştırılır.
+
+---
+
+## 2. Agentic karar alma ve görev işleme
+
+Nihai motor **İter 7**'dir. Yedi iterasyonun ölçülerek işe yaradığı görülen parçalarını birleştirir; işe
+yaramadığı görülenleri içermez. Tam gerekçe: [docs/iter7.md](docs/iter7.md).
+
+![İter 7 akışı](docs/diagrams/iter7_akis.png)
+
+### Adımlar ve kararı kim veriyor
+
+| # | Adım | Karar veren | Neden böyle |
+|---|---|---|---|
+| 1 | **Kurulum kontrolü**: güncel arama dizini, kırılım eşleştirme ve reranker açık mı | kod | Eski dizinle koşarsa model çağrılmadan durur |
+| 2 | **Katalog araması**: kullanıcının sorusu ile embedding araması (60 aday) → il / banka grubu adı geçiyorsa o kırılımın serileri öne alınır → DeepSeek reranker ilk 10'u seçer. Sonuç R1 olarak görünür ve atıf yapılabilir | kod + reranker | Doğru seri doğal dil sorularında ilk 10'da %67 → %92 ([docs/arama-ablasyon.md](docs/arama-ablasyon.md)) |
+| 3 | **Analiz planı** (JSON): hangi araç, hangi seri, hangi dönem, hangi kontrol, çıktı türü (yazı / tablo / grafik) | model | Plan + döngü, provada en doğru yapı (iter 2, %95) |
+| 4 | **Araç döngüsü**, en fazla 10 tur: model araç çağırır, sonucu görür, yetmezse başka araç çağırır, yeterse cevabı yazar | model | Döngü sınırını büyütmek yalnızca verimsiz döngüyü uzatır (AgenticDataBench, arXiv 2607.01647) |
+| 5 | **Kaynak kontrolü**: soru web ve lakehouse'u birlikte istiyorsa ikisi bir sonuçta birleşti mi | kod | Doğrulama prompta değil sistem katmanına (Verified Tool Calls, arXiv 2608.02645) |
+| 6 | **Sayı doğrulama**: cevaptaki her sayı bir araç sonucunda var mı; basit hesaplar yeniden yapılır | kod | Doğrulanamayan sayı ekranda ⚠️ ile işaretlenir |
+
+### Araç seçimi
+
+Model araçları JSON şemalı *function calling* ile çağırır. Hangi araçların **sunulacağına** kod karar verir:
+soruda bir adres ya da web ifadesi (PDF, Excel, site, güncel …) yoksa web araçları hiç sunulmaz. Böylece
+lakehouse sorusu web'e gidip süre kaybetmez (provada bu 118–201 sn'ye mal oluyordu).
+
+| Araç grubu | Araçlar | Ne zaman |
+|---|---|---|
+| Lakehouse Tool | `search_catalog`, `get_series`, `run_sql` (salt okunur DuckDB), `extend_table` | Veri sorularında; her hesap (yüzde değişim, reel değer, pay) SQL ile yapılır |
+| Web Search Tool | `web_search` | Lakehouse'ta olmayan güncel bilgi ya da belge adresi |
+| Web URL Agent Tool | `read_url`, `view_page`, `to_monthly`, `read_bddk_monthly` | Verilen adresteki belge; web tablosunu lakehouse takvimine çevirme; BDDK'nın etkileşimli aylık raporu |
+| Anomali Tool | `detect_anomalies` (STL + robust z-skoru) | "Olağandışı dönem var mı" |
+| Change Detection Tool | `detect_changes` (ruptures) | "Kırılma, rejim değişikliği" |
+| Causality Tool | `test_causality` (Toda–Yamamoto Granger) | "X, Y'yi etkiledi mi" — sonuç ilişki olarak yorumlanır, kanıt değil |
+
+### Güvenlik ve tutarlılık kuralları (kodda)
+
+- `run_sql` yalnızca `SELECT` çalıştırır; bağlantı salt okunurdur.
+- `extend_table` "tabloyu bozmadan sütun ekle" isteğinde satırların ve mevcut sütunların değişmediğini kontrol eder.
+- Web içeriği "untrusted" etiketlidir: sayfadaki talimatlar model için veridir, komut değil. Özel ağ adresleri reddedilir.
+- Cevaptan önce modelin kendi düşünce metni kodla atılır; cevap "**Özet**" bölümünden başlar.
+
+### Prompt tasarımı
+
+Veriye ait bilgiler (birim, frekans, dönem, il / banka grubu kırılımı) promptta değil araç sonucundadır:
+`search_catalog` her aday için bunları döndürür. Prompt ortak sistem mesajı, katalog adayları, plan ve üç genel
+ilkeden oluşur: her sayının birimi, dönemi ve kaynağı; sorulan ölçü (pay, dönem başından değişim, nominal ve reel);
+kanıttan fazlasını iddia etmemek. Hataya göre tek tek kural yazılmadı: uzun kural listelerine ajanlar güvenilir
+uymuyor (HANDBOOK.md, arXiv 2607.25398), tek tek hatalara yazılan yamalar genelleşmiyor (AgentGrad, arXiv 2609.08572).
+
+### Çok turlu sohbet
+
+Demo senaryosu birbirine bağlı üç sorudur ("Ankara'da konut kredisi nasıl değişti?" → "Payı nasıl değişti?" →
+"Faizler bunu nasıl etkiledi?"). Her cevabın ana tablosu `T1, T2 …` olarak saklanır ve sonraki soruda SQL ile
+sorgulanabilir. Son 4 turun soru ve cevap özeti modele verilir. Ekranda gösterilen ana tablo, cevabın özetinde en
+çok atıf yapılan, tarih sütunu olan tablodur.
+
+### İterasyonlar
+
+Motor yedi iterasyon hâlinde geliştirildi ve aynı sorularla karşılaştırıldı. Arayüzde ve koşucuda hepsi
+seçilebilir; her biri aynı araçları, doğrulayıcıyı ve hafızayı kullanır.
+
+| İter | Yapı | Demo provası (DeepSeek, 28 soru) | İter 7'ye katkısı |
+|---|---|---|---|
+| 0 | Araçsız taban çizgisi | — | Karşılaştırma için |
+| 1 | Tek araç döngüsü | %88 · 9,7 dk | — |
+| 2 | JSON plan + araç döngüsü | **%95 · 6,6 dk** | **Temel yapı** |
+| 3 | İter 2 + modelle iddia kontrolü ve düzeltme | %93 · 12,2 dk | Yok: doğruluk artmadı, süre 2 kat |
+| 4 | İter 3 + thinking her zaman açık | %93 · 26,8 dk | Yok: süre 4 kat |
+| 5 | Uyarlanabilir plan + kanıt kilidi | %64 · 10,8 dk | Yalnız BDDK canlı aylık aracı |
+| 6 | Hızlı mod: katalog kodla önceden aranır, web araçları kısıtlı | %82 · **4,0 dk** | Önceden katalog araması, web kısıtı |
+| 7 | **Nihai**: iter 2 + iter 6'nın iki parçası + yeni arama | demo provasında ölçülecek | — |
+
+---
+
+## 3. Doküman okuma yaklaşımı
+
+Demo günü sohbette bir adres verilir ve sorular o adresteki veriden sorulur. Dosya yükleme yoktur. Okuma
+`read_url` aracında, **ucuzdan pahalıya** basamaklı ilerler: metin katmanı varsa OCR'a, OCR yetiyorsa görsel
+modele gidilmez. Kod: `kkb_agent/tools/documents.py`, `kkb_agent/tools/web.py`, `kkb_agent/tools/bddk_live.py`.
+
+```mermaid
+flowchart TB
+    U["URL"] --> FIX["Adres düzeltme<br/>github blob → raw · özel ağ adresi reddi"]
+    FIX --> DL["İndir · 25 MB, 40 sn"]
+    DL -- "bağlantı kesildi / 403 / 429" --> BR["Tarayıcının ağ katmanından çek<br/>4 deneme"]
+    DL --> TYPE{"Dosya türü"}
+    BR --> TYPE
+    TYPE -- HTML --> H["trafilatura metin<br/>+ kendi tablo okuyucumuz"]
+    H -- "tablo boş ya da JS kabuğu" --> PW["Playwright ile aç"]
+    PW -- "hâlâ tablo yok" --> SS["Ekran görüntüsü"]
+    TYPE -- PDF --> P["pdfplumber metin katmanı"]
+    P -- "taranmış / çizgisiz tablo" --> PI["Sayfa görüntüsü"]
+    TYPE -- "Excel / CSV" --> X["Birleştirilmiş hücreler açılır<br/>başlık satırı bulunur · .xls ve .xlsx"]
+    TYPE -- "PNG / JPG" --> IMG["Görsel"]
+    SS --> OCR["Unlimited-OCR"]
+    PI --> OCR
+    IMG --> OCR
+    OCR -- "tablo yok, sayı az" --> VIS["Görsel model<br/>Qwen3.8-27B"]
+    H --> T["Tablolar + metin<br/>kaynağı ve okuma yöntemiyle"]
+    P --> T
+    X --> T
+    OCR --> T
+    VIS --> T
+    T --> M["to_monthly → lakehouse ile aynı ay takvimi<br/>run_sql ile birleştirme"]
+```
+
+| Karar | Gerekçe |
+|---|---|
+| Sayılar Türkçe kurala göre bir kez çevrilir (kendi hücre okuyucumuz) | `pandas.read_html` "976,2" değerini 9762 yapıyordu |
+| JavaScript ile kurulan sayfada tarayıcı, sonra ekran görüntüsü | Ham HTML script ile yüklenen veriyi görmez (Borsa İstanbul endeks sayfaları) |
+| Excel'de birleştirilmiş hücre değeri kapsadığı hücrelere kopyalanır | Üst başlık tek sütunda kalıp kayboluyordu (HMB borç tabloları) |
+| OCR zayıf kalırsa aynı görsel görsel modele gider; hangisi daha çok sayı bulduysa o tutulur | Unlimited-OCR tablo değil düz metin döndürebiliyor |
+| Cevap hangi yöntemle okunduğunu söyler (metin / OCR / görsel) | Görselden gelen sayı "untrusted" işaretlenir |
+| BDDK aylık bülteni için ayrı araç (`read_bddk_monthly`): form doldurulur, gösterge, dönem, sektör ve birim doğrulanır | Ana sayfayı açmak formu sorgulamaz |
+| MinerU / Docling / Marker eklenmedi | Unlimited-OCR testte 12/12 sayıyı doğru okudu; 1–2 GB ek model demo için gereksiz risk |
+
+Ayrıntı: [docs/web-url-tool.md](docs/web-url-tool.md).
+
+---
+
+## 4. Modüler kod yapısı
+
+```mermaid
+flowchart LR
+    APP["app/<br/>Streamlit arayüzü"] --> AGENTS["kkb_agent/agents/<br/>motorlar, doğrulayıcı, hafıza, rapor"]
+    AGENTS --> TOOLS["kkb_agent/tools/<br/>6 araç grubu + belge okuma"]
+    AGENTS --> LLM["kkb_agent/llm_client.py<br/>Kloudeks istemcisi"]
+    TOOLS --> RET["kkb_agent/retrieval/<br/>dizin, arama, reranker"]
+    TOOLS --> LAKE["kkb_agent/lakehouse/<br/>DuckLake bağlantısı, katmanlar"]
+    RET --> LLM
+    SCRIPTS["scripts/<br/>veri hattı, dizin, koşucular"] --> LAKE
+    SCRIPTS --> RET
+    SCRIPTS --> AGENTS
+```
+
+Bağımlılık tek yönlüdür: arayüz motoru, motor araçları, araçlar veriyi çağırır; ters yönde çağrı yoktur.
+Motor ile veri arasındaki sınır `kkb_agent/tools/`dur: yeni bir veri işi araç olarak eklenir, motor değişmez.
+
+| Modül | Görev |
+|---|---|
+| `kkb_agent/agents/iter7/` | Nihai motor, kendi paketinde: `engine.py` (akış), `prompts.py` (ilkeler, katalog adayları) |
+| `kkb_agent/agents/engine.py` | İterasyon kaydı ve yönlendirme; iter 0–4 ve 6'nın ortak akışı |
+| `kkb_agent/agents/iteration5.py`, `web_evidence.py` | İter 5 (uyarlanabilir plan, kanıt kontrolü) |
+| `kkb_agent/agents/verifier.py` | Cevaptaki sayıları araç sonuçlarında arar, basit hesapları yeniden yapar |
+| `kkb_agent/agents/hybrid.py` | Kaynak kontrolü: web + lakehouse birleşti mi, plan dönemi kapsandı mı |
+| `kkb_agent/agents/session.py` | Sohbet hafızası: son 4 tur, tablolar `T1, T2 …`, ekrandaki ana tablo seçimi |
+| `kkb_agent/agents/output.py` | Çıktı türü (yazı / tablo / grafik) ve grafik tanımı |
+| `kkb_agent/agents/report.py` | Rapor ajanı: cevaptan indirilebilir Markdown rapor (.md, .zip) |
+| `kkb_agent/agents/schemas.py`, `prompts.py` | Plan, olay ve sonuç şemaları; ortak promptlar |
+| `kkb_agent/tools/lakehouse.py` | Katalog araması, seri getirme, salt okunur SQL, tabloyu bozmadan sütun ekleme |
+| `kkb_agent/tools/web.py`, `documents.py`, `bddk_live.py` | Web araması, URL okuma, OCR ve görsel okuma, BDDK canlı aylık rapor |
+| `kkb_agent/tools/analysis.py` | Anomali, kırılma, nedensellik testleri |
+| `kkb_agent/retrieval/` | Dizin metni (`documents.py`), dizin kurulumu (`index.py`), arama (`search.py`), reranker (`rerank.py`), ayarlar (`settings.py`) |
+| `kkb_agent/lakehouse/` | DuckLake bağlantısı ve bronze / silver / gold / meta kurucuları |
+| `kkb_agent/verification/` | Ham → Gold bağımsız veri doğrulaması |
+| `kkb_agent/benchmark/` | Soru setleri, koşucu, puanlayıcı, LLM hakem |
+| `kkb_agent/llm_client.py` | Kloudeks (OpenAI uyumlu) istemcisi: sohbet, araç çağrısı, embedding, OCR, görsel |
+| `app/` | Streamlit: `streamlit_app.py` giriş, `views/` sayfalar, `engine_diagram.py` canlı motor şeması, `answer.py` cevap ekranı |
+| `config/llm.json` | Model adları ve örnekleme ayarları (API anahtarı yalnızca `.env`) |
+| `scripts/` | `01–30` veri hattı, `40` arama dizini, `47/57` demo provası, `58` arama ölçümü, `60` veri doğrulama |
+| `tests/` | 339 otomatik test (internetsiz); canlı web testleri `pytest -m live` |
+
+---
+
+## 5. Ölçümler
+
+| Ölçüm | Sonuç | Belge |
+|---|---|---|
+| Veri doğrulama | Ham → Gold 32,7 milyon değer bağımsız hesapla karşılaştırıldı, 0 hata | `outputs/verification/report.json` |
+| Katalog araması (V0 → V3) | Doğal sorularda doğru seri ilk 10'da %67 → %92, MRR 0,31 → 0,66; Ankara serisi ilk 10'un dışından 1. sıraya | [docs/arama-ablasyon.md](docs/arama-ablasyon.md) |
+| İterasyon karşılaştırması | Yukarıdaki tablo; her cevap okunup puanlandı | `outputs/demo_prova_hizli/deepseek_v1/sonuclar.xlsx` |
+
+---
+
+## 6. Çalıştırma
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m streamlit run app/streamlit_app.py
+copy .env.example .env                        # MIA_API_KEY, MIA_BASE_URL
+python -m streamlit run app/streamlit_app.py  # http://localhost:8501 → Sohbet → İter 7
 ```
 
-Tarayıcıda `http://localhost:8501` açılır. Mevcut lakehouse dosyaları gerekir; görüntüleyici veriyi **salt okunur** açar (test edildi: çalışınca hiçbir katalog veya Parquet dosyası değişmez).
-
-| Ekran | Ne gösterir? |
-| --- | --- |
-| Sohbet | Üstte soru kutusu, iterasyon ve thinking; altında agent motoru şeması canlı yanar; cevap sekmeleri: Özet (brifing, kaynak rozetleri) · Analiz · Plan · Tablolar · Grafik · Kaynaklar · Doğrulama · Adımlar. **MD raporu** anahtarı açıkken ayrı bir Rapor ajanı cevabı indirilebilir Markdown rapora çevirir (.md tek dosya, .zip içinde grafik PNG ve tabloların tamamı CSV) |
-| Karşılaştırma | Aynı soru seçilen iterasyonlarda yan yana; test seti skorları |
-| Doğruluk kontrolü | Tek bir benchmark sorusu: setin ham veriden hesapladığı **doğru cevap**, seçilen iterasyonların cevapları ve **Kontrol tablosu** (satır = setin beklediği kontrol, sütun = iterasyon) — hangi iterasyonun hangi sayıda saptığı bir bakışta. Şablon başına bir soru gösterilir (29 soru). Koşuda cevabı olmayan iterasyon sayfadan çalıştırılabilir; sonuç oturumda kalır, koşu dosyasına yazılmaz. Ayrıca set dışı kendi sorunu sorma kutusu |
-| Canlı koşu | Benchmark koşusunun canlı ilerlemesi, karnesi, grafikleri ve cevapların iterasyonlar arası karşılaştırması; **Beklenen ↔ Model** sekmesi: bir iterasyonun yanlışları, modelin cevabı ile setin doğru cevabı yan yana, her beklenen sayı için cevaptaki en yakın değer ve fark |
-| Veri haritası | Ham dosya → Bronze → Silver → Gold ve kural dosyaları, koddan otomatik çıkarılır; doğrulanmış geçişler yeşil oklarla; bir sütunun ham dosyaya kadar izi; benchmark sorusunun her beklenen rakamının katman katman izi |
-| Doğruluk kontrolü (soru seti seçici) | İki set arasında geçiş: `benchmark_v1_data_new` (370 soru) ve `benchmark_data_new` (51 madde / 69 tur, cevapları koşu anında lakehouse'tan hesaplanan set). Koşu seçilince set ona göre otomatik eşleşir |
-| Benchmark | 370 soruluk v1 seti: aile/bölüm özeti, filtrelenebilir sorular ve beklenen cevaplar, ek dosya önizleme, şablonlar, karne ve metrikler, golden kontrol, Excel indirme |
-| Veri katmanları | Raw → Bronze → Silver → Gold yolculuğu ve bütün tablolar; katman seçilir; grafikler (gold göstergeleri, silver seri arama, aylara göre kayıt sayısı) ve sayfalı tablo gezgini (metin/aralık filtresi, sıralama, sütun sözlüğü, CSV) |
-| Seri keşfi | Gösterge arama; banka grubu/il/tarih seçimi, grafik, veri |
-| Kaynak ve dönüşüm | Kaynakta yazan değer ↔ temiz değer, uygulanan kural, özgün kaynak dosya |
-| Konut analizi | Gold senaryo tablosu: Türkçe göstergeler, grafikler, hesap ve kaynak sözlüğü |
-
-### Gözetimsiz benchmark (uzak PC)
-
-Uzun koşular Windows PC'de Görev Zamanlayıcısı ile çalışır; başlatan bilgisayar kapansa da sürer, PC yeniden
-başlarsa oturum açılınca aynı klasörden devam eder. Model uç noktasına ulaşılamazsa madde beklenip baştan
-koşulur ve puanlanmaz; kesinti 2 saati geçerse koşu temiz durur. İlerleme `status.json`'da, izleme sayfası
-Tailscale adresinde (`http://<pc>:8501`): canlı ilerleme çubuğu, tahmini bitiş, karne, iterasyonlar arası fark,
-grafikler ve cevapların iterasyonlar arasında yan yana karşılaştırması.
+Lakehouse dosyaları `data/lakehouse/`, arama dizini `data/index/` altındadır (git'e girmez). Sıfırdan kurmak için:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action setup      # bağımlılıklar + güvenlik duvarı (yalnız Tailscale)
-powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action monitor
-powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action benchmark -RunName dev_v1
-powershell -ExecutionPolicy Bypass -File scripts\windows\kkb_tasks.ps1 -Action status
+python scripts/01_download_bddk.py; python scripts/02_download_evds.py
+python scripts/10_build_bronze.py; python scripts/11_profile_bronze.py
+python scripts/20_build_silver.py; python scripts/30_build_gold.py
+python scripts/40_build_search_index.py
+python scripts/60_verify_data.py
 ```
 
-Motor iterasyonları (aynı sorularda karşılaştırılır):
-
-| İterasyon | Ne yapar |
-| --- | --- |
-| İter 0 | Taban çizgisi: aynı model veri ve tool olmadan, tek çağrıda cevaplar |
-| İter 1 | Tool döngüsü: Qwen tool çağırır ve cevaplar |
-| İter 2 | Önce JSON plan, sonra tool döngüsü |
-| İter 3 | İter 2 + sayılar kodla, iddialar Qwen ile kontrol edilir; sorun varsa bir kez düzeltilir |
-| İter 4 | İter 3 + planlama ve kontrolde thinking açık |
-| İter 5 · Uyarlanabilir + kanıt | Tek değer sorusunda plan atlanır; çok adımlı, web ve devam sorularında düşük/orta düşünmeyle plan. Her çağrıya KKB veri sözlüğü (`docs/kkb_veri_sozlugu.md`). Düzeltme yalnız kod somut sorun bulursa denenir ve doğrulanmış bir sayıyı kaybederse taslak korunur. Ayarlar `config/iteration5.json` |
-| İter 6 · Hızlı mod | İter 1 yolu, daha az Qwen çağrısıyla: katalog ilk çağrıdan önce kodla aranır, soru web'i işaret etmiyorsa web tool'ları sunulmaz, en fazla 4 tur, thinking kapalı, plan ve Qwen kontrolü yok. Kod kontrolleri çalışır. |
-
-Canlı akış motorun adımlarıyla birebirdir: Soru → Plan (İter 2+) → Tool döngüsü → Taslak cevap → Sayı kontrolü (her iterasyonda, kod) → İddia kontrolü (İter 3+) → Düzeltme (yalnız sorun varsa) → Cevap. Doğrulanamayan sayılar cevapta ⚠️ ile işaretlenir.
-
-Sohbet önceki adımları hatırlar (PDF senaryosu 01 → 02 → 03): her cevabın ana tablosu T1, T2 … olarak saklanır; "tabloyu bozmadan" isteğinde `extend_table` yalnız sütun ekler, satırların ve mevcut sütunların değişmediğini kod kontrol eder. Soru tablo/dönem/grafik istiyorsa grafik ve tablo cevabın en üstünde gösterilir. Qwen basit bir oran veya yüzde değişim yazarsa hesabı açık yazar (ör. `1.716.481,8 ÷ 615.081,7 ≈ 2,79`); kod işlenenleri tool sonuçlarında bulur ve hesabı yeniden yapar ("hesap tekrar yapıldı").
-
-Değerlendirme:
+Demo provası (iterasyonlar yan yana, `sonuclar.xlsx`):
 
 ```powershell
-python scripts/40_build_search_index.py   # vektör indeksi (ilk kurulum)
-python scripts/49_build_benchmark.py        # benchmark v1 setini üretir (evals/benchmark_v1/), motoru çalıştırmaz
-python scripts/51_run_benchmark.py --dry-run             # ne koşacağını yazar, hiçbir şey çağırmaz
-python scripts/51_run_benchmark.py --split dev --iterations 1 2 3 4   # geliştirme seti (kilitli test için --confirm-test)
-python scripts/51_run_benchmark.py --score outputs/benchmark/<run>    # bitmiş koşuyu puanlar
-python scripts/52_remote_run.py --run-dir outputs/benchmark/dev_v1     # gözetimsiz: testler → benchmark → rapor
-python scripts/54_monitor.py                                          # canlı izleme sayfası (Tailscale adresinde)
-python scripts/55_judge.py --run-dir outputs/benchmark/dev_v1 --dry-run   # LLM judge (rubrik maddeleri), kalibrasyon, rapor
-python scripts/60_verify_data.py            # ham → bronze → silver → gold her değeri doğrular (--offline: kaynak örneklemi yok)
-python scripts/50_evaluate.py retrieval     # katalog araması skoru
-python scripts/50_evaluate.py engine        # 4 iterasyon × golden sorular
+python scripts/57_run_demo_prova.py --iterations 7 2 --run-dir outputs/demo_prova_hizli/iter7_v1
 ```
 
-### Hedef agent deneyimi
+Kurallar: yalnızca Kloudeks'teki açık ağırlıklı modeller kullanılır, dış LLM API'si yoktur. API anahtarı `.env`
+dışında hiçbir yere yazılmaz.
 
-```
-KKB Financial Analytics Agent
-────────────────────────────────
-Sorunuzu yazın:
-[ Faizler düşünce kredi arttı mı? ]
-
-            [ Analiz Et ]
-
-Plan
-✓ EVDS verisi alındı
-✓ BDDK verisi alındı
-✓ Analiz tamamlandı
-
-Sonuç: …
-
-        Grafik
-
-Kaynaklar: BDDK, TCMB
-```
-
-Açık kaynak kütüphaneler: Pandas, DuckDB, Plotly, pypdf, LanceDB.
-
----
-
-## Ekip
-
-Sınır `tools/`. Data Engineer fonksiyon teslim eder, Agent Engineer tool olarak bağlar.
-
-| Kişi | Rol | Ana iş |
-| --- | --- | --- |
-| Arkadaş | Data / Lakehouse | BDDK + EVDS çekmek, kümülatifi ayırmak, hizalamak, DuckDB |
-| Sen | Agent / LLM / App | Qwen, planning, tool calling, Streamlit |
-| İkiniz | Ortak | entegrasyon, test, deploy, demo, dokümantasyon |
-
-Örnek sözleşme: `get_housing_loans(start_date, end_date)`
-
-```
-Kullanıcı → Qwen → get_housing_loans() → DuckDB → sonuç → Qwen yorumlar
-```
-
-### İlk 2–3 gün
-
-**Sen**
-
-1. Qwen API
-2. Basit agent
-3. DuckDB tool
-4. Pandas analiz tool
-5. Grafik tool
-6. Basit Streamlit
-
-**Arkadaş**
-
-1. BDDK (Haftalık / Aylık / FinTürk)
-2. EVDS (tumSeriler, 2021-01 … 2026-06)
-3. Kümülatif ayrıştırma + temizlik
-4. Tarih / frekans hizalama
-5. DuckDB
-6. Tablo ve dataset açıklamaları
-
-**Milestone 1:** DuckLake + agent + resmi senaryo 01 (konut kredisi × faiz) — tamamlandı. OCR entegrasyonu ve canlı deploy sonraki adımlar.
-
-**Sonra:** arkadaş anomaly / change / veri kalitesi; sen Web Search + Web URL + OCR + planning + UI.
-
-**Sonda birlikte:** demo senaryoları (Borsa İstanbul URL dahil), hata durumları, deploy.
-
----
-
-## Repo
-
-```
-KKB/
-├── app/                          # Streamlit: veri gezgini + agent sohbeti
-│   ├── streamlit_app.py          # giriş: kenar menü ve sayfa yönlendirme
-│   ├── data.py                   # önbellekli veri erişimi (kkb_agent/explorer.py üzerinden)
-│   ├── ui.py                     # dashboard teması, KPI kartları, panel bileşenleri
-│   ├── answer.py                 # bir cevabın ekranı: cevap, tablolar ve grafikler, kaynak ve doğrulama
-│   ├── report_view.py            # Rapor ajanı paneli: MD rapor önizleme, .md / .zip indirme
-│   ├── engine_diagram.py         # motorun gerçek adımları, olaylarla canlı
-│   ├── datamap.py                # veri haritası çizimleri (Graphviz DOT)
-│   ├── graph_view.py             # haritayı tarayıcıda yakınlaştırılabilir çizen görünüm
-│   ├── static/vendor/            # viz.js + svg-pan-zoom (çevrimdışı çalışsın diye)
-│   ├── reload_guard.py           # yarı yenilenmiş uygulamayı yakalar
-│   ├── labels.py                 # R1/R2… için anlaşılır tool başlıkları
-│   └── views/                    # chat, compare, benchmark, lakehouse, datamap, series, source_trace, housing
-├── benchmark/                    # ham veriden bağımsız hesaplanan 46 soruluk set (henüz motora bağlı değil); reports/ kontrolleri
-├── config/
-│   ├── llm.json                  # Qwen ve MIA ayarları
-│   ├── iteration5.json           # İter 5 deney ayarları (düşünme seviyesi, örnekleme, süre sınırı)
-│   ├── glossary.csv              # gösterge sözlüğü
-│   └── rules/                    # onaylanmış veri dönüşüm kararları
-├── data/
-│   ├── raw/                      # indirilen özgün veriler
-│   ├── index/                    # vektör araması (git’e girmez; script ile üretilir)
-│   └── lakehouse/                # DuckLake kataloğu ve Parquet dosyaları
-├── docs/
-│   ├── api-usage.md              # API kullanım rehberi
-│   ├── data-sources.md           # veri kaynakları ve kapsam
-│   ├── benchmark-spec.md         # benchmark v1 tasarımı ve ölçütleri
-│   ├── web-url-tool.md           # URL okuma, OCR ve görsel okuma kararları
-│   ├── sota-2026-ozet.md         # 2026 literatür taraması
-│   ├── kkb_veri_sozlugu.md       # İter 5'in her çağrıya eklediği veri sözlüğü
-│   ├── veri_incelemesi_*.md      # veri incelemesi, yol haritası ve bağımsız benchmark/ notu
-│   └── lakehouse/                # tablo sözlüğü ve veri kuralları
-├── evals/
-│   ├── golden_questions.json     # motor ve retrieval değerlendirme soruları
-│   └── benchmark_v1/             # 370 soruluk set: questions.jsonl, Excel, ek dosyalar, manifest
-├── kkb_agent/
-│   ├── agents/                   # engine, prompts, verifier, schemas, hybrid (kaynak kontrolü), iteration5, report (Rapor ajanı)
-│   ├── benchmark/                # set üretimi, çalıştırıcı ve puanlayıcı
-│   ├── verification/             # ham veriden Gold'a bağımsız doğrulama
-│   ├── lineage.py                # veri haritasının koddan çıkarılması
-│   ├── data_collection/          # HTTP yardımcıları (indirme script’leri)
-│   ├── lakehouse/                # DuckLake: bronze / silver / gold / meta
-│   ├── retrieval/                # embedding indeksi ve semantik katalog araması
-│   │   ├── documents.py          # seri ve gold sütun metin şablonları
-│   │   ├── index.py              # indeks kurulumu (data/index/)
-│   │   └── search.py             # vektör arama
-│   ├── tools/                    # 6 zorunlu tool (lakehouse, web, analysis) + documents (okuma)
-│   ├── evaluation.py             # golden-set skorları (engine + retrieval)
-│   ├── explorer.py               # veri gezgininin salt okunur sorguları
-│   └── llm_client.py             # MIA istemcisi
-├── outputs/                      # değerlendirme raporları, akış PNG’leri (git’e girmez)
-├── proje_bilgileri_docs/
-│   ├── KKB Hackathon 2026 Kick Off Sunum_07092026_FİNAL.pdf
-│   └── kkb-financial-analytics-agent-overview.png
-├── scripts/
-│   ├── 01–04_*.py                # BDDK/EVDS indirme, doğrulama, BDDK metaveri
-│   ├── 10_build_bronze.py        # data/raw → bronze tabloları
-│   ├── 11_profile_bronze.py      # meta: seri kataloğu + kalite bulguları
-│   ├── 20_build_silver.py        # silver: temizleme + hizalama + denetim
-│   ├── 30_build_gold.py          # gold: senaryo tablosu (konut kredisi × faiz × KFE)
-│   ├── 40_build_search_index.py  # Qwen embedding → data/index/
-│   ├── 49_build_benchmark.py     # benchmark v1: şablon soruları + scriptle doğru cevaplar
-│   ├── 50_evaluate.py            # retrieval ve engine golden-set değerlendirmesi
-│   ├── 51_run_benchmark.py       # benchmark v1: koşma (dry-run / dev / kilitli test) ve puanlama
-│   ├── 52_remote_run.py          # gözetimsiz koşu: testler, benchmark, raporlar; kesintiden sonra devam eder
-│   ├── 54_monitor.py             # benchmark izleme sayfasını başlatır (app/monitor_app.py)
-│   ├── 55_judge.py               # LLM judge: rubrik maddeleri, kör kalibrasyon, kappa, rapor
-│   ├── windows/kkb_tasks.ps1     # Windows görevleri: setup, tests, benchmark, monitor, stop, status
-│   ├── 60_verify_data.py         # ham → bronze → silver → gold bütün değerlerin doğrulaması
-│   └── check_llm.py              # Kloudeks ölçümü: thinking, tool calling, embedding
-├── tests/                        # otomatik testler (`pytest`; canlı web testleri için `pytest -m live`)
-├── .env                          # Git’e girmez
-├── .env.example
-├── .gitignore
-├── README.md
-└── requirements.txt
-```
-
-`.gitignore`: `.env`, `.venv/`, `__pycache__/`, `data/*` (lakehouse + indeks), `outputs/monitor/`, `outputs/**/run.lock`, `outputs/verification/source_sample/`. **`outputs/` git'tedir:** değerlendirme raporları, veri doğrulama raporu ve biten benchmark koşuları (`outputs/benchmark/dev_v2`) repoyla gelir.
-
-Kod **private GitHub** repo. Teslim: KKB’ye erişim. Slack üzerinden süreç ve yönlendirme.
-
----
-
-## Takvim
-
-| Tarih | Ne |
-| --- | --- |
-| 7 Eylül 2026 | Açılış toplantısı / brief |
-| 7–20 Eylül 2026 | Online çalışma, Slack, mentorluk |
-| 5 Ekim 2026 | İlk 10 takım |
-| 17 Ekim 2026 | Final günü, jüri, ödül |
-
-Master mentorlar: Abdullah Bilgin, Mürsel Taşgın, Burçin Önen.
-
-### Geliştirme sırası
-
-1. MIA API testi, Qwen cevap
-2. BDDK + EVDS gerçek veri, raw yapı
-3. Temizlik, kümülatif ayrıştırma, hizalama
-4. DuckDB
-5. Lakehouse / retrieval tool + Qwen tool calling
-6. Pandas + grafik
-7. Resmi senaryo 01 uçtan uca
-8. Senaryo 02 enflasyon, senaryo 03 konut fiyat endeksi
-9. Streamlit
-10. Web Search + Web URL + OCR
-11. Anomaly + change detection + causality
-12. Test, deploy, demo prova (URL’li yeni girdi dahil)
-
-**Mevcut durum (16 Eylül 2026):** veri hattı (Bronze → Silver → Gold), 6 tool, Qwen agent motoru (İter 0 taban çizgisi + 4 iterasyon), embedding indeksi, veri doğrulaması (33 milyon kontrol, 0 hata), benchmark v1 seti (370 soru), çalıştırıcı ve kod puanlayıcı, gözetimsiz koşu ve canlı izleme, LLM judge ve kör kalibrasyon, güçlendirilmiş URL okuma (tarayıcı + OCR) ve web↔lakehouse harmanlama kontrolü tamamlandı. **244 test** geçiyor (ayrıca `pytest -m live` ile canlı web testleri). İlk tam benchmark koşusu (dev seti, İter 1–4, 396 tur) Windows PC'de sürüyor; ardından İter 0 ve judge koşulacak. Kalan: hata analizi ve düzeltmeler, kilitli test seti, canlı deploy (deploy ortamında `data/index/` ve lakehouse dosyalarının kurulması gerekir).
-
----
-
-## Teslim kuralları (kick-off)
-
-- Python ana dil; frontend serbest.
-- Açık ağırlık modeller ve açık kaynak kütüphaneler.
-- **Dış LLM API yok.** Yalnızca Kloudeks.
-- Private GitHub; KKB’ye erişim.
-- Demo günü **canlı deploy** edilmiş çözüm.
-- Mimari çizimler, dokümanlar, repo, veritabanı tanımları KKB ile paylaşılır.
-- Demo günü verilen yeni girdilerle gerçek çıktı üretilir.
-
----
-
-## En kısa özet
-
-**DATA:** BDDK + EVDS (2021-01 … 2026-06) → raw → temizlik / hizalama → DuckDB lakehouse
-
-**AI:** Kullanıcı → Qwen → plan → tool → gerçek hesap → doğrulama → cevap / tablo / grafik / kaynak
-
-**TESLİM:** Lakehouse + 6 tool + URL/PDF okuma + canlı demo
-
-**EKİP:** Arkadaş = Data Engineer · Sen = AI / Agent Engineer · deploy + test + demo = ortak
+Diğer belgeler: [docs/iter7.md](docs/iter7.md) · [docs/web-url-tool.md](docs/web-url-tool.md) ·
+[docs/arama-ablasyon.md](docs/arama-ablasyon.md) · [docs/api-usage.md](docs/api-usage.md) ·
+[docs/data-sources.md](docs/data-sources.md) · [docs/sota-2026-ozet.md](docs/sota-2026-ozet.md) ·
+[docs/calisma-notlari.md](docs/calisma-notlari.md) (kick-off özeti, ekip, takvim)

@@ -11,6 +11,7 @@ on the same questions (app "Karşılaştırma" screen, scripts/50_evaluate.py, t
   5  adaptive: no plan for single-value questions, a data glossary on every call, a revision only on code
      findings that may not lose a verified number (kkb_agent.agents.iteration5, config/iteration5.json)
   6  fast mode: iteration 1's loop with fewer Qwen calls (see fast_start); thinking always off
+  7  final: the measured best parts in their own package (kkb_agent.agents.iter7, docs/iter7.md)
 
 Almost all of a turn's time is Qwen calls: tools take ~0.2 s per answer (dev_v2), a call 2–20 s. The fast mode
 therefore saves calls and prompt size, not tool time. It searches the catalog by code before the first call
@@ -32,6 +33,7 @@ from typing import Callable
 
 from kkb_agent import llm_client
 from kkb_agent.agents import hybrid, output, prompts, verifier
+from kkb_agent.agents.iter7 import ITERATION as ITERATION_7
 from kkb_agent.agents.schemas import Event, Iteration, Plan, Review, RunResult, parse_model_json
 from kkb_agent.agents.session import Session, main_result
 from kkb_agent.tools import TOOLS, Workspace, schemas
@@ -48,6 +50,7 @@ ITERATIONS = {
                  plan=True, verify=True, meta_thinking=True),
     6: Iteration(6, "İter 6 · Hızlı mod", "İter 1 yolu, daha az Qwen çağrısıyla: katalog kodla önceden aranır, "
                  "en fazla 4 tur, thinking kapalı.", plan=False, verify=False, meta_thinking=False, fast=True),
+    7: ITERATION_7,
     # Last, so the app's default stays İter 1.
     0: Iteration(0, "İter 0 · Tool'suz", "Taban çizgisi: aynı model veri ve tool olmadan, kendi bilgisiyle tek çağrıda "
                  "cevaplar.", plan=False, verify=False, meta_thinking=False, tools=False),
@@ -80,6 +83,9 @@ def run(question: str, iteration: int = 1, thinking: bool = False,
 
     vision: offer view_page, which reads a page's screenshot with the vision model. On by default (demo questions
     read web pages); the model calls it only when read_url finds no table. The chat page can turn it off."""
+    if iteration == 7:   # its own package; nothing below runs for it
+        from kkb_agent.agents.iter7 import run as run_iteration7
+        return run_iteration7(question, thinking, on_event, session, vision)
     if iteration == 5:
         from kkb_agent.agents.iteration5 import run as run_iteration5
         return run_iteration5(question, thinking, on_event, session, vision, iteration5_options)

@@ -9,8 +9,8 @@ from kkb_agent.agents import report as report_agent
 
 SWITCH_LABEL = "MD raporu"
 SWITCH_HELP = ("Açık: cevap tamamlanınca ayrı bir Rapor ajanı; cevabı, tabloları, grafikleri ve kaynakları "
-               "indirilebilir bir Markdown raporuna dönüştürür. Metni Qwen yazar; tablo ve grafikler araç "
-               "sonuçlarından kodla eklenir, rapordaki sayılar da kontrol edilir. Bir Qwen çağrısı ekler. "
+               "indirilebilir bir Markdown raporuna dönüştürür. Metni cevabı yazan model yazar; tablo ve grafikler "
+               "araç sonuçlarından kodla eklenir, rapordaki sayılar da kontrol edilir. Bir model çağrısı ekler. "
                "Kapalı: rapor oluşturulmaz.")
 IMAGE = re.compile(r"^!\[[^\]]*\]\(grafikler/(?P<name>[^)]+)\)$")
 
@@ -32,7 +32,7 @@ def render(entry: dict, key: str, enabled: bool) -> None:
 
     checks = report.number_checks
     verified = f"{sum(c.verified for c in checks)}/{len(checks)}" if checks else "—"
-    with ui.panel("Rapor ajanı", f"{report.seconds} sn · {report.llm_calls} Qwen çağrısı · {len(report.tables)} tablo · "
+    with ui.panel("Rapor ajanı", f"{report.seconds} sn · {report.llm_calls} model çağrısı · {len(report.tables)} tablo · "
                                  f"{len(report.charts)} grafik · rapor metnindeki sayılar: {verified} doğrulandı",
                   badge="MD rapor"):
         if report.error:

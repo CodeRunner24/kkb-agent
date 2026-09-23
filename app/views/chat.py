@@ -34,6 +34,10 @@ def controls(prefix: str) -> tuple[int, bool, bool, bool]:
              "yetersiz kalırsa Qwen görsel okuması bu düğmeden bağımsız her zaman devrededir.")
     report = report_column.toggle(report_view.SWITCH_LABEL, key=f"{prefix}_report", value=True,
                                   help=report_view.SWITCH_HELP)
+    if iteration == 7:
+        st.info("İter 7 · Nihai: Katalog soruyla kodla aranır ve yeniden sıralanır (reranker); model bu adaylarla "
+                "plan yapar ve araçları çağırır. Sayılar ve kaynaklar kodla doğrulanır; ayrı bir model kontrol turu "
+                "yoktur. Model: DeepSeek. Ayrıntı: docs/iter7.md")
     if iteration == 5:
         st.info('İter 5: Basit sorular doğrudan sorgulanır. Çok adımlı sorularda plan yapılır. '
                 'Düzeltme yalnızca kanıt kontrolü sorun bulursa denenir; doğrulanmış sayılar korunur.')

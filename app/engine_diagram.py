@@ -23,7 +23,7 @@ STATUS_STYLE = {
 }
 KIND_ICON = {
     "question": "Soru", "plan": "Plan", "tool": "Tool", "answer": "Cevap", "review": "Kontrol",
-    "revision": "Düzeltme", "error": "Hata", "llm": "Qwen", "verify": "Kod", "context": "Hafıza",
+    "revision": "Düzeltme", "error": "Hata", "llm": "Model", "verify": "Kod", "context": "Hafıza",
     "sources": "Kaynak", "repair": "Tamamlama",
 }
 
@@ -148,6 +148,21 @@ def nodes_pipeline_template(iteration: int, thinking: bool = False, vision: bool
                  None, _step_status(it.verify), "revision", "revision"),
         FlowNode("answer", "Çıktı", "Özet · tablo · grafik · kaynak", None, "pending", "answer", "answer"),
     ])
+    if iteration == 7:
+        from kkb_agent.agents.iter7.engine import CATALOG_LIMIT, model_name
+        model = model_name().split("/")[-1].split("-V")[0]   # "DeepSeek"
+        for node in nodes:
+            if node.node_id == "plan":
+                node.label, node.subtitle = f"{model} · Planlayıcı", "Katalog adaylarıyla JSON plan"
+            elif node.node_id == "select":
+                node.label = f"{model} · Tool seçimi"
+                node.subtitle = (f"Döngü · en fazla {MAX_TOOL_ROUNDS} tur{think} · katalog kodla aranır "
+                                 f"(ilk {CATALOG_LIMIT}, kırılım eşleştirme + reranker)")
+            elif node.node_id == "draft":
+                node.label = f"{model} · Taslak cevap"
+            elif node.node_id in ("repair", "review", "revision"):
+                node.label = node.label.replace("Qwen", model)
+                node.subtitle = "İter 7'de yok: doğrulama kodla yapılır"
     if iteration == 5:
         for node in nodes:
             if node.node_id == 'plan':
@@ -304,7 +319,7 @@ def build_stages(nodes: list[FlowNode]) -> list[FlowStage]:
     if select and tools:
         stages.append(FlowStage(
             "tool_loop", [select],
-            title="Qwen ihtiyaca göre birini veya birkaçını sırayla çağırır",
+            title="Model ihtiyaca göre birini veya birkaçını sırayla çağırır",
             pool_nodes=tools,
         ))
     if mid:
@@ -418,7 +433,7 @@ def _tool_loop_html(select: FlowNode, tools: list[FlowNode], title: str) -> str:
         f'stroke-width="2.5" stroke-dasharray="7 5"/>'
         f'<polygon points="15,8 8,12 15,16" fill="#7B5CFA"/>'
         f"</svg>"
-        f'<span class="flow-return-label">Sonuç yetmezse · Qwen tekrar tool seçer</span>'
+        f'<span class="flow-return-label">Sonuç yetmezse · model tekrar tool seçer</span>'
         f"</div></div>"
     )
 

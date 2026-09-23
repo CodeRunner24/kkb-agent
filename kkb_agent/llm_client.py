@@ -48,10 +48,12 @@ class Reply:
 
 
 def load_llm_config() -> dict:
-    """config/llm.json; KKB_CHAT_MODEL swaps the chat model for one run (a model comparison) without editing it."""
+    """config/llm.json; KKB_CHAT_MODEL and KKB_RERANK_MODEL swap the chat and reranker models for one run (a model
+    comparison) without editing it."""
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    if os.getenv("KKB_CHAT_MODEL", "").strip():
-        config["chat_model"] = os.environ["KKB_CHAT_MODEL"].strip()
+    for name, key in (("KKB_CHAT_MODEL", "chat_model"), ("KKB_RERANK_MODEL", "rerank_model")):
+        if os.getenv(name, "").strip():
+            config[key] = os.environ[name].strip()
     return config
 
 
@@ -71,8 +73,11 @@ def get_client() -> OpenAI:
 def chat(messages: list[dict], tools: list[dict] | None = None, thinking: bool = False,
          max_tokens: int | None = None, json_mode: bool = False,
          reasoning_effort: str | None = None, preserve_thinking: bool | None = None,
-         sampling_profile: str | None = None, timeout_seconds: float | None = None) -> Reply:
-    """One chat completion. Sampling comes from config/llm.json for the chosen thinking mode."""
+         sampling_profile: str | None = None, timeout_seconds: float | None = None,
+         model: str | None = None) -> Reply:
+    """One chat completion. Sampling comes from config/llm.json for the chosen thinking mode.
+
+    model: a model other than config chat_model for this call (iteration 7 runs on its own model)."""
     cfg = load_llm_config()
     sampling = cfg["sampling"]["thinking" if thinking else "no_thinking"]
     options = {"temperature": sampling["temperature"], "top_p": sampling["top_p"]}
@@ -102,7 +107,7 @@ def chat(messages: list[dict], tools: list[dict] | None = None, thinking: bool =
     if timeout_seconds is not None:
         client = client.with_options(timeout=timeout_seconds, max_retries=0)
     start = time.perf_counter()
-    response = client.chat.completions.create(model=cfg["chat_model"], messages=messages,
+    response = client.chat.completions.create(model=model or cfg["chat_model"], messages=messages,
                                               extra_body=body, **options)
     choice = response.choices[0]
     reasoning, content = split_reasoning(choice.message)

@@ -155,7 +155,7 @@ def record(item: dict, index: int, iteration: int, run, seconds: float, charts: 
         "numbers_verified": sum(c.verified for c in run.number_checks), "numbers_total": len(run.number_checks),
         "table": ({"rows": len(main.output.table), "columns": [str(c) for c in main.output.table.columns]}
                   if main is not None and main.output is not None and main.output.table is not None else None),
-        "table_csv": table, "charts": charts, "model": model, "thinking": thinking,
+        "table_csv": table, "charts": charts, "model": run.execution.get("model") or model, "thinking": thinking,
         "endpoint_error": endpoint_error(run.error, [r.error for r in run.workspace.results]),
         "finished_at": datetime.now().isoformat(timespec="seconds"),
     }
@@ -275,6 +275,9 @@ def main() -> None:
         os.environ["KKB_CHAT_MODEL"] = args.model
     from kkb_agent.llm_client import load_llm_config
     model = load_llm_config()["chat_model"]
+    if 7 in args.iterations:   # iteration 7 runs on its own model (config final_model) unless --model names one
+        from kkb_agent.agents.iter7.engine import model_name
+        model = model if args.iterations != [7] and not args.model else model_name()
     run_dir = args.run_dir or ROOT / "outputs" / args.set / datetime.now().strftime("%Y%m%d_%H%M")
     run_dir.mkdir(parents=True, exist_ok=True)
     records_path = run_dir / "records.jsonl"

@@ -154,4 +154,6 @@ def post_report(form):
 
 TOOL = Tool('read_bddk_monthly', 'Web URL Agent Tool',
             'BDDK etkileşimli AYLIK tablosunu sorgular; gösterge, dönem, sektör, sütun ve TL birimini doğrular. '
-            'Dönem verilmezse sayfanın seçili dönemini kullanır. Günlük bültene geçmez.', MonthlyArgs, read_monthly)
+            'Dönem verilmezse sayfanın seçili dönemini kullanır. Günlük bültene geçmez. BDDK aylık '
+            'bülteninin değerleri için bunu kullan: ana sayfayı açmak ya da görmek formu sorgulamaz.',
+            MonthlyArgs, read_monthly)
