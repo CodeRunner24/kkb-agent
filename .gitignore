@@ -20,3 +20,6 @@ data/*
 
 # the data package the lakehouse is rebuilt from (456 MB); data never goes to git
 kkb_data.zip
+
+# 687 MB data archive, too large for GitHub
+data.zip

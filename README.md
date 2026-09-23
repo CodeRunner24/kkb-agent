@@ -14,7 +14,7 @@ yapar, cevaptaki her sayıyı kod araç sonuçlarında arar.
 | Veri | BDDK Haftalık, Aylık, FinTürk (il bazında) + TCMB EVDS · 2021-01 … 2026-06 · 31.464 seri, 9,2 milyon gözlem |
 | Depolama | DuckDB + DuckLake, Raw → Bronze → Silver → Gold |
 | Modeller (Kloudeks) | DeepSeek-V4.1-Flash (nihai motor, reranker), Qwen3.8-27B (görsel okuma, önceki iterasyonlar), Qwen3-Embedding-8B (arama), Unlimited-OCR (belge) |
-| Arayüz | Streamlit: sohbet, canlı motor şeması, veri gezgini, iterasyon karşılaştırma |
+| Arayüz | Streamlit (`app_v2/`, demo arayüzü): sohbet, numaralı motor adımları, her aracın girdi ve çıktısı, veri gezgini, iterasyon karşılaştırma |
 | Nihai motor | **İter 7** — [docs/iter7.md](docs/iter7.md) |
 
 İçindekiler: [1. Genel mimari](#1-genel-mimari) · [2. Agentic karar alma ve görev işleme](#2-agentic-karar-alma-ve-görev-işleme) ·
@@ -24,6 +24,14 @@ yapar, cevaptaki her sayıyı kod araç sonuçlarında arar.
 ---
 
 ## 1. Genel mimari
+
+![Uçtan uca akış](docs/diagrams/mimari_akis.png)
+
+Sunum için tek sayfalık akış: kaynaklar → lakehouse → agent (İter 7'nin 5 adımı ve 6 araç grubu) → çıktı.
+Yeşil kutularda kararı kod, mor kutularda model verir. Yeniden üretmek: `python scripts/draw_architecture.py`
+(`docs/diagrams/mimari_akis.svg` ve `.png`; sağ alttaki doğruluklar `puanlama.json`'dan okunur).
+
+Katmanların ayrıntısı:
 
 ```mermaid
 flowchart LR
@@ -92,7 +100,7 @@ yaramadığı görülenleri içermez. Tam gerekçe: [docs/iter7.md](docs/iter7.m
 | 3 | **Analiz planı** (JSON): hangi araç, hangi seri, hangi dönem, hangi kontrol, çıktı türü (yazı / tablo / grafik) | model | Plan + döngü, provada en doğru yapı (iter 2, %95) |
 | 4 | **Araç döngüsü**, en fazla 10 tur: model araç çağırır, sonucu görür, yetmezse başka araç çağırır, yeterse cevabı yazar | model | Döngü sınırını büyütmek yalnızca verimsiz döngüyü uzatır (AgenticDataBench, arXiv 2607.01647) |
 | 5 | **Kaynak kontrolü**: soru web ve lakehouse'u birlikte istiyorsa ikisi bir sonuçta birleşti mi | kod | Doğrulama prompta değil sistem katmanına (Verified Tool Calls, arXiv 2608.02645) |
-| 6 | **Sayı doğrulama**: cevaptaki her sayı bir araç sonucunda var mı; basit hesaplar yeniden yapılır | kod | Doğrulanamayan sayı ekranda ⚠️ ile işaretlenir |
+| 6 | **Sayı doğrulama**: cevaptaki her sayı bir araç sonucunda var mı; yazılan hesaplar ve aynı satırdaki doğrulanmış sayılardan türetilen oran, yüzde değişim, pay, fark yeniden yapılır | kod | Sonuç cevabın Doğrulama sekmesinde sayı sayı listelenir; bulunamayan sayı orada görünür |
 
 ### Araç seçimi
 
@@ -145,7 +153,7 @@ seçilebilir; her biri aynı araçları, doğrulayıcıyı ve hafızayı kullan�
 | 4 | İter 3 + thinking her zaman açık | %93 · 26,8 dk | Yok: süre 4 kat |
 | 5 | Uyarlanabilir plan + kanıt kilidi | %64 · 10,8 dk | Yalnız BDDK canlı aylık aracı |
 | 6 | Hızlı mod: katalog kodla önceden aranır, web araçları kısıtlı | %82 · **4,0 dk** | Önceden katalog araması, web kısıtı |
-| 7 | **Nihai**: iter 2 + iter 6'nın iki parçası + yeni arama | demo provasında ölçülecek | — |
+| 7 | **Nihai**: iter 2 + iter 6'nın iki parçası + yeni arama | yeni dizinde ölçüldü, [5. Ölçümler](#5-ölçümler) | — |
 
 ---
 
@@ -199,7 +207,9 @@ Ayrıntı: [docs/web-url-tool.md](docs/web-url-tool.md).
 
 ```mermaid
 flowchart LR
-    APP["app/<br/>Streamlit arayüzü"] --> AGENTS["kkb_agent/agents/<br/>motorlar, doğrulayıcı, hafıza, rapor"]
+    APP2["app_v2/<br/>demo arayüzü"] --> APP["app/<br/>veri sayfaları, cevap ekranı"]
+    APP2 --> AGENTS
+    APP --> AGENTS["kkb_agent/agents/<br/>motorlar, doğrulayıcı, hafıza, rapor"]
     AGENTS --> TOOLS["kkb_agent/tools/<br/>6 araç grubu + belge okuma"]
     AGENTS --> LLM["kkb_agent/llm_client.py<br/>Kloudeks istemcisi"]
     TOOLS --> RET["kkb_agent/retrieval/<br/>dizin, arama, reranker"]
@@ -232,10 +242,11 @@ Motor ile veri arasındaki sınır `kkb_agent/tools/`dur: yeni bir veri işi ara
 | `kkb_agent/verification/` | Ham → Gold bağımsız veri doğrulaması |
 | `kkb_agent/benchmark/` | Soru setleri, koşucu, puanlayıcı, LLM hakem |
 | `kkb_agent/llm_client.py` | Kloudeks (OpenAI uyumlu) istemcisi: sohbet, araç çağrısı, embedding, OCR, görsel |
-| `app/` | Streamlit: `streamlit_app.py` giriş, `views/` sayfalar, `engine_diagram.py` canlı motor şeması, `answer.py` cevap ekranı |
+| `app_v2/` | Demo arayüzü: `chat.py` sohbet, `flow.py` numaralı motor adımları, `feed.py` aracın girdi ve çıktısı, `compare.py` iterasyon karşılaştırma; veri sayfalarını `app/`'ten alır |
+| `app/` | İlk arayüz: `views/` veri sayfaları, `answer.py` cevap ekranı, `engine_diagram.py` canlı motor şeması |
 | `config/llm.json` | Model adları ve örnekleme ayarları (API anahtarı yalnızca `.env`) |
-| `scripts/` | `01–30` veri hattı, `40` arama dizini, `47/57` demo provası, `58` arama ölçümü, `60` veri doğrulama |
-| `tests/` | 339 otomatik test (internetsiz); canlı web testleri `pytest -m live` |
+| `scripts/` | `01–30` veri hattı, `40` arama dizini, `47/57` demo provası, `58` arama ölçümü, `59` model karşılaştırma, `60` veri doğrulama, `draw_architecture.py` mimari şeması |
+| `tests/` | 375 otomatik test (internetsiz); 7 canlı web testi `pytest -m live` |
 
 ---
 
@@ -246,6 +257,21 @@ Motor ile veri arasındaki sınır `kkb_agent/tools/`dur: yeni bir veri işi ara
 | Veri doğrulama | Ham → Gold 32,7 milyon değer bağımsız hesapla karşılaştırıldı, 0 hata | `outputs/verification/report.json` |
 | Katalog araması (V0 → V3) | Doğal sorularda doğru seri ilk 10'da %67 → %92, MRR 0,31 → 0,66; Ankara serisi ilk 10'un dışından 1. sıraya | [docs/arama-ablasyon.md](docs/arama-ablasyon.md) |
 | İterasyon karşılaştırması | Yukarıdaki tablo; her cevap okunup puanlandı | `outputs/demo_prova_hizli/deepseek_v1/sonuclar.xlsx` |
+| Model karşılaştırması (yeni dizin) | Aşağıdaki tablo | `outputs/demo_prova_hizli/kiyas_v3dizin_iter2567/puanlama.json` |
+
+**Yeni dizinde karşılaştırma** (hızlı set, 28 soru; V3 arama, her model kendi reranker'ı; D = 1, K = 0,5, Y = 0;
+Borsa İstanbul'a erişilemeyen soru sayılmadı):
+
+| İter | DeepSeek-V4.1-Flash | Qwen3.8-27B |
+|---|---|---|
+| 2 | %96,3 · 13,7 dk | %96,3 · 56,2 dk |
+| 5 | %67,9 · 13,2 dk | %75,0 · 81,8 dk |
+| 6 | %96,3 · 4,6 dk | %87,5 · 15,8 dk |
+| **7** | %96,3 · 10,9 dk | %96,4 · 23,4 dk |
+
+İter 7 iki modelde de en doğru iterasyonlarla aynı düzeyde (%96); DeepSeek'te iter 6 daha hızlı ama Qwen'de
+%87,5'te kalıyor. İter 7'nin kalan hataları: DeepSeek'te Ankara payının paydası BDDK aylıktan alındı; Qwen'de
+okunan PDF yerine EVDS serisiyle cevap verildi (`puanlama.json` → `not`).
 
 ---
 
@@ -254,7 +280,7 @@ Motor ile veri arasındaki sınır `kkb_agent/tools/`dur: yeni bir veri işi ara
 ```powershell
 python -m pip install -r requirements.txt
 copy .env.example .env                        # MIA_API_KEY, MIA_BASE_URL
-python -m streamlit run app/streamlit_app.py  # http://localhost:8501 → Sohbet → İter 7
+python -m streamlit run app_v2/streamlit_app.py --client.toolbarMode minimal  # http://localhost:8501, İter 7 varsayılan
 ```
 
 Lakehouse dosyaları `data/lakehouse/`, arama dizini `data/index/` altındadır (git'e girmez). Sıfırdan kurmak için:
