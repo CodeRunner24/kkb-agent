@@ -1,0 +1,850 @@
+Set demo_prova_hizli: 16 madde · iter [8] · model deepseek-ai/DeepSeek-V4.1-Flash
+→ outputs\demo_prova_hizli\iter8_v1\deepseek
+Toplam     0%|          | 0/28 soru [geçen 00:00, kalan ~?]
+
+[A[A
+İter 8     0%|          | 0/28 soru [00:00][A
+
+  ▶  · soru    1 sn · son adım: başlıyor (+1 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:01, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    1 sn · son adım: başladı (+1 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:02, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    2 sn · son adım: başladı (+2 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:03, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    3 sn · son adım: başladı (+3 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:04, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    4 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+0 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:05, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    5 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:06, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    6 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:07, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    7 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+3 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:08, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    8 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam     0%|          | 0/28 soru [geçen 00:09, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru    9 sn · son adım: araç: R2 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:10, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   10 sn · son adım: araç: R2 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:11, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   11 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:12, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   12 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:13, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   13 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:14, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   14 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:15, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   15 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:16, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   16 sn · son adım: araç: R8 · Change Detection Tool · detect_changes (+1 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:17, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   17 sn · son adım: araç: R8 · Change Detection Tool · detect_changes (+2 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:18, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   18 sn · son adım: araç: R10 · Causality Tool · test_causality (+1 sn)      [A[AToplam     0%|          | 0/28 soru [geçen 00:19, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   19 sn · son adım: araç: R10 · Causality Tool · test_causality (+2 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:20, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   20 sn · son adım: araç: R10 · Causality Tool · test_causality (+3 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:21, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   21 sn · son adım: araç: R10 · Causality Tool · test_causality (+4 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:22, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   22 sn · son adım: araç: R10 · Causality Tool · test_causality (+5 sn)[A[AToplam     0%|          | 0/28 soru [geçen 00:23, kalan ~?]2026-09-23 23:42:49.196 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.197 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.197 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.197 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.197 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.197 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.198 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.198 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.198 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.198 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.198 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.198 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-09-23 23:42:49.198 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+
+
+  ▶ iter 8 · A01-1 · soru   23 sn · son adım: sayı kontrolü: Sayı kontrolü (+1 sn)               [A[AToplam     0%|          | 0/28 soru [geçen 00:24, kalan ~?]                                                           
+
+                                                                                  [A[A
+                                           [AToplam     0%|          | 0/28 soru [geçen 00:24, kalan ~?]
+
+  ▶ iter 8 · A01-1 · soru   23 sn · son adım: sayı kontrolü: Sayı kontrolü (+1 sn)[A[A
+İter 8     0%|          | 0/28 soru [00:24][AToplam     4%|▎         | 1/28 soru [geçen 00:24, kalan ~11:11]
+İter 8     4%|▎         | 1/28 soru [00:24][A
+
+  ▶ iter 8 · A01-2 · soru    1 sn · son adım: hafıza: Önceki adımlar hatırlandı (+1 sn)[A[AToplam     4%|▎         | 1/28 soru [geçen 00:25, kalan ~11:11]
+
+  ▶ iter 8 · A01-2 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam     4%|▎         | 1/28 soru [geçen 00:26, kalan ~11:11]
+
+  ▶ iter 8 · A01-2 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam     4%|▎         | 1/28 soru [geçen 00:27, kalan ~11:11]
+
+  ▶ iter 8 · A01-2 · soru    4 sn · son adım: araç: R2 · Lakehouse Tool · to_real (+1 sn)[A[AToplam     4%|▎         | 1/28 soru [geçen 00:28, kalan ~11:11]
+
+  ▶ iter 8 · A01-2 · soru    5 sn · son adım: araç: R2 · Lakehouse Tool · to_real (+2 sn)[A[AToplam     4%|▎         | 1/28 soru [geçen 00:29, kalan ~11:11]                                                               
+
+                                                                                         [A[A
+                                           [AToplam     4%|▎         | 1/28 soru [geçen 00:30, kalan ~11:11]
+
+  ▶ iter 8 · A01-2 · soru    5 sn · son adım: araç: R2 · Lakehouse Tool · to_real (+2 sn)[A[A
+İter 8     4%|▎         | 1/28 soru [00:30][AToplam     7%|▋         | 2/28 soru [geçen 00:30, kalan ~05:49]
+İter 8     7%|▋         | 2/28 soru [00:30][A
+
+  ▶ iter 8 · A01-3 · soru    0 sn · son adım: hafıza: Önceki adımlar hatırlandı (+0 sn)  [A[AToplam     7%|▋         | 2/28 soru [geçen 00:30, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:31, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:32, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+3 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:33, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    4 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam     7%|▋         | 2/28 soru [geçen 00:34, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    5 sn · son adım: plan: Analiz planı (+1 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:35, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    6 sn · son adım: araç: R2 · Lakehouse Tool · extend_table (+1 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:36, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    7 sn · son adım: araç: R2 · Lakehouse Tool · extend_table (+2 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:37, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    8 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+0 sn)     [A[AToplam     7%|▋         | 2/28 soru [geçen 00:38, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru    9 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:39, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   10 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:40, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   11 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:41, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   12 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:42, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   13 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:43, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   14 sn · son adım: araç: R10 · Change Detection Tool · detect_changes (+1 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:44, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   15 sn · son adım: araç: R10 · Change Detection Tool · detect_changes (+2 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:45, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   16 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+1 sn)              [A[AToplam     7%|▋         | 2/28 soru [geçen 00:46, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   17 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:47, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   18 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:48, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   19 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+4 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:49, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   20 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+5 sn)[A[AToplam     7%|▋         | 2/28 soru [geçen 00:50, kalan ~05:49]                                                               
+
+                                                                                          [A[A
+                                           [AToplam     7%|▋         | 2/28 soru [geçen 00:51, kalan ~05:49]
+
+  ▶ iter 8 · A01-3 · soru   20 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+5 sn)[A[A
+İter 8     7%|▋         | 2/28 soru [00:51][AToplam    11%|█         | 3/28 soru [geçen 00:51, kalan ~06:59]
+İter 8    11%|█         | 3/28 soru [00:51][A
+
+  ▶ iter 8 · A02-1 · soru    1 sn · son adım: başladı (+1 sn)                             [A[AToplam    11%|█         | 3/28 soru [geçen 00:51, kalan ~06:59]
+
+  ▶ iter 8 · A02-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    11%|█         | 3/28 soru [geçen 00:52, kalan ~06:59]
+
+  ▶ iter 8 · A02-1 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    11%|█         | 3/28 soru [geçen 00:53, kalan ~06:59]
+
+  ▶ iter 8 · A02-1 · soru    4 sn · son adım: araç: R2 · Lakehouse Tool · get_series (+0 sn)[A[AToplam    11%|█         | 3/28 soru [geçen 00:54, kalan ~06:59]
+
+  ▶ iter 8 · A02-1 · soru    5 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+0 sn)   [A[AToplam    11%|█         | 3/28 soru [geçen 00:55, kalan ~06:59]
+
+  ▶ iter 8 · A02-1 · soru    6 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    11%|█         | 3/28 soru [geçen 00:56, kalan ~06:59]
+
+  ▶ iter 8 · A02-1 · soru    7 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    11%|█         | 3/28 soru [geçen 00:57, kalan ~06:59]                                                               
+
+                                                                                         [A[A
+                                           [AToplam    11%|█         | 3/28 soru [geçen 00:58, kalan ~06:59]
+
+  ▶ iter 8 · A02-1 · soru    7 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+2 sn)[A[A
+İter 8    11%|█         | 3/28 soru [00:58][AToplam    14%|█▍        | 4/28 soru [geçen 00:58, kalan ~05:15]
+İter 8    14%|█▍        | 4/28 soru [00:58][A
+
+  ▶ iter 8 · A02-2 · soru    0 sn · son adım: hafıza: Önceki adımlar hatırlandı (+0 sn)  [A[AToplam    14%|█▍        | 4/28 soru [geçen 00:58, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+0 sn)[A[AToplam    14%|█▍        | 4/28 soru [geçen 00:59, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    14%|█▍        | 4/28 soru [geçen 01:00, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    3 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    14%|█▍        | 4/28 soru [geçen 01:01, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    4 sn · son adım: araç: R2 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    14%|█▍        | 4/28 soru [geçen 01:02, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · extend_table (+1 sn)[A[AToplam    14%|█▍        | 4/28 soru [geçen 01:03, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    6 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+0 sn)     [A[AToplam    14%|█▍        | 4/28 soru [geçen 01:04, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    7 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    14%|█▍        | 4/28 soru [geçen 01:05, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    8 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    14%|█▍        | 4/28 soru [geçen 01:06, kalan ~05:15]                                                               
+
+                                                                                         [A[A
+                                           [AToplam    14%|█▍        | 4/28 soru [geçen 01:07, kalan ~05:15]
+
+  ▶ iter 8 · A02-2 · soru    8 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+2 sn)[A[A
+İter 8    14%|█▍        | 4/28 soru [01:07][AToplam    18%|█▊        | 5/28 soru [geçen 01:07, kalan ~04:25]
+İter 8    18%|█▊        | 5/28 soru [01:07][A
+
+  ▶ iter 8 · A02-3 · soru    1 sn · son adım: hafıza: Önceki adımlar hatırlandı (+1 sn)  [A[AToplam    18%|█▊        | 5/28 soru [geçen 01:07, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:08, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:09, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    4 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    18%|█▊        | 5/28 soru [geçen 01:10, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    5 sn · son adım: plan: Analiz planı (+1 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:11, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:12, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    7 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:13, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    8 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:14, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru    9 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:15, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   10 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:16, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   11 sn · son adım: araç: R7 · Change Detection Tool · detect_changes (+0 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:17, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   12 sn · son adım: araç: R9 · Causality Tool · test_causality (+0 sn)       [A[AToplam    18%|█▊        | 5/28 soru [geçen 01:18, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   13 sn · son adım: araç: R9 · Causality Tool · test_causality (+1 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:19, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   14 sn · son adım: araç: R9 · Causality Tool · test_causality (+2 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:21, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   15 sn · son adım: araç: R9 · Causality Tool · test_causality (+3 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:22, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   16 sn · son adım: araç: R9 · Causality Tool · test_causality (+4 sn)[A[AToplam    18%|█▊        | 5/28 soru [geçen 01:23, kalan ~04:25]                                                               
+
+                                                                                                [A[A
+                                           [AToplam    18%|█▊        | 5/28 soru [geçen 01:23, kalan ~04:25]
+
+  ▶ iter 8 · A02-3 · soru   16 sn · son adım: araç: R9 · Causality Tool · test_causality (+4 sn)[A[A
+İter 8    18%|█▊        | 5/28 soru [01:23][AToplam    21%|██▏       | 6/28 soru [geçen 01:23, kalan ~04:48]
+İter 8    21%|██▏       | 6/28 soru [01:23][A
+
+  ▶ iter 8 · A03-1 · soru    1 sn · son adım: başladı (+1 sn)                                   [A[AToplam    21%|██▏       | 6/28 soru [geçen 01:24, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:25, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:26, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    4 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+3 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:27, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    5 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    21%|██▏       | 6/28 soru [geçen 01:28, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:29, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    7 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:30, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    8 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:31, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru    9 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:32, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru   10 sn · son adım: araç: R7 · Anomali Tool · detect_anomalies (+0 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:33, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru   11 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+0 sn)       [A[AToplam    21%|██▏       | 6/28 soru [geçen 01:34, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru   12 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:35, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru   13 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:36, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru   14 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam    21%|██▏       | 6/28 soru [geçen 01:37, kalan ~04:48]                                                               
+
+                                                                                         [A[A
+                                           [AToplam    21%|██▏       | 6/28 soru [geçen 01:37, kalan ~04:48]
+
+  ▶ iter 8 · A03-1 · soru   14 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+3 sn)[A[A
+İter 8    21%|██▏       | 6/28 soru [01:37][AToplam    25%|██▌       | 7/28 soru [geçen 01:37, kalan ~04:44]
+İter 8    25%|██▌       | 7/28 soru [01:37][A
+
+  ▶ iter 8 · A03-2 · soru    0 sn · son adım: hafıza: Önceki adımlar hatırlandı (+0 sn)  [A[AToplam    25%|██▌       | 7/28 soru [geçen 01:38, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    25%|██▌       | 7/28 soru [geçen 01:39, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    25%|██▌       | 7/28 soru [geçen 01:40, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    25%|██▌       | 7/28 soru [geçen 01:41, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    4 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    25%|██▌       | 7/28 soru [geçen 01:42, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    25%|██▌       | 7/28 soru [geçen 01:43, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    6 sn · son adım: araç: R6 · Anomali Tool · detect_anomalies (+1 sn)[A[AToplam    25%|██▌       | 7/28 soru [geçen 01:44, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    7 sn · son adım: araç: R6 · Anomali Tool · detect_anomalies (+2 sn)[A[AToplam    25%|██▌       | 7/28 soru [geçen 01:45, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    8 sn · son adım: araç: R6 · Anomali Tool · detect_anomalies (+3 sn)[A[AToplam    25%|██▌       | 7/28 soru [geçen 01:46, kalan ~04:44]                                                               
+
+                                                                                                [A[A
+                                           [AToplam    25%|██▌       | 7/28 soru [geçen 01:46, kalan ~04:44]
+
+  ▶ iter 8 · A03-2 · soru    8 sn · son adım: araç: R6 · Anomali Tool · detect_anomalies (+3 sn)[A[A
+İter 8    25%|██▌       | 7/28 soru [01:46][AToplam    29%|██▊       | 8/28 soru [geçen 01:46, kalan ~04:01]
+İter 8    29%|██▊       | 8/28 soru [01:46][A
+
+  ▶ iter 8 · A03-3 · soru    0 sn · son adım: hafıza: Önceki adımlar hatırlandı (+0 sn)         [A[AToplam    29%|██▊       | 8/28 soru [geçen 01:47, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:48, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:49, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+3 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:50, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    29%|██▊       | 8/28 soru [geçen 01:51, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    5 sn · son adım: araç: R2 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:52, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    6 sn · son adım: araç: R2 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:53, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    7 sn · son adım: araç: R2 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:54, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru    8 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:55, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   10 sn · son adım: araç: R6 · Causality Tool · test_causality (+0 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:56, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   11 sn · son adım: araç: R8 · Change Detection Tool · detect_changes (+0 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:57, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   12 sn · son adım: araç: R10 · Anomali Tool · detect_anomalies (+0 sn)      [A[AToplam    29%|██▊       | 8/28 soru [geçen 01:58, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   13 sn · son adım: araç: R10 · Anomali Tool · detect_anomalies (+1 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 01:59, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   14 sn · son adım: araç: R10 · Anomali Tool · detect_anomalies (+2 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 02:00, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   15 sn · son adım: araç: R10 · Anomali Tool · detect_anomalies (+3 sn)[A[AToplam    29%|██▊       | 8/28 soru [geçen 02:01, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   16 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)               [A[AToplam    29%|██▊       | 8/28 soru [geçen 02:02, kalan ~04:01]                                                               
+
+                                                                                  [A[A
+                                           [AToplam    29%|██▊       | 8/28 soru [geçen 02:02, kalan ~04:01]
+
+  ▶ iter 8 · A03-3 · soru   16 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)[A[A
+İter 8    29%|██▊       | 8/28 soru [02:02][AToplam    32%|███▏      | 9/28 soru [geçen 02:02, kalan ~04:11]
+İter 8    32%|███▏      | 9/28 soru [02:02][A
+
+  ▶ iter 8 · A04-1 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+0 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:03, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:04, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:05, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    32%|███▏      | 9/28 soru [geçen 02:06, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:07, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:08, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    7 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:09, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    8 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:10, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru    9 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:11, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru   10 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:12, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru   11 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:13, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru   12 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:14, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru   13 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam    32%|███▏      | 9/28 soru [geçen 02:15, kalan ~04:11]                                                               
+
+                                                                                         [A[A
+                                           [AToplam    32%|███▏      | 9/28 soru [geçen 02:15, kalan ~04:11]
+
+  ▶ iter 8 · A04-1 · soru   13 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+3 sn)[A[A
+İter 8    32%|███▏      | 9/28 soru [02:15][AToplam    36%|███▌      | 10/28 soru [geçen 02:15, kalan ~03:58]
+İter 8    36%|███▌      | 10/28 soru [02:15][A
+
+  ▶ iter 8 · A04-2 · soru    1 sn · son adım: hafıza: Önceki adımlar hatırlandı (+1 sn)  [A[AToplam    36%|███▌      | 10/28 soru [geçen 02:16, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:17, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:18, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    36%|███▌      | 10/28 soru [geçen 02:19, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:20, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    6 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:21, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    7 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:22, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    8 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:23, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru    9 sn · son adım: araç: R7 · Change Detection Tool · detect_changes (+1 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:24, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru   10 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+1 sn)              [A[AToplam    36%|███▌      | 10/28 soru [geçen 02:25, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru   11 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:26, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru   12 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam    36%|███▌      | 10/28 soru [geçen 02:27, kalan ~03:58]                                                                
+
+                                                                                         [A[A
+                                            [AToplam    36%|███▌      | 10/28 soru [geçen 02:28, kalan ~03:58]
+
+  ▶ iter 8 · A04-2 · soru   12 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+3 sn)[A[A
+İter 8    36%|███▌      | 10/28 soru [02:28][AToplam    39%|███▉      | 11/28 soru [geçen 02:28, kalan ~03:39]
+İter 8    39%|███▉      | 11/28 soru [02:28][A
+
+  ▶ iter 8 · A04-3 · soru    1 sn · son adım: hafıza: Önceki adımlar hatırlandı (+1 sn)  [A[AToplam    39%|███▉      | 11/28 soru [geçen 02:28, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:29, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    39%|███▉      | 11/28 soru [geçen 02:30, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    4 sn · son adım: araç: R2 · Lakehouse Tool · get_series (+0 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:31, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)   [A[AToplam    39%|███▉      | 11/28 soru [geçen 02:32, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    6 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:33, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    7 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:34, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    8 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:35, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru    9 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:36, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru   10 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:37, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru   11 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    39%|███▉      | 11/28 soru [geçen 02:38, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru   12 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)       [A[AToplam    39%|███▉      | 11/28 soru [geçen 02:39, kalan ~03:39]                                                                
+
+                                                                                  [A[A
+                                            [AToplam    39%|███▉      | 11/28 soru [geçen 02:39, kalan ~03:39]
+
+  ▶ iter 8 · A04-3 · soru   12 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)[A[A
+İter 8    39%|███▉      | 11/28 soru [02:39][AToplam    43%|████▎     | 12/28 soru [geçen 02:39, kalan ~03:21]
+İter 8    43%|████▎     | 12/28 soru [02:39][A
+
+  ▶ iter 8 · A07-1 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+0 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:40, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:41, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    43%|████▎     | 12/28 soru [geçen 02:42, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:43, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · get_series (+1 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:44, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · get_series (+2 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:45, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    7 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+0 sn)   [A[AToplam    43%|████▎     | 12/28 soru [geçen 02:46, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    8 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:47, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru    9 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:48, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru   10 sn · son adım: araç: R9 · Anomali Tool · detect_anomalies (+1 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:49, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru   11 sn · son adım: araç: R9 · Anomali Tool · detect_anomalies (+2 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:50, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru   12 sn · son adım: araç: R9 · Anomali Tool · detect_anomalies (+3 sn)[A[AToplam    43%|████▎     | 12/28 soru [geçen 02:51, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru   13 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)              [A[AToplam    43%|████▎     | 12/28 soru [geçen 02:52, kalan ~03:21]                                                                
+
+                                                                                  [A[A
+                                            [AToplam    43%|████▎     | 12/28 soru [geçen 02:53, kalan ~03:21]
+
+  ▶ iter 8 · A07-1 · soru   13 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)[A[A
+İter 8    43%|████▎     | 12/28 soru [02:53][AToplam    46%|████▋     | 13/28 soru [geçen 02:53, kalan ~03:12]
+İter 8    46%|████▋     | 13/28 soru [02:53][A
+
+  ▶ iter 8 · A07-2 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+0 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 02:53, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 02:54, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    46%|████▋     | 13/28 soru [geçen 02:56, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 02:57, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 02:58, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 02:59, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    7 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 03:00, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    8 sn · son adım: eksik kaynak: Kod kontrolü: düzeltme istendi (+1 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 03:01, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru    9 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+0 sn)         [A[AToplam    46%|████▋     | 13/28 soru [geçen 03:02, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru   10 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 03:03, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru   11 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    46%|████▋     | 13/28 soru [geçen 03:04, kalan ~03:12]                                                                
+
+                                                                                         [A[A
+                                            [AToplam    46%|████▋     | 13/28 soru [geçen 03:04, kalan ~03:12]
+
+  ▶ iter 8 · A07-2 · soru   11 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+2 sn)[A[A
+İter 8    46%|████▋     | 13/28 soru [03:04][AToplam    50%|█████     | 14/28 soru [geçen 03:04, kalan ~02:54]
+İter 8    50%|█████     | 14/28 soru [03:04][A
+
+  ▶ iter 8 · A07-3 · soru    0 sn · son adım: hafıza: Önceki adımlar hatırlandı (+0 sn)  [A[AToplam    50%|█████     | 14/28 soru [geçen 03:05, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:06, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:07, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    50%|█████     | 14/28 soru [geçen 03:08, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    4 sn · son adım: araç: R2 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:09, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    5 sn · son adım: araç: R4 · Anomali Tool · detect_anomalies (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:10, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    6 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+0 sn)       [A[AToplam    50%|█████     | 14/28 soru [geçen 03:11, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    7 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:12, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    8 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:13, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru    9 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:14, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   10 sn · son adım: araç: R8 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:15, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   11 sn · son adım: eksik kaynak: Kod kontrolü: düzeltme istendi (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:16, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   12 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+0 sn)        [A[AToplam    50%|█████     | 14/28 soru [geçen 03:17, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   13 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:18, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   14 sn · son adım: araç: R11 · Lakehouse Tool · extend_table (+0 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:19, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   15 sn · son adım: araç: R11 · Lakehouse Tool · extend_table (+1 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:20, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   16 sn · son adım: araç: R11 · Lakehouse Tool · extend_table (+2 sn)[A[AToplam    50%|█████     | 14/28 soru [geçen 03:21, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   17 sn · son adım: sayı kontrolü: Sayı kontrolü (+1 sn)             [A[AToplam    50%|█████     | 14/28 soru [geçen 03:22, kalan ~02:54]                                                                
+
+                                                                                  [A[A
+                                            [AToplam    50%|█████     | 14/28 soru [geçen 03:22, kalan ~02:54]
+
+  ▶ iter 8 · A07-3 · soru   17 sn · son adım: sayı kontrolü: Sayı kontrolü (+1 sn)[A[A
+İter 8    50%|█████     | 14/28 soru [03:22][AToplam    54%|█████▎    | 15/28 soru [geçen 03:22, kalan ~03:02]
+İter 8    54%|█████▎    | 15/28 soru [03:22][A
+
+  ▶ iter 8 · A09-1 · soru    1 sn · son adım: başladı (+1 sn)                     [A[AToplam    54%|█████▎    | 15/28 soru [geçen 03:23, kalan ~03:02]
+
+  ▶ iter 8 · A09-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    54%|█████▎    | 15/28 soru [geçen 03:24, kalan ~03:02]
+
+  ▶ iter 8 · A09-1 · soru    3 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    54%|█████▎    | 15/28 soru [geçen 03:25, kalan ~03:02]
+
+  ▶ iter 8 · A09-1 · soru    4 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    54%|█████▎    | 15/28 soru [geçen 03:26, kalan ~03:02]
+
+  ▶ iter 8 · A09-1 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    54%|█████▎    | 15/28 soru [geçen 03:27, kalan ~03:02]
+
+  ▶ iter 8 · A09-1 · soru    6 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)       [A[AToplam    54%|█████▎    | 15/28 soru [geçen 03:28, kalan ~03:02]                                                                
+
+                                                                                  [A[A
+                                            [AToplam    54%|█████▎    | 15/28 soru [geçen 03:28, kalan ~03:02]
+
+  ▶ iter 8 · A09-1 · soru    6 sn · son adım: sayı kontrolü: Sayı kontrolü (+0 sn)[A[A
+İter 8    54%|█████▎    | 15/28 soru [03:28][AToplam    57%|█████▋    | 16/28 soru [geçen 03:28, kalan ~02:18]
+İter 8    57%|█████▋    | 16/28 soru [03:28][A
+
+  ▶ iter 8 · A09-2 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+0 sn)[A[AToplam    57%|█████▋    | 16/28 soru [geçen 03:29, kalan ~02:18]
+
+  ▶ iter 8 · A09-2 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    57%|█████▋    | 16/28 soru [geçen 03:30, kalan ~02:18]
+
+  ▶ iter 8 · A09-2 · soru    3 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    57%|█████▋    | 16/28 soru [geçen 03:31, kalan ~02:18]
+
+  ▶ iter 8 · A09-2 · soru    4 sn · son adım: plan: Analiz planı (+2 sn)[A[AToplam    57%|█████▋    | 16/28 soru [geçen 03:32, kalan ~02:18]
+
+  ▶ iter 8 · A09-2 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    57%|█████▋    | 16/28 soru [geçen 03:33, kalan ~02:18]
+
+  ▶ iter 8 · A09-2 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    57%|█████▋    | 16/28 soru [geçen 03:34, kalan ~02:18]                                                                
+
+                                                                                         [A[A
+                                            [AToplam    57%|█████▋    | 16/28 soru [geçen 03:35, kalan ~02:18]
+
+  ▶ iter 8 · A09-2 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+2 sn)[A[A
+İter 8    57%|█████▋    | 16/28 soru [03:35][AToplam    61%|██████    | 17/28 soru [geçen 03:35, kalan ~01:50]
+İter 8    61%|██████    | 17/28 soru [03:35][A
+
+  ▶ iter 8 · A09-3 · soru    0 sn · son adım: hafıza: Önceki adımlar hatırlandı (+0 sn)  [A[AToplam    61%|██████    | 17/28 soru [geçen 03:35, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:36, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:37, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    61%|██████    | 17/28 soru [geçen 03:38, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:39, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    5 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:40, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    6 sn · son adım: araç: R3 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:41, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    7 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:42, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    8 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:43, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru    9 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:44, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru   11 sn · son adım: araç: R9 · Change Detection Tool · detect_changes (+1 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:45, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru   12 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+0 sn)             [A[AToplam    61%|██████    | 17/28 soru [geçen 03:46, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru   13 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:47, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru   14 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:48, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru   15 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:49, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru   16 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+4 sn)[A[AToplam    61%|██████    | 17/28 soru [geçen 03:50, kalan ~01:50]                                                                
+
+                                                                                          [A[A
+                                            [AToplam    61%|██████    | 17/28 soru [geçen 03:50, kalan ~01:50]
+
+  ▶ iter 8 · A09-3 · soru   16 sn · son adım: araç: R10 · Lakehouse Tool · run_sql (+4 sn)[A[A
+İter 8    61%|██████    | 17/28 soru [03:50][AToplam    64%|██████▍   | 18/28 soru [geçen 03:50, kalan ~01:57]
+İter 8    64%|██████▍   | 18/28 soru [03:50][A
+
+  ▶ iter 8 · B01-1 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+0 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:51, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:52, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    3 sn · son adım: plan: Analiz planı (+0 sn)                        [A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:53, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:54, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    5 sn · son adım: plan: Analiz planı (+2 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:55, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    6 sn · son adım: plan: Analiz planı (+3 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:56, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    7 sn · son adım: plan: Analiz planı (+4 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:57, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    8 sn · son adım: plan: Analiz planı (+5 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:58, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru    9 sn · son adım: plan: Analiz planı (+6 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 03:59, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   10 sn · son adım: plan: Analiz planı (+7 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:00, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   11 sn · son adım: plan: Analiz planı (+8 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:01, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   12 sn · son adım: plan: Analiz planı (+9 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:02, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   13 sn · son adım: plan: Analiz planı (+10 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:03, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   14 sn · son adım: plan: Analiz planı (+11 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:04, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   15 sn · son adım: plan: Analiz planı (+12 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:05, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   16 sn · son adım: plan: Analiz planı (+13 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:06, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   17 sn · son adım: plan: Analiz planı (+14 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:07, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   18 sn · son adım: plan: Analiz planı (+15 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:08, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   19 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+0 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:09, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   20 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+1 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:10, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   21 sn · son adım: araç: R4 · Lakehouse Tool · get_series (+1 sn)  [A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:11, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   22 sn · son adım: araç: R4 · Lakehouse Tool · get_series (+2 sn)[A[AToplam    64%|██████▍   | 18/28 soru [geçen 04:12, kalan ~01:57]                                                                
+
+                                                                                            [A[A
+                                            [AToplam    64%|██████▍   | 18/28 soru [geçen 04:13, kalan ~01:57]
+
+  ▶ iter 8 · B01-1 · soru   22 sn · son adım: araç: R4 · Lakehouse Tool · get_series (+2 sn)[A[A
+İter 8    64%|██████▍   | 18/28 soru [04:13][AToplam    68%|██████▊   | 19/28 soru [geçen 04:13, kalan ~02:16]
+İter 8    68%|██████▊   | 19/28 soru [04:13][A
+
+  ▶ iter 8 · B03-1 · soru    0 sn · son adım: başladı (+0 sn)                               [A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:13, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:14, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:15, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+3 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:16, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:17, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    5 sn · son adım: plan: Analiz planı (+2 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:18, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    6 sn · son adım: plan: Analiz planı (+3 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:19, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    7 sn · son adım: plan: Analiz planı (+4 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:20, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    8 sn · son adım: plan: Analiz planı (+5 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:21, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru    9 sn · son adım: araç: R3 · Lakehouse Tool · get_series (+0 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:22, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   10 sn · son adım: araç: R4 · Web URL Agent Tool · to_monthly (+0 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:23, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   11 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)       [A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:24, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   12 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+0 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:25, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   13 sn · son adım: araç: R6 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:26, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   14 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:27, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   15 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:28, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   16 sn · son adım: araç: R7 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:29, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   17 sn · son adım: araç: R10 · Anomali Tool · detect_anomalies (+1 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:30, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   18 sn · son adım: araç: R10 · Anomali Tool · detect_anomalies (+2 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:32, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   19 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+0 sn)       [A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:33, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   20 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:34, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   21 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:35, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   22 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+3 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:36, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   23 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+4 sn)[A[AToplam    68%|██████▊   | 19/28 soru [geçen 04:37, kalan ~02:16]                                                                
+
+                                                                                          [A[A
+                                            [AToplam    68%|██████▊   | 19/28 soru [geçen 04:37, kalan ~02:16]
+
+  ▶ iter 8 · B03-1 · soru   23 sn · son adım: araç: R11 · Lakehouse Tool · run_sql (+4 sn)[A[A
+İter 8    68%|██████▊   | 19/28 soru [04:37][AToplam    71%|███████▏  | 20/28 soru [geçen 04:37, kalan ~02:21]
+İter 8    71%|███████▏  | 20/28 soru [04:37][A
+
+  ▶ iter 8 · B04-1 · soru    1 sn · son adım: başladı (+1 sn)                             [A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:38, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:39, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:40, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    4 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+3 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:41, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    5 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:42, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    6 sn · son adım: plan: Analiz planı (+2 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:43, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    7 sn · son adım: plan: Analiz planı (+3 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:44, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    8 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+1 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:45, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru    9 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+0 sn)     [A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:46, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru   10 sn · son adım: araç: R4 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:47, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru   11 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+1 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:48, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru   12 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+2 sn)[A[AToplam    71%|███████▏  | 20/28 soru [geçen 04:49, kalan ~02:21]                                                                
+
+                                                                                         [A[A
+                                            [AToplam    71%|███████▏  | 20/28 soru [geçen 04:49, kalan ~02:21]
+
+  ▶ iter 8 · B04-1 · soru   12 sn · son adım: araç: R5 · Lakehouse Tool · run_sql (+2 sn)[A[A
+İter 8    71%|███████▏  | 20/28 soru [04:49][AToplam    75%|███████▌  | 21/28 soru [geçen 04:49, kalan ~01:52]
+İter 8    75%|███████▌  | 21/28 soru [04:49][A
+
+  ▶ iter 8 · B07-1 · soru    0 sn · son adım: başladı (+0 sn)                            [A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:50, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    1 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+1 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:51, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    2 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+2 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:52, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    3 sn · son adım: araç: R1 · Lakehouse Tool · search_catalog (+3 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:53, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    4 sn · son adım: plan: Analiz planı (+1 sn)                        [A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:54, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    5 sn · son adım: plan: Analiz planı (+2 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:55, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    6 sn · son adım: plan: Analiz planı (+3 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:56, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    7 sn · son adım: plan: Analiz planı (+4 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:57, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    8 sn · son adım: plan: Analiz planı (+5 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:58, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru    9 sn · son adım: plan: Analiz planı (+6 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 04:59, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   10 sn · son adım: plan: Analiz planı (+7 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:00, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   11 sn · son adım: plan: Analiz planı (+8 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:01, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   12 sn · son adım: plan: Analiz planı (+9 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:02, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   13 sn · son adım: plan: Analiz planı (+10 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:03, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   15 sn · son adım: plan: Analiz planı (+11 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:04, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   16 sn · son adım: plan: Analiz planı (+12 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:05, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   17 sn · son adım: plan: Analiz planı (+13 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:06, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   18 sn · son adım: plan: Analiz planı (+14 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:07, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   19 sn · son adım: plan: Analiz planı (+15 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:08, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   20 sn · son adım: plan: Analiz planı (+16 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:09, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   21 sn · son adım: plan: Analiz planı (+17 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:10, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   22 sn · son adım: plan: Analiz planı (+18 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:11, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   23 sn · son adım: plan: Analiz planı (+19 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:12, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   24 sn · son adım: plan: Analiz planı (+20 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:13, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   25 sn · son adım: plan: Analiz planı (+21 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:14, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   26 sn · son adım: plan: Analiz planı (+22 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:15, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   27 sn · son adım: plan: Analiz planı (+23 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:16, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   28 sn · son adım: plan: Analiz planı (+24 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:17, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   29 sn · son adım: plan: Analiz planı (+25 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:18, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   30 sn · son adım: plan: Analiz planı (+26 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:19, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   31 sn · son adım: plan: Analiz planı (+27 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:20, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   32 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+1 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:21, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   33 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+2 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:22, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   34 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+3 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:23, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   35 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+4 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:24, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   36 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+5 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:25, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   37 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+6 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:26, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   38 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+7 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:27, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   39 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+8 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:28, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   40 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+9 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:29, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   41 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+10 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:30, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   42 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+11 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:31, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   43 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+12 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:32, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   44 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+13 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:33, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   45 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+14 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:34, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   46 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+15 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:35, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   47 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+16 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:36, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   48 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+17 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:37, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   49 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+18 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:38, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   50 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+19 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:39, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   51 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+20 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:40, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   52 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+21 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:41, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   53 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+22 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:42, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   54 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+23 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:43, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   55 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+24 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:44, kalan ~01:52]
+
+  ▶ iter 8 · B07-1 · soru   56 sn · son adım: araç: R2 · Web URL Agent Tool · read_url (+25 sn)[A[AToplam    75%|███████▌  | 21/28 soru [geçen 05:45, kalan ~01:52]

@@ -1,0 +1,5 @@
+﻿rate_band,ay_sayisi,ort_faiz,ort_ipotekli_satis,ort_pay_pct
+1) Faiz < %20,23,18.02,27040.0,20.73
+2) Faiz %20-30,7,21.05,18264.0,15.34
+3) Faiz %30-40,9,37.69,20885.0,14.24
+4) Faiz >= %40,21,42.31,13665.0,10.42
