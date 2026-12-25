@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "wispr-flow": {
+      "url": "https://api.wisprflow.ai/connect/mcp"
+    }
+  }
+}
