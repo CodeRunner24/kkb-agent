@@ -61,6 +61,8 @@ class Report:
     seconds: float = 0.0
     llm_calls: int = 0
     error: str | None = None       # the writer failed; the prose came from the answer's sections
+    pdf: bytes | None = None       # the same report as A4 PDF (to_pdf), made by the UI after build
+    pdf_error: str | None = None
 
     def zip_bytes(self) -> bytes:
         """rapor.md with its charts (grafikler/) and full tables (tablolar/, CSV that opens in Excel)."""
@@ -70,8 +72,61 @@ class Report:
             for chart in self.charts:
                 archive.writestr(f"grafikler/{chart.file_name}", chart.png)
             for result_id, table in self.tables.items():
-                archive.writestr(f"tablolar/{result_id}.csv", table.to_csv(index=False).encode("utf-8-sig"))
+                archive.writestr(f"tablolar/{result_id}.csv", excel_csv(table))
         return buffer.getvalue()
+
+
+PDF_STYLE = """
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; color: #1E293B; line-height: 1.45; }
+h1 { font-size: 19pt; color: #1E2A4A; margin: 0 0 8pt; }
+h2 { font-size: 13pt; color: #1E2A4A; border-bottom: 2px solid #E8762B; padding-bottom: 3pt; margin: 18pt 0 6pt; }
+h3 { font-size: 11pt; color: #1E2A4A; margin: 12pt 0 4pt; }
+blockquote { margin: 6pt 0; padding: 6pt 10pt; background: #F3F5F9; border-left: 3px solid #1E2A4A; }
+blockquote p { margin: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 4pt 0 8pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { background: #1E2A4A; color: #fff; text-align: left; padding: 3pt 5pt; }
+td { border-bottom: 1px solid #E2E8F0; padding: 2.5pt 5pt; }
+img { max-width: 100%; }
+em { color: #64748B; }
+a { color: #1E2A4A; word-break: break-all; }
+"""
+PDF_FOOTER = ('<div style="font-size:7pt;color:#94A3B8;width:100%;padding:0 16mm;display:flex;'
+              'justify-content:space-between"><span>KKB · Agentic analiz raporu</span>'
+              '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
+
+
+def to_pdf(markdown_text: str) -> bytes:
+    """The report as an A4 PDF: Markdown -> HTML -> the headless Chromium the web tools already use.
+
+    The page has no scripts and no network (the charts are data URIs inside the Markdown), so text from the
+    model or a web page in the report is only printed, never run or fetched."""
+    import markdown
+    from playwright.sync_api import sync_playwright
+    from kkb_agent.tools.documents import _launch
+    body = markdown.markdown(markdown_text, extensions=["tables", "sane_lists"])
+    page_html = (f'<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>{PDF_STYLE}</style></head>'
+                 f"<body>{body}</body></html>")
+    with sync_playwright() as playwright:
+        browser = _launch(playwright)
+        try:
+            page = browser.new_context(java_script_enabled=False).new_page()
+            page.route("**/*", lambda route: route.abort())
+            page.set_content(page_html, wait_until="load")
+            return page.pdf(format="A4", print_background=True, display_header_footer=True,
+                            header_template="<span></span>", footer_template=PDF_FOOTER,
+                            margin={"top": "18mm", "bottom": "20mm", "left": "16mm", "right": "16mm"})
+        finally:
+            browser.close()
+
+
+def excel_csv(table: pd.DataFrame) -> bytes:
+    """A CSV that Excel opens in columns on a Turkish Windows: ';' between fields, ',' as the decimal mark.
+
+    Turkish Excel splits a double-clicked CSV on the system list separator (';'); a comma-separated file
+    opened in one column. The BOM keeps the Turkish letters."""
+    return table.to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig")
 
 
 def build(result: RunResult, column_labels: dict[str, str] | None = None,
@@ -232,7 +287,8 @@ def _markdown(result: RunResult, draft: Draft, checks: list[NumberCheck], tables
     def mark(text: str) -> str:   # numbers are listed in the verification section, not marked in the text
         return text
 
-    model = llm_client.load_llm_config()["chat_model"].split("/")[-1]
+    # the model that ran this answer (DeepSeek by default), not the config's chat model
+    model = (result.execution.get("model") or llm_client.load_llm_config()["chat_model"]).split("/")[-1]
     lines = [f"# {draft.title.strip()}", "",
              f"> **Soru:** {result.question}", "",
              f"_Oluşturulma: {datetime.now():%d.%m.%Y %H:%M} · Motor: {result.iteration.name} · Model: {model} · "

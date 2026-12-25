@@ -28,3 +28,4 @@ trafilatura
 truststore
 xlrd>=2.0.1
 xlsxwriter
+Markdown>=3.5

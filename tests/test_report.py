@@ -85,7 +85,35 @@ def test_the_zip_has_the_report_its_charts_and_full_tables(monkeypatch):
     linked = archive.read("rapor.md").decode()
     assert "](grafikler/grafik_1.png)" in linked and "data:image" not in linked
     assert "_İlk 3 satır gösterildi; tamamı (6 satır)" in linked
-    assert len(pd.read_csv(io.BytesIO(archive.read("tablolar/R1.csv")))) == 6
+    assert len(pd.read_csv(io.BytesIO(archive.read("tablolar/R1.csv")), sep=";", decimal=",")) == 6
+
+
+def test_csv_opens_in_columns_in_turkish_excel():
+    frame = pd.DataFrame({"İl": ["ANKARA", "İZMİR"], "kredi": [33264.8, 34000.25]})
+    text = report.excel_csv(frame).decode("utf-8-sig")
+    assert text.splitlines() == ["İl;kredi", "ANKARA;33264,8", "İZMİR;34000,25"]
+
+
+def test_the_report_names_the_model_that_ran_the_answer(monkeypatch):
+    monkeypatch.setattr(report, "CHAT", writer(reply(json.dumps(DRAFT))))
+    run = finished_run()
+    run.execution["model"] = "deepseek-ai/DeepSeek-V4.1-Flash"
+    assert "Model: DeepSeek-V4.1-Flash" in report.build(run).markdown
+
+
+def test_the_report_prints_to_a_pdf_with_its_text_and_chart(monkeypatch):
+    import pytest
+    fitz = pytest.importorskip("fitz")
+    monkeypatch.setattr(report, "CHAT", writer(reply(json.dumps(DRAFT, ensure_ascii=False))))
+    built = report.build(finished_run())
+    try:
+        pdf = report.to_pdf(built.markdown)
+    except RuntimeError as error:   # no Chromium on this machine
+        pytest.skip(str(error))
+    document = fitz.open(stream=pdf, filetype="pdf")
+    text = "".join(page.get_text() for page in document)
+    assert pdf.startswith(b"%PDF") and "Yönetici özeti" in text and "678.970" in text
+    assert any(page.get_images() for page in document)   # the chart is in it
 
 
 def test_invalid_json_is_asked_again(monkeypatch):

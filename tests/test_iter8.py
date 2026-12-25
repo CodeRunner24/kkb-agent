@@ -14,6 +14,7 @@ from kkb_agent.lakehouse.paths import CATALOG_PATH
 from kkb_agent.llm_client import Reply, ToolCall
 from kkb_agent.tools import ToolOutput, Workspace
 from kkb_agent.tools.base import Result
+from kkb_agent.tools import browser
 from kkb_agent.tools.browser import coverage, records, with_month
 
 lakehouse = pytest.mark.skipif(not CATALOG_PATH.exists(), reason="Published lakehouse required")
@@ -63,6 +64,16 @@ def test_the_longest_record_list_in_a_json_answer_becomes_a_monthly_table():
     assert list(table.columns[:2]) == ["month", "donem"] and len(table) == 3        # the total row leaves the table
     assert table.attrs["summary_rows"] == [{"donem": "Toplam", "hacim": 6.0}]
     assert coverage(table).endswith("aradaki eksik aylar: 2021-03")
+
+
+def test_the_report_beats_a_longer_week_list_among_the_pages_answers():
+    """TEFAS for 2023-01 … 2025-12: 36 months of figures and, from the same click, 52 week names."""
+    weeks = {"data": [{"hafta": str(n), "haftaDonem": f"{n}. hafta"} for n in range(1, 53)]}
+    report = {"data": [{"donem": f"{2023 + m // 12}-{m % 12 + 1:02d}", "toplamIslemHacmi": 1.0e9 + m,
+                        "netTakasTutar": "3.434.067.109,63"} for m in range(36)]}
+    response, table = browser._best_json([{"url": "weeks", "body": weeks}, {"url": "report", "body": report}])
+    assert response["url"] == "report" and len(table) == 36
+    assert browser.numeric_columns(records(weeks)) == 1 and browser.numeric_columns(records(report)) == 2
 
 
 def test_browser_tools_are_offered_only_for_web_questions():

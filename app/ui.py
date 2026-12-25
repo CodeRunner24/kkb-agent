@@ -62,6 +62,8 @@ footer, #MainMenu {visibility:hidden;}
 .top-toolbar {background:white; border:1px solid #E8ECF4; border-radius:16px; padding:14px 18px;
               box-shadow:0 4px 24px rgba(15,23,42,.04); margin-bottom:18px;}
 .search-shell {background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:4px 6px;}
+/* Streamlit's English "Press Ctrl+Enter to submit form" under the question box; the Sor button says it in Turkish */
+[data-testid="InputInstructions"] {display:none;}
 
 /* ── KPI cards ── */
 .kpi-grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:0 0 16px;}
@@ -359,7 +361,8 @@ def size(num_bytes):
 
 
 def csv_download(frame, filename, label="CSV indir", key=None):
-    st.download_button(label, frame.to_csv(index=False).encode("utf-8-sig"), filename,
+    from kkb_agent.agents.report import excel_csv
+    st.download_button(label, excel_csv(frame), filename,
                        mime="text/csv", icon=":material/download:", key=key)
 
 

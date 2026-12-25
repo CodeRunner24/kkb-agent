@@ -86,11 +86,12 @@ def render():
     ui.dash_header("Agentic analiz", "Soruyu yazın ya da bir adres verin; motorun adımları aşağıda canlı yanar.")
     iteration, model, thinking, vision, report = controls()
 
+    # A chat box, not a one-line field: the demo's questions are a paragraph long and must be readable as typed.
     with st.form("v2_question_form", clear_on_submit=True, border=False):
-        search_col, btn_col = st.columns([6, 1])
-        typed = search_col.text_input("Soru", placeholder="Veriler hakkında bir soru yazın ya da bir adres verin…",
-                                      label_visibility="collapsed", key="v2_search")
-        submitted = btn_col.form_submit_button("Sor", type="primary", width="stretch")
+        search_col, btn_col = st.columns([6, 1], vertical_alignment="bottom")
+        typed = search_col.text_area("Soru", placeholder="Veriler hakkında bir soru yazın ya da bir adres verin…",
+                                     label_visibility="collapsed", key="v2_search", height=130)
+        submitted = btn_col.form_submit_button("Sor", type="primary", width="stretch")   # Ctrl+Enter also sends
 
     messages = st.session_state.setdefault("v2_messages", [])
     question = (typed.strip() if submitted else "") or st.session_state.pop("v2_pending", None)

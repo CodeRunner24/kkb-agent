@@ -293,12 +293,27 @@ def coverage(frame: pd.DataFrame) -> str:
     return text + (f"; aradaki eksik aylar: {', '.join(map(str, missing[:12]))}" if missing else "; aradaki ay eksiği yok")
 
 
+NUMBER = re.compile(r"^-?\d[\d.,]*$")
+
+
+def numeric_columns(rows: list[dict]) -> int:
+    """How many columns hold numbers (or numbers written as text) in most rows."""
+    def numeric(value) -> bool:
+        if isinstance(value, bool):
+            return False
+        return isinstance(value, (int, float)) or (isinstance(value, str) and bool(NUMBER.match(value.strip())))
+    columns = {key for row in rows for key in row}
+    return sum(sum(numeric(row.get(key)) for row in rows) >= 0.8 * len(rows) for key in columns)
+
+
 def _best_json(responses: list[dict]) -> tuple[dict | None, pd.DataFrame | None]:
+    """The data request among the page's answers: the one with the most number columns, then the most rows.
+    By rows alone, TEFAS's week list (52 rows of week names) beat its 36-month report for 2023-01 … 2025-12."""
     found = [(response, records(response["body"])) for response in responses]
     found = [(response, rows) for response, rows in found if rows]
     if not found:
         return None, None
-    response, rows = max(found, key=lambda item: len(item[1]))
+    response, rows = max(found, key=lambda item: (numeric_columns(item[1]), len(item[1])))
     return response, with_month(pd.DataFrame(rows))
 
 
